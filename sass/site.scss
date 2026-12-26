@@ -69,13 +69,13 @@ $latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+0
   --site-heading-weight-small: 500;
   --type-hero: clamp(2.75rem, 1.6rem + 4.6vw, 4.5rem);
   --type-title: clamp(2.25rem, 1.95rem + 1.25vw, 3rem);
-  --type-feature: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem);
+  --type-feature: clamp(1.9375rem, 1.65rem + 1.1vw, 2.6875rem);
   --type-section: clamp(1.625rem, 1.5rem + 0.5vw, 2rem);
-  --type-card: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem);
+  --type-card: clamp(1.4375rem, 1.39rem + 0.2vw, 1.5625rem);
   --type-small-heading: 1.25rem;
   --type-subtitle: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
   --type-body: clamp(1rem, 0.97rem + 0.12vw, 1.0625rem);
-  --type-summary: 0.9375rem;
+  --type-summary: 1rem;
   --type-label: 0.8125rem;
 }
 
@@ -501,7 +501,7 @@ h2 {
 
 .blog-card-featured .post-list-description {
   max-inline-size: 60ch;
-  font-size: var(--type-body);
+  font-size: clamp(1.0625rem, 1.03rem + 0.12vw, 1.125rem);
 }
 
 // ---- Home page, decluttered ----
@@ -570,7 +570,7 @@ h2 {
 
 .site-featured-title {
   margin: 0;
-  font-size: var(--type-small-heading);
+  font-size: 1.3125rem;
   letter-spacing: -0.02em;
   line-height: 1.3;
   text-wrap: balance;
