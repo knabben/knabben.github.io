@@ -45,23 +45,38 @@ $latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+0
 
 @font-face {
   font-family: "Geist";
-  src: url("fonts/geist/Geist-ExtraLight-latin.woff2") format("woff2");
-  font-weight: 200;
+  src: url("fonts/geist/Geist-400-500-latin.woff2") format("woff2");
+  font-weight: 400 500;
   font-style: normal;
   font-display: swap;
   unicode-range: $latin-range;
 }
 
 // ---- Typography tokens ----
-// Geist ExtraLight (200): headings only. The file holds just this weight, so
-// headings must not ask for another one.
+// Geist: headings only. The file holds weights 400 to 500: 400 for titles, 500
+// for the small headings inside posts.
 // Inter: body, menus and navigation.
-// JetBrains Mono: code, plus small labels (dates, reading time, series tags).
+// JetBrains Mono: code only.
 :root {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
   --font-heading: "Geist", var(--font-sans);
-  --site-heading-weight: 200;
+
+  // Type scale. Sizes, line heights and tracking follow Vercel's blog, which
+  // sets its titles in Geist too, checked against Cloudflare's blog.
+  // Each step: size on phones to size on wide screens.
+  --site-heading-weight: 400;
+  --site-heading-weight-small: 500;
+  --type-hero: clamp(2.75rem, 1.6rem + 4.6vw, 4.5rem);
+  --type-title: clamp(2.25rem, 1.95rem + 1.25vw, 3rem);
+  --type-feature: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem);
+  --type-section: clamp(1.625rem, 1.5rem + 0.5vw, 2rem);
+  --type-card: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem);
+  --type-small-heading: 1.25rem;
+  --type-subtitle: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
+  --type-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --type-summary: 0.9375rem;
+  --type-label: 0.8125rem;
 }
 
 // ---- Dark-only palette ----
@@ -129,32 +144,32 @@ h6 {
   }
 }
 
-// Display sizes: tighter tracking, like a display cut is set
+// Large sizes take tighter tracking
 h1 {
-  font-weight: var(--site-heading-weight);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
 }
 
 h2 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 
-// Small monospace labels
+// Small labels: dates, reading time, part numbers, period, section kicker
 .post-meta,
 .post-meta-item,
-.site-series-count {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.site-series-title {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+.site-series-count,
+.site-series-title,
+.site-eyebrow,
+.site-work-period,
+.site-featured-date,
+.site-chip-kind,
+.docs-toc-title {
+  color: var(--color-muted);
+  font-family: var(--font-sans);
+  font-size: var(--type-label);
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
 }
 
 // ---- Blog post layout fixes ----
@@ -249,7 +264,7 @@ h2 {
   --wide-width: 72rem;
   --wide-gutter: var(--layout-gutter);
   --wide-gutter-compact: var(--layout-gutter);
-  --content-width: 49rem;
+  --content-width: 45rem;
 }
 
 .site-main-blog-index,
@@ -294,9 +309,7 @@ h2 {
 
 // One title size for every page except the home hero
 .site-main h1:not(.hero-title) {
-  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  font-size: var(--type-title);
   text-wrap: balance;
 }
 
@@ -323,10 +336,9 @@ h2 {
 
 .hero-title {
   max-width: 18ch;
-  font-size: clamp(2.75rem, 7vw, 5.25rem);
-  font-weight: var(--site-heading-weight);
-  letter-spacing: -0.04em;
-  line-height: 1.02;
+  font-size: var(--type-hero);
+  letter-spacing: -0.05em;
+  line-height: 1.05;
 }
 
 .hero-description {
@@ -373,17 +385,12 @@ h2 {
 
 .site-eyebrow {
   margin: 0 0 var(--space-2);
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .site-section-title {
   margin: 0;
-  font-size: clamp(1.625rem, 2.6vw, 2rem);
-  letter-spacing: -0.025em;
+  font-size: var(--type-section);
+  letter-spacing: -0.035em;
 }
 
 // Work: a quiet timeline, period in mono on the left, hairline dividers
@@ -413,17 +420,13 @@ h2 {
 
 .site-work-period {
   margin: 0.3rem 0 0;
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .site-work-org {
   margin: 0;
-  font-size: var(--text-xl);
-  letter-spacing: -0.015em;
+  font-size: var(--type-small-heading);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
 }
 
 .site-work-role {
@@ -461,27 +464,19 @@ h2 {
   gap: var(--space-3);
 }
 
-.blog-card .post-meta,
-.blog-card .post-meta-item {
-  color: var(--color-muted);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-}
-
 .blog-card-title {
-  font-size: clamp(1.35rem, 2vw, 1.6rem);
+  font-size: var(--type-card);
   font-weight: var(--site-heading-weight);
-  letter-spacing: -0.022em;
-  line-height: 1.2;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
   overflow-wrap: normal;
   text-wrap: balance;
 }
 
 .blog-card-featured .blog-card-title {
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: var(--site-heading-weight);
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  font-size: var(--type-feature);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
 }
 
 .blog-card-link {
@@ -495,13 +490,13 @@ h2 {
   -webkit-line-clamp: 3;
   line-clamp: 3;
   color: var(--color-muted);
-  font-size: var(--text-sm);
-  line-height: 1.5;
+  font-size: var(--type-summary);
+  line-height: 1.55;
 }
 
 .blog-card-featured .post-list-description {
-  max-inline-size: 70ch;
-  font-size: var(--text-base);
+  max-inline-size: 60ch;
+  font-size: var(--type-body);
 }
 
 // ---- Home page, decluttered ----
@@ -517,10 +512,9 @@ h2 {
   max-inline-size: 56ch;
   margin: 0 auto var(--space-8);
   color: var(--color-fg);
-  font-size: clamp(1.2rem, 2vw, 1.5rem);
-  font-weight: 500;
-  letter-spacing: -0.012em;
-  line-height: 1.45;
+  font-size: var(--type-subtitle);
+  letter-spacing: -0.01em;
+  line-height: 1.55;
   text-wrap: balance;
 }
 
@@ -567,18 +561,13 @@ h2 {
 
 .site-featured-date {
   margin: 0;
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .site-featured-title {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: var(--type-small-heading);
   letter-spacing: -0.02em;
-  line-height: 1.25;
+  line-height: 1.3;
   text-wrap: balance;
 
   a {
@@ -609,10 +598,10 @@ h2 {
   margin: 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   color: var(--color-muted);
-  font-size: var(--text-sm);
+  font-size: var(--type-summary);
   line-height: 1.55;
 }
 
@@ -630,8 +619,9 @@ h2 {
 .site-about-intro {
   max-width: 60ch;
   color: var(--color-muted);
-  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
-  line-height: 1.65;
+  font-size: var(--type-subtitle);
+  letter-spacing: -0.01em;
+  line-height: 1.55;
 }
 
 .site-about .site-work {
@@ -643,8 +633,7 @@ h2 {
 // Hero subtitle reads like a profile bio: one calm line on desktop
 .hero-description {
   max-width: min(104ch, 100%);
-  font-size: clamp(0.95rem, 1.3vw, 1.125rem);
-  letter-spacing: 0.005em;
+  font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
   text-wrap: balance;
 }
 
@@ -764,11 +753,6 @@ h2 {
 }
 
 .site-chip-kind {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 // ---- Step 6: generous spacing ----
@@ -871,7 +855,7 @@ h2 {
   .site-layer > p {
     margin: 0 0 var(--space-3);
     color: var(--color-accent);
-    font: 500 0.8125rem/1.4 var(--font-mono);
+    font: 500 var(--type-label)/1.4 var(--font-sans);
   }
 
   .site-layer > ul {
@@ -1233,4 +1217,82 @@ body:not(:has(.hero)) {
   body::after {
     display: none;
   }
+}
+
+// ---- Reading text ----
+// Subtitle under a page or post title
+.site-main .page-description {
+  margin-block-start: var(--space-4);
+  color: var(--color-muted);
+  font-size: var(--type-subtitle);
+  letter-spacing: -0.01em;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.content {
+  font-size: var(--type-body);
+  line-height: 1.65;
+
+  // Only the post's own text (direct children), not the lists and headings of
+  // the page header, the tag rows or the About page
+  > :is(p, ul, ol, blockquote):not([class]) {
+    margin-block: 0 1.25em;
+  }
+
+  > :is(ul, ol):not([class]) li + li {
+    margin-block-start: 0.4em;
+  }
+
+  // More space above a heading than below, so it belongs to its text
+  > h2 {
+    margin-block: 3.25rem 1rem;
+    font-size: var(--type-section);
+    line-height: 1.2;
+  }
+
+  > h3 {
+    margin-block: 2.5rem 0.75rem;
+    font-size: clamp(1.25rem, 1.2rem + 0.25vw, 1.375rem);
+    font-weight: var(--site-heading-weight-small);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  > h4 {
+    margin-block: 2rem 0.5rem;
+    font-size: var(--type-body);
+    font-weight: var(--site-heading-weight-small);
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+  }
+
+  > :is(h2 + h3, h3 + h4) {
+    margin-block-start: 1.25rem;
+  }
+
+  figcaption {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  pre code {
+    font-size: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+    line-height: 1.6;
+  }
+
+  :not(pre) > code {
+    font-size: 0.875em;
+  }
+}
+
+.blog-prev-next,
+.site-work-summary {
+  font-size: 1rem;
+}
+
+.not-found-code {
+  font-family: var(--font-heading);
+  font-weight: var(--site-heading-weight);
+  letter-spacing: -0.05em;
 }
