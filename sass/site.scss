@@ -52,6 +52,15 @@ $latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+0
   unicode-range: $latin-range;
 }
 
+@font-face {
+  font-family: "Asimovian";
+  src: url("fonts/asimovian/Asimovian-Regular-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: $latin-range;
+}
+
 // ---- Typography tokens ----
 // Geist: headings only. The file holds weights 400 to 500: 400 for titles, 500
 // for the small headings inside posts.
@@ -1324,4 +1333,25 @@ body:not(:has(.hero)) {
   font-family: var(--font-heading);
   font-weight: var(--site-heading-weight);
   letter-spacing: -0.05em;
+}
+
+// ---- Logo ----
+// The capitals are visual only: the text stays "Hydrated" for screen readers.
+.site-logo {
+  gap: 0.25rem; // the mark has its own empty space around the drop
+}
+
+.site-logo-mark {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin-inline-start: -0.575rem; // lines the drop up with the page's left edge
+}
+
+.site-logo-text {
+  font-family: "Asimovian", var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
 }
