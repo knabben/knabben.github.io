@@ -1,0 +1,32 @@
+{#- Line-art motif for a series: a tiny diagram of what it is about. Receives
+    motif_series (a series name, or "" for posts without one). Decorative only,
+    so it is hidden from screen readers. Lines use currentColor; .m-a marks the
+    accent parts (sass/site.scss). A new series gets the default motif until it
+    has its own branch here. -#}
+<svg class="site-motif" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+{%- if motif_series == "Distributed engineering" -%}
+{#- a leader replicating to its followers -#}
+<path d="M52.5 19 31.5 42M60 23v20M67.5 19 88.5 42" stroke-dasharray="3 4"/><circle cx="26" cy="47" r="6"/><circle cx="60" cy="50" r="6"/><circle cx="94" cy="47" r="6"/><circle class="m-a" cx="60" cy="13" r="9"/><circle class="m-a m-f" cx="60" cy="13" r="2.5"/>
+{%- elif motif_series == "Cluster API" -%}
+{#- a management cluster creating workload clusters -#}
+<rect class="m-a" x="8" y="18" width="24" height="24" rx="4"/><path class="m-a" d="M15 30h10M20 25v10"/><path d="M32 30h20M52 30V11h14M52 30h14M52 30v19h14"/><rect x="66" y="4" width="14" height="14" rx="3"/><rect x="66" y="23" width="14" height="14" rx="3"/><rect x="66" y="42" width="14" height="14" rx="3"/><path d="M88 11h24M88 30h24M88 49h24" stroke-dasharray="3 4"/>
+{%- elif motif_series == "Windows on Kubernetes" -%}
+{#- a four-pane window as one node of a cluster -#}
+<path d="M60 3 84 14.5 90 40 73 57H47L30 40 36 14.500Z"/><rect class="m-a" x="47" y="18" width="11.5" height="11.5" rx="1"/><rect class="m-a" x="61.5" y="18" width="11.5" height="11.5" rx="1"/><rect class="m-a" x="47" y="32.5" width="11.5" height="11.5" rx="1"/><rect class="m-a" x="61.5" y="32.5" width="11.5" height="11.5" rx="1"/><path d="M8 30h16M96 30h16" stroke-dasharray="3 4"/>
+{%- elif motif_series == "Secure services" -%}
+{#- two services with a lock on the link -#}
+<circle cx="16" cy="34" r="9"/><circle cx="104" cy="34" r="9"/><path d="M25 34h21M74 34h21" stroke-dasharray="3 4"/><rect class="m-a" x="46" y="26" width="28" height="22" rx="4"/><path class="m-a" d="M52 26v-6a8 8 0 0 1 16 0v6M60 35v5"/>
+{%- elif motif_series == "Istio Ambient Mesh" -%}
+{#- workloads on top of the shared ztunnel layer -#}
+<circle cx="22" cy="12" r="7"/><circle cx="60" cy="12" r="7"/><circle cx="98" cy="12" r="7"/><path d="M22 19v17M60 19v17M98 19v17" stroke-dasharray="3 4"/><rect class="m-a" x="8" y="36" width="104" height="14" rx="7"/><path class="m-a" d="M20 43h80" stroke-dasharray="6 5"/>
+{%- elif motif_series == "Kubernetes networking" -%}
+{#- two nodes, their pods, and the route between them -#}
+<rect x="6" y="6" width="42" height="34" rx="4" stroke-dasharray="3 4"/><rect x="72" y="6" width="42" height="34" rx="4" stroke-dasharray="3 4"/><circle cx="18" cy="19" r="5"/><circle cx="36" cy="19" r="5"/><circle cx="84" cy="19" r="5"/><circle cx="102" cy="19" r="5"/><path class="m-a" d="M18 24v8h18v-8M27 32v20h66V32M84 24v8h18v-8"/>
+{%- elif motif_series == "Kube-proxy modes" -%}
+{#- one service address load balanced to three endpoints -#}
+<path d="M6 30h22"/><path class="m-a" d="M42 16 56 30 42 44 28 30Z"/><path d="M56 30h12c10 0 8-20 20-20h6M56 30h38M56 30h12c10 0 8 20 20 20h6"/><circle cx="101" cy="10" r="6"/><circle cx="101" cy="30" r="6"/><circle cx="101" cy="50" r="6"/>
+{%- else -%}
+{#- a terminal -#}
+<rect x="26" y="6" width="68" height="48" rx="5"/><path d="M26 17h68"/><path class="m-a" d="m38 27 7 6-7 6M52 41h14"/>
+{%- endif -%}
+</svg>

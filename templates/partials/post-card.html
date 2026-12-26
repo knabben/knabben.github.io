@@ -6,10 +6,15 @@
   <img class="blog-card-cover" src="{{<devlab.url path={cover} />}}" alt=""{% if not featured_post %} loading="lazy"{% endif %} decoding="async">
   {% endif %}
   <div class="blog-card-body">
-    {% if featured_post %}<p class="site-eyebrow">Latest</p>{% endif %}
-    {% if card_part %}<p class="site-eyebrow">Part {{ card_part }}</p>{% endif %}
-    {% set compact_post_meta = true %}
-    {% include "partials/post-meta.html" %}
+    <div class="site-card-head">
+      <div class="site-card-head-text">
+        {% if featured_post %}<p class="site-eyebrow">Latest</p>{% endif %}
+        {% if card_part %}<p class="site-eyebrow">Part {{ card_part }}</p>{% endif %}
+        {% set compact_post_meta = true %}
+        {% include "partials/post-meta.html" %}
+      </div>
+      {% if not card_part %}{% set motif_series = page.taxonomies.series | default(value=[""]) | first %}{% include "partials/motif.html" %}{% endif %}
+    </div>
     <h2 class="blog-card-title">
       <a class="blog-card-link" href="{{ page.permalink }}">{{ page.title }}</a>
     </h2>

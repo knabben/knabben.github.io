@@ -24,7 +24,10 @@
     {% set to = last.date | date(format="%Y") %}
     <article class="blog-card">
       <div class="blog-card-body">
-        <p class="site-eyebrow">{{ parts | length }} parts · {{ from }}{% if to != from %} – {{ to }}{% endif %}</p>
+        <div class="site-card-head">
+          <p class="site-eyebrow">{{ parts | length }} parts · {{ from }}{% if to != from %} – {{ to }}{% endif %}</p>
+          {% set motif_series = term.name %}{% include "partials/motif.html" %}
+        </div>
         <h2 class="blog-card-title"><a class="blog-card-link" href="{{ term.permalink | safe }}">{{ term.name }}</a></h2>
         <p class="post-list-description">Starts with “{{ first.title }}”</p>
       </div>

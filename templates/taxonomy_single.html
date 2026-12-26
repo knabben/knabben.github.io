@@ -12,7 +12,8 @@
 {% endif %}
 {% set count = posts | length %}
 <div class="blog-index">
-  <header class="page-header blog-index-header">
+  <header class="page-header blog-index-header{% if is_series %} site-series-header{% endif %}">
+    {% if is_series %}{% set motif_series = term.name %}{% include "partials/motif.html" %}{% endif %}
     <p class="site-eyebrow"><a href="{{ get_url(path=taxonomy.slug ~ '/', lang=lang) | safe }}">{% if is_series %}Series{% else %}Tags{% endif %}</a></p>
     <h1 id="taxonomy-term-title">{{ term.name }}</h1>
     <p class="page-description">{{ count }} {% if is_series %}part{% else %}post{% endif %}{% if count != 1 %}s{% endif %}{% if is_series %}, newest first{% endif %}</p>

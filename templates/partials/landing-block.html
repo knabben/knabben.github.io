@@ -20,6 +20,7 @@
   <div class="site-featured-grid">
     {% for post in featured %}
     <article class="site-featured-card">
+      {% set motif_series = post.taxonomies.series | default(value=[""]) | first %}{% include "partials/motif.html" %}
       <p class="site-featured-date"><time datetime="{{ post.date }}">{{ post.date | date(format="%b %Y") }}</time></p>
       <h3 class="site-featured-title"><a href="{{ post.permalink | safe }}">{{ post.title }}</a></h3>
       {% if post.description %}<p class="site-featured-summary">{{ post.description }}</p>{% endif %}
