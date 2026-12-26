@@ -842,6 +842,14 @@ h2 {
   }
 }
 
+.site-video iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
 .content .site-figure img {
   inline-size: auto;
   max-inline-size: 100%;
@@ -1345,4 +1353,30 @@ body:not(:has(.hero)) {
   letter-spacing: 0.04em;
   line-height: 1;
   text-transform: uppercase;
+}
+
+// ---- Language switch: EN | PT-BR in the header, on translated posts only ----
+// The theme hides this area on wide screens unless one of its own controls is in it.
+.site-header-tools:has(> .site-languages) {
+  display: flex;
+}
+
+.site-languages {
+  display: flex;
+  align-items: center;
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+
+  a {
+    padding: 0.75rem 0.3125rem; // small text, but still easy to tap
+    color: #7f7f89;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current="page"] {
+      color: #b4b4bd;
+    }
+  }
 }

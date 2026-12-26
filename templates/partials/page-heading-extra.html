@@ -2,28 +2,32 @@
     On blog posts: shows the tags under the title (the theme's collapsed
     "Article topics" footer is hidden in sass/site.scss) and, for posts in a
     `series` taxonomy term, a box listing every part, newest first. -#}
+{#- A translated post has no taxonomies of its own; use the English version's. -#}
 {% if devlab_layout == "article" and context_item.taxonomies is defined %}
-{% set post_tags = context_item.taxonomies.tags | default(value=[]) %}
+{% set source_lang = config.default_language %}
+{% set source_item = context_item %}
+{% if lang != source_lang %}{% set source_item = get_page(path=context_item.relative_path | replace(from="." ~ lang ~ ".md", to=".md"), lang=source_lang) %}{% endif %}
+{% set post_tags = source_item.taxonomies.tags | default(value=[]) %}
 {% if post_tags | length > 0 %}
 <ul class="post-tags site-post-tags" aria-label="{{ ui.post_tags }}" role="list">
   {% for tag in post_tags %}
-  <li><a href="{{ get_taxonomy_url(kind='tags', term=tag, lang=lang) | escape_html | safe }}" rel="tag">{{ tag }}</a></li>
+  <li><a href="{{ get_taxonomy_url(kind='tags', term=tag, lang=source_lang) | escape_html | safe }}" rel="tag">{{ tag }}</a></li>
   {% endfor %}
 </ul>
 {% endif %}
-{% for series_name in context_item.taxonomies.series | default(value=[]) %}
-{% set term = get_taxonomy_term(kind="series", term=series_name, lang=lang) %}
+{% for series_name in source_item.taxonomies.series | default(value=[]) %}
+{% set term = get_taxonomy_term(kind="series", term=series_name, lang=source_lang) %}
 {% set parts = term.pages | sort(attribute="date") | reverse %}
 {% set part_count = parts | length %}
-<nav class="site-series" aria-label="Series: {{ series_name }}">
-  {% for part in parts %}{% if part.permalink == context_item.permalink %}{% set_global part_index = part_count - loop.index0 %}{% endif %}{% endfor %}
+<nav class="site-series" aria-label="{{ ui.site_series | default(value='Series') }}: {{ series_name }}">
+  {% for part in parts %}{% if part.permalink == source_item.permalink %}{% set_global part_index = part_count - loop.index0 %}{% endif %}{% endfor %}
   <p class="site-series-title">
     <a href="{{ term.permalink | safe }}">{{ series_name }}</a>
-    <span class="site-series-count">· part {{ part_index }} of {{ part_count }}</span>
+    <span class="site-series-count">· {{ ui.site_part | default(value="part") }} {{ part_index }} {{ ui.site_part_of | default(value="of") }} {{ part_count }}</span>
   </p>
   <ol class="site-series-list" reversed>
     {% for part in parts %}
-    <li>{% if part.permalink == context_item.permalink %}<span aria-current="page">{{ part.title }}</span>{% else %}<a href="{{ part.permalink | safe }}">{{ part.title }}</a>{% endif %}</li>
+    <li>{% if part.permalink == source_item.permalink %}<span aria-current="page">{{ context_item.title }}</span>{% else %}<a href="{{ part.permalink | safe }}">{{ part.title }}</a>{% endif %}</li>
     {% endfor %}
   </ol>
 </nav>

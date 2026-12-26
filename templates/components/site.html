@@ -39,4 +39,11 @@
 <figure class="site-figure{% if light %} is-light{% endif %}" data-site-figure><div class="site-figure-stage">{{ <site.image src={src} alt={alt} width={width} /> }}</div>{% if caption %}<figcaption>{{ caption | escape }}</figcaption>{% endif %}</figure>
 {%- endcomponent site.figure %}
 
+{#- A YouTube video in the figure frame, 16:9 at any width. Uses the no-cookie
+    player and loads only when the reader gets near it:
+    {{ <site.youtube id="Cw_gez2_YO4" title="Talk title" caption="Optional" /> }} -#}
+{% component site.youtube(id: string, title: string, caption: string = "") -%}
+<figure class="site-figure site-video"><iframe src="https://www.youtube-nocookie.com/embed/{{ id }}" title="{{ title | escape }}" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>{% if caption %}<figcaption>{{ caption | escape }}</figcaption>{% endif %}</figure>
+{%- endcomponent site.youtube %}
+
 {#- Privacy-enhanced YouTube player; loads only when scrolled near. -#}

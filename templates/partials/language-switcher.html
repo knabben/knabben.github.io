@@ -1,0 +1,12 @@
+{#- Site override of the theme's language dropdown: a small EN | PT-BR switch in
+    the header, only on posts that have a translation. The theme's own control
+    is off in zola.toml (show_switcher), so its script is not loaded. -#}
+{% if page is defined and page.translations | length > 1 %}
+{% set language_names = config.extra.devlab.i18n.language_names | default(value={}) %}
+<nav class="site-languages" aria-label="{{ ui.language_switcher }}">
+  {% for code in [config.default_language, "pt-br"] %}{% for translation in page.translations %}
+  {% set translation_lang = translation.lang | default(value=config.default_language) %}
+  {% if translation_lang == code %}<a href="{{ translation.permalink | safe }}" lang="{{ code }}" hreflang="{{ code }}" title="{{ language_names[code] | default(value=code) }}"{% if code == lang %} aria-current="page"{% endif %}>{{ code | upper }}</a>{% endif %}
+  {% endfor %}{% endfor %}
+</nav>
+{% endif %}

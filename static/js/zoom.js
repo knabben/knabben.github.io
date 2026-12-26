@@ -4,6 +4,7 @@
 // get the button only while the page shows them smaller than they are.
 (function () {
   let dialog;
+  const pt = document.documentElement.lang === 'pt-br';
 
   function ensureDialog() {
     if (dialog) return dialog;
@@ -11,7 +12,7 @@
     dialog.className = 'site-zoom';
     dialog.innerHTML =
       '<div class="site-zoom-bar"><span id="site-zoom-title"></span>' +
-      '<button type="button" class="site-zoom-button">Close</button></div>' +
+      '<button type="button" class="site-zoom-button">' + (pt ? 'Fechar' : 'Close') + '</button></div>' +
       '<div class="site-zoom-stage" tabindex="0" role="region" aria-labelledby="site-zoom-title"></div>';
     dialog.setAttribute('aria-labelledby', 'site-zoom-title');
     dialog.querySelector('button').addEventListener('click', () => dialog.close());
@@ -37,7 +38,7 @@
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'site-zoom-button';
-    button.textContent = 'Enlarge';
+    button.textContent = pt ? 'Ampliar' : 'Enlarge';
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-haspopup', 'dialog');
     button.addEventListener('click', show);
@@ -57,7 +58,7 @@
       copy.alt = img.alt;
       open(title, copy, Math.min(natural, Math.max(1600, innerWidth * 0.96 - 48)));
     };
-    const button = makeButton(`Enlarge image: ${title}`, show);
+    const button = makeButton(`${pt ? 'Ampliar imagem' : 'Enlarge image'}: ${title}`, show);
     caption.appendChild(button);
     img.addEventListener('click', show);
     const check = () => {
@@ -79,7 +80,7 @@
       const fit = Math.min((innerWidth * 0.96 - 48) / box.width, (innerHeight * 0.94 - 110) / box.height);
       open(title, svg.cloneNode(true), Math.round(box.width * Math.min(2.4, Math.max(1.6, fit))));
     };
-    figure.querySelector('.diagram-caption').appendChild(makeButton(`Enlarge diagram: ${title}`, show));
+    figure.querySelector('.diagram-caption').appendChild(makeButton(`${pt ? 'Ampliar diagrama' : 'Enlarge diagram'}: ${title}`, show));
     figure.querySelector('.diagram-stage').addEventListener('click', show);
     figure.classList.add('is-zoomable');
   }

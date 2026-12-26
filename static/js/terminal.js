@@ -6,6 +6,7 @@
   const PROMPT = /^\s*(\$ |❯|> |PS [A-Z]:\\|[\w.-]+@[\w.-]+:?[^ ]*[$#] |[\w~][\w~/.-]*\$ |bash-[\d.]+# |virsh # |#\s+(ip|crictl|tshark|curl|kubectl|nsenter|ipset)\b|r[12]> )/;
   const COMMAND = /^\s*(sudo |kubectl |istioctl |RUST_LOG=)/;
   const LONG_LINE = 240;
+  const pt = document.documentElement.lang === 'pt-br';
   const FOLD_AT = 34;
   const FOLD_AT_CODE = 70;
 
@@ -29,7 +30,7 @@
           continues = text.trimEnd().endsWith('\\');
         }
       });
-      label.textContent = commands ? 'Terminal' : 'Output';
+      label.textContent = commands ? 'Terminal' : pt ? 'Saída' : 'Output';
       block.classList.add('is-output');
     }
 
@@ -42,7 +43,9 @@
       const update = (folded) => {
         block.classList.toggle('is-folded', folded);
         button.setAttribute('aria-expanded', String(!folded));
-        button.textContent = folded ? `Show all ${lines.length} lines` : 'Show less';
+        button.textContent = folded
+          ? pt ? `Mostrar as ${lines.length} linhas` : `Show all ${lines.length} lines`
+          : pt ? 'Mostrar menos' : 'Show less';
       };
       button.addEventListener('click', () => {
         const fold = !block.classList.contains('is-folded');

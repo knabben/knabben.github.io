@@ -1,21 +1,25 @@
 {#- Site override. Posts in a series link to the part before (left) and the part
     after (right) and never leave the series; the first and last part link to
     the whole series instead. Other posts keep the theme's newer/older links. -#}
-{% set series_names = page.taxonomies.series | default(value=[]) %}
+{% set source_lang = config.default_language %}
+{% set source_page = page %}
+{% if lang != source_lang %}{% set source_page = get_page(path=page.relative_path | replace(from="." ~ lang ~ ".md", to=".md"), lang=source_lang) %}{% endif %}
+{% set series_names = source_page.taxonomies.series | default(value=[]) %}
 {% if series_names | length > 0 %}
 {% set series_name = series_names | first %}
-{% set term = get_taxonomy_term(kind="series", term=series_name, lang=lang) %}
+{% set term = get_taxonomy_term(kind="series", term=series_name, lang=source_lang) %}
 {% set parts = term.pages | sort(attribute="date") %}
 {% set count = parts | length %}
+{% set all_parts = ui.site_all_parts | default(value="All {count} parts of {series}") | replace(from="{count}", to=count | str) | replace(from="{series}", to=series_name) %}
 {% set here = 0 %}
-{% for part in parts %}{% if part.permalink == page.permalink %}{% set_global here = loop.index %}{% endif %}{% endfor %}
-<nav class="docs-prev-next blog-prev-next" aria-label="{{ series_name }}: other parts">
-  {% if here == 1 %}<a class="docs-prev-next-link docs-prev-next-link-previous" href="{{ term.permalink | safe }}"><span class="docs-prev-next-label">Series</span><span class="docs-prev-next-title">All {{ count }} parts of {{ series_name }}</span></a>{% endif %}
+{% for part in parts %}{% if part.permalink == source_page.permalink %}{% set_global here = loop.index %}{% endif %}{% endfor %}
+<nav class="docs-prev-next blog-prev-next" aria-label="{{ series_name }}: {{ ui.site_other_parts | default(value="other parts") }}">
+  {% if here == 1 %}<a class="docs-prev-next-link docs-prev-next-link-previous" href="{{ term.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_series | default(value="Series") }}</span><span class="docs-prev-next-title">{{ all_parts }}</span></a>{% endif %}
   {% for part in parts %}
-  {% if loop.index == here - 1 %}<a class="docs-prev-next-link docs-prev-next-link-previous" rel="prev" href="{{ part.permalink | safe }}"><span class="docs-prev-next-label">Previous: part {{ loop.index }}</span><span class="docs-prev-next-title">{{ part.title }}</span></a>{% endif %}
-  {% if loop.index == here + 1 %}<a class="docs-prev-next-link docs-prev-next-link-next" rel="next" href="{{ part.permalink | safe }}"><span class="docs-prev-next-label">Next: part {{ loop.index }}</span><span class="docs-prev-next-title">{{ part.title }}</span></a>{% endif %}
+  {% if loop.index == here - 1 %}<a class="docs-prev-next-link docs-prev-next-link-previous" rel="prev" href="{{ part.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_previous_part | default(value="Previous: part") }} {{ loop.index }}</span><span class="docs-prev-next-title">{{ part.title }}</span></a>{% endif %}
+  {% if loop.index == here + 1 %}<a class="docs-prev-next-link docs-prev-next-link-next" rel="next" href="{{ part.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_next_part | default(value="Next: part") }} {{ loop.index }}</span><span class="docs-prev-next-title">{{ part.title }}</span></a>{% endif %}
   {% endfor %}
-  {% if here == count and count > 1 %}<a class="docs-prev-next-link docs-prev-next-link-next" href="{{ term.permalink | safe }}"><span class="docs-prev-next-label">End of the series</span><span class="docs-prev-next-title">All {{ count }} parts of {{ series_name }}</span></a>{% endif %}
+  {% if here == count and count > 1 %}<a class="docs-prev-next-link docs-prev-next-link-next" href="{{ term.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_series_end | default(value="End of the series") }}</span><span class="docs-prev-next-title">{{ all_parts }}</span></a>{% endif %}
 </nav>
 {% else %}
 {% include "devlab-theme/templates/partials/devlab/blog-prev-next.html" %}

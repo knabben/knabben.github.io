@@ -1,0 +1,4 @@
+{#- Site override: menu, logo and footer links always lead to the English pages,
+    as only some posts are translated. Their labels keep the page's language. -#}
+{% set lang = config.default_language %}
+{% include "devlab-theme/templates/partials/footer.html" %}

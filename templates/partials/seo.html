@@ -51,7 +51,10 @@
 {#- Site: without its own og_image, a page shares its series' image. -#}
 {%- if not configured_og_image -%}
 {%- set share_series = "" -%}
-{%- if page is defined and page.taxonomies.series is defined -%}{%- set share_series = page.taxonomies.series | first -%}
+{%- set share_page = false -%}
+{%- if page is defined -%}{%- set share_page = page -%}
+{%- if lang != config.default_language -%}{%- set share_page = get_page(path=page.relative_path | replace(from="." ~ lang ~ ".md", to=".md"), lang=config.default_language) -%}{%- endif -%}{%- endif -%}
+{%- if share_page and share_page.taxonomies.series is defined -%}{%- set share_series = share_page.taxonomies.series | first -%}
 {%- elif term is defined and taxonomy.name == "series" -%}{%- set share_series = term.name -%}{%- endif -%}
 {%- set configured_og_image = "share/hydrated.png" -%}
 {%- set seo_image_alt = config.title -%}
@@ -122,8 +125,9 @@
 
 <meta name="theme-color" content="#09090b">
 
-{% if context_item %}
-{% for translation in context_item.translations %}
+{#- Site: posts only; the pt-br home and blog sections just redirect. -#}
+{% if page is defined and page.translations | length > 1 %}
+{% for translation in page.translations %}
 {% set translation_lang = translation.lang %}
 {% if not translation_lang %}{% set translation_lang = config.default_language %}{% endif %}
 <link rel="alternate" hreflang="{{ translation_lang }}" href="{{ translation.permalink }}">

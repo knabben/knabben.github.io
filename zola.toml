@@ -17,6 +17,15 @@ taxonomies = [
   { name = "series", feed = true },   # multi-part posts; box rendered by templates/partials/page-heading-extra.html
 ]
 
+# Portuguese versions of posts: index.pt-br.md beside index.md, served under
+# /pt-br/. Interface text is in data/i18n/pt-br.toml. The Portuguese post takes
+# its tags and series from the English one, so it declares none.
+[languages.pt-br]
+title = "Hydrated"
+description = "Artigos sobre redes no Kubernetes, containers OCI, service mesh, sistemas distribuídos e IA."
+generate_feeds = false
+build_search_index = false
+
 [search]
 include_title = true
 include_description = true
@@ -40,9 +49,16 @@ footer_text = "Hydrated"
 [extra.devlab.navigation]
 links = [
   { name = "Blog", path = "/blog/" },
-  { name = "Series", path = "/series/" },
-  { name = "About", path = "/about/" },
+  { name = "Series", path = "/series/", translations = { pt-br = "Séries" } },
+  { name = "About", path = "/about/", translations = { pt-br = "Sobre" } },
 ]
+
+[extra.devlab.i18n]
+show_switcher = false   # templates/partials/language-switcher.html has the site's own
+
+[extra.devlab.i18n.language_names]
+en = "English"
+pt-br = "Português (Brasil)"
 
 [extra.devlab.footer]
 show = true
