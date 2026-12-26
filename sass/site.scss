@@ -1337,16 +1337,6 @@ body:not(:has(.hero)) {
 
 // ---- Logo ----
 // The capitals are visual only: the text stays "Hydrated" for screen readers.
-.site-logo {
-  gap: 0.25rem; // the mark has its own empty space around the drop
-}
-
-.site-logo-mark {
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  margin-inline-start: -0.575rem; // lines the drop up with the page's left edge
-}
-
 .site-logo-text {
   font-family: "Asimovian", var(--font-heading);
   font-size: 1.75rem;

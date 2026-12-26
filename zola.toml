@@ -35,8 +35,6 @@ layout = "wide"
 
 [extra.devlab.brand]
 logo_text = "Hydrated"
-show_logo_mark = true
-logo_mark_path = "/logo.svg"
 footer_text = "Hydrated"
 
 [extra.devlab.navigation]
