@@ -1184,3 +1184,36 @@ html:has(.site-zoom[open]) {
     outline-offset: -3px;
   }
 }
+
+
+// ---- Inner pages: faint grid with a soft glow at the top ----
+// CSS only, and not on the home page, whose hero has its own glow.
+body:not(:has(.hero))::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(rgb(255 255 255 / 3.5%) 1px, transparent 1px) 50% 0 / 56px 56px,
+    linear-gradient(90deg, rgb(255 255 255 / 3.5%) 1px, transparent 1px) 50% 0 / 56px 56px;
+  content: "";
+  mask-image: radial-gradient(ellipse 95% 80% at 50% 0%, #000 15%, transparent 85%);
+  pointer-events: none;
+}
+
+body:not(:has(.hero))::after {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% -8%, rgb(165 180 252 / 9%), transparent 70%),
+    linear-gradient(#0d0d12, #09090b 60%);
+  content: "";
+  pointer-events: none;
+}
+
+@media print {
+  body::before,
+  body::after {
+    display: none;
+  }
+}
