@@ -6,6 +6,17 @@
 <link rel="preload" href="{{ get_url(path='fonts/inter/InterVariable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ get_url(path='fonts/geist/Geist-400-500-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ get_url(path='fonts/asimovian/Asimovian-Regular-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+{#- Published builds only, so the local preview does not count as visits. -#}
+{% set analytics_id = config.extra.analytics.google | default(value="") %}
+{% if analytics_id and config.mode == "build" %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ analytics_id }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '{{ analytics_id }}');
+</script>
+{% endif %}
 {% endblock head_extra %}
 
 {% block extra_styles %}

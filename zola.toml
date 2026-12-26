@@ -63,6 +63,10 @@ show_toc = true
 default_mode = "dark"
 show_toggle = false
 
+# Google Analytics, loaded in the head of every page by templates/base.html.
+[extra.analytics]
+google = "G-SXHZPRXGDZ"
+
 # One or two lines about each series, shown on the /series/ cards
 [extra.series_summaries]
 "Distributed engineering" = "How databases keep data correct, from transactions and isolation to sharding, replication and consensus."
@@ -71,4 +75,5 @@ show_toggle = false
 "Secure services" = "Verify who is calling a service and what is running in the cluster, with mTLS, SPIFFE identities and signed images."
 "Istio Ambient Mesh" = "A service mesh without sidecars: what istio-cni, ztunnel and the waypoint proxy each do with the traffic."
 "Kubernetes networking" = "How pods reach each other: network policies, CNI plugins, and BGP routes between nodes."
+"Kubernetes Under the Hood" = "How Kubernetes really works: runtimes, Pod security, the API server, Cluster API, identity and observability."
 "Kube-proxy modes" = "How kube-proxy sends Service traffic to pods on Linux and Windows, one mode at a time, ending with KPNG."

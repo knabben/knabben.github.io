@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="528" viewBox="0 0 480 528" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#a5b4fc"/></marker></defs>
+<rect x="90" y="12" width="300" height="56" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="240" y="46" font-size="17" font-weight="600" fill="#f4f4f5">kubelet</text>
+<path d="M240 73V113" stroke="#a5b4fc" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="256" y="98" font-size="14" text-anchor="start" fill="#a5b4fc">gRPC (CRI)</text>
+<rect x="90" y="120" width="300" height="72" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="240" y="152" font-size="17" font-weight="600" fill="#f4f4f5">containerd</text><text x="240" y="174" font-size="14" fill="#a1a1aa">CRI plugin</text>
+<path d="M240 197V237" stroke="#a5b4fc" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="256" y="222" font-size="14" text-anchor="start" fill="#a5b4fc">ttRPC</text>
+<rect x="90" y="244" width="300" height="56" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="240" y="278" font-size="17" font-weight="600" fill="#f4f4f5">containerd-shim-runc-v2</text>
+<path d="M240 305V345" stroke="#a5b4fc" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="90" y="352" width="300" height="56" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="240" y="386" font-size="17" font-weight="600" fill="#f4f4f5">runc</text>
+<path d="M240 413V453" stroke="#a5b4fc" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="90" y="460" width="300" height="56" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="240" y="494" font-size="17" font-weight="600" fill="#f4f4f5">container</text>
+</svg>

@@ -9,15 +9,15 @@
     (type: info, tip, warning or error) -#}
 
 {#- Image stored next to the post. Makes WebP copies at build time, lets the
-    browser pick a size, and keeps the original as the fallback. GIFs are served
-    as they are, because resizing would drop the animation. -#}
+    browser pick a size, and keeps the original as the fallback. GIFs and
+    SVGs are served as they are: resizing would drop the animation or blur. -#}
 {% component site.image(src: string, alt: string = "", width: integer = 0, @page) -%}
 {%- set file = page.colocated_path ~ src -%}
 {%- set meta = get_image_metadata(path=file) -%}
 {%- set original = page.permalink ~ src -%}
 {%- set shown = width -%}
 {%- if shown == 0 or shown > meta.width -%}{%- set shown = meta.width -%}{%- endif -%}
-{%- if src | lower is ending_with(pat=".gif") -%}
+{%- if src | lower is ending_with(pat=".gif") or src | lower is ending_with(pat=".svg") -%}
 <img src="{{ original | safe }}" alt="{{ alt | escape }}" width="{{ shown }}" height="{{ (meta.height * shown / meta.width) | round }}" loading="lazy" decoding="async">
 {%- else -%}
 {%- set srcset = [] -%}
