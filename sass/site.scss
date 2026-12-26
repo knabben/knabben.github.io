@@ -842,3 +842,17 @@ h2 {
 html:has(.site-zoom[open]) {
   overflow: hidden;
 }
+
+// ---- Series pages: one part per row, and a way in for new readers ----
+.blog-index .site-series-parts {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.site-series-start {
+  margin: var(--space-3) 0 0;
+
+  a {
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+}
