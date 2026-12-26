@@ -3,7 +3,6 @@
     {{ <site.figure src="images/x.png" alt="What it shows" caption="Optional" /> }}
     {{ <site.figure src="images/x.png" alt="..." caption="..." light={true} /> }}   bright image: padded and slightly dimmed
     {{ <site.image src="images/x.png" alt="What it shows" width={230} /> }}
-    {{ <site.youtube id="VIDEO_ID" title="What the video is" /> }}
 
     Callouts come from the theme:
     {% <devlab.callout type="tip" title="Optional"> %} ... {% </devlab.callout> %}
@@ -41,6 +40,3 @@
 {%- endcomponent site.figure %}
 
 {#- Privacy-enhanced YouTube player; loads only when scrolled near. -#}
-{% component site.youtube(id: string, title: string) -%}
-<div class="site-video"><iframe src="https://www.youtube-nocookie.com/embed/{{ id | urlencode }}" title="{{ title | escape }}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-{%- endcomponent site.youtube %}

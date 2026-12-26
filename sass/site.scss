@@ -899,21 +899,6 @@ h2 {
   }
 }
 
-.site-video {
-  margin-block: var(--space-6);
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-lg);
-  background: #141417;
-
-  iframe {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    border: 0;
-  }
-}
-
 // ---- Tag and series pages ----
 .blog-index .site-eyebrow {
   margin: 0;
