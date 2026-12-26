@@ -1,4 +1,6 @@
-# knabben.github.io
+# Hydrated (knabben.github.io)
+
+**Hydrated** is the site name: logo, footer, page titles, `og:site_name` and feed titles, all set in `zola.toml`. **Amim Knabben** is the author and the home page heading.
 
 Personal blog built with [Zola](https://www.getzola.org) **0.23.6** and the Devlab theme v1.4. Zola 0.23 reads `zola.toml` (not `config.toml`) and uses Tera 2 templates.
 
@@ -79,6 +81,7 @@ Zola 0.23 replaced shortcodes with components:
 
 ```
 {{ <site.figure src="images/x.png" alt="What it shows" caption="Optional" /> }}
+{{ <site.figure src="images/x.png" alt="What it shows" caption="Optional" light={true} /> }}
 {{ <site.image src="images/x.png" alt="What it shows" width={230} /> }}
 {{ <site.youtube id="VIDEO_ID" title="What the video is" /> }}
 
@@ -93,6 +96,7 @@ graph LR
 ```
 
 - `site.figure` and `site.image` make responsive WebP copies and keep the original as the fallback. GIFs are served unchanged. Greyscale images fail the build; save them as RGB first.
+- Use `site.figure` with a caption for every image, and `light={true}` for bright screenshots: it pads and slightly dims them. Images shown smaller than their real size get an Enlarge button, and so do diagrams (`static/js/zoom.js`).
 - Diagrams support only part of Mermaid: no `class` or `style` lines, no trailing `;`, and put spaces around arrows. Check each one in the preview.
 - Post text is itself a template. Wrap literal `{{` or `{%`, even in code blocks, in `{% raw %}` ... `{% endraw %}`.
 
