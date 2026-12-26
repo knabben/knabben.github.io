@@ -47,6 +47,8 @@ zola build
 
 The theme's CSS sits in the `devlab` cascade layer, so plain rules in `site.scss` win without `!important`. To change a theme template, copy it to the same path under `templates/` and edit the copy.
 
+Layout: header, footer and every page share one 72rem container and left edge; posts keep a 49rem reading column with the contents list on the right ("One page frame" in `site.scss`). All titles except the home hero use one size.
+
 Fonts: Inter for text and headings; JetBrains Mono for code and small labels such as dates.
 
 ## Posts

@@ -225,6 +225,66 @@ h2 {
   }
 }
 
+// ---- One page frame ----
+// Header, footer and every page share one container and left edge. Posts keep a
+// narrower reading column inside it, with the table of contents on the right.
+:root {
+  --site-width: 72rem;
+  --header-width: 72rem;
+  --wide-width: 72rem;
+  --wide-gutter: var(--layout-gutter);
+  --wide-gutter-compact: var(--layout-gutter);
+  --content-width: 49rem;
+}
+
+.site-main-blog-index,
+.site-main-blog-post {
+  width: min(100% - var(--layout-gutter), var(--site-width));
+}
+
+.site-main-blog-post > .blog-article {
+  max-width: var(--content-width);
+  margin-inline: 0;
+}
+
+.site-main > .site-about {
+  max-width: none;
+}
+
+@media (min-width: 1181px) {
+  // Side margins are grid columns, so the footer can span the whole window
+  .blog-shell:not(.blog-shell-no-toc) {
+    grid-template-columns:
+      minmax(calc(var(--layout-gutter) / 2), 1fr)
+      minmax(0, var(--content-width))
+      minmax(0, calc(var(--site-width) - var(--content-width) - 15rem))
+      15rem
+      minmax(calc(var(--layout-gutter) / 2), 1fr);
+    column-gap: 0;
+
+    .site-main-blog-post {
+      width: 100%;
+    }
+
+    .blog-toc {
+      grid-column: 4;
+      grid-row: 1;
+    }
+
+    .blog-footer {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// One title size for every page except the home hero
+.site-main h1:not(.hero-title) {
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
 // ---- Home page ----
 // Hero: no boxed panel; big centred type on the page itself, with one soft
 // neutral glow behind it.
