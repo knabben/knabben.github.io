@@ -76,7 +76,7 @@ featured = true                    # optional; home shows the 3 newest featured 
 
 - Start headings at `##`; the title is the only `#`. Headings get anchor links and feed the table of contents.
 - Posts that share a `series` name are listed newest first, and so is the list of series (by latest post). Part numbers follow the publish dates, so part 1 is the oldest and comes last. A post belongs to one series at most. The series box, page, feed and topic chip appear automatically.
-- A new series needs a branch in `templates/partials/motif.html` and a `static/share/<series-slug>.png`; until then it uses the default drawing and share image.
+- A new series needs a branch in `templates/partials/motif.html` and a `static/share/<series-slug>.png`; until then it uses the default drawing and share image. Its card summary goes in `[extra.series_summaries]` in `zola.toml`.
 - Tags are lowercase with hyphens. Reuse an existing tag where one fits.
 - Migrated posts carry `aliases = ["/YYYY/MMDD/"]` so old links still work. Keep them.
 

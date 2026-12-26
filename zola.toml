@@ -62,3 +62,13 @@ show_toc = true
 # system or a saved preference asks for light.
 default_mode = "dark"
 show_toggle = false
+
+# One or two lines about each series, shown on the /series/ cards
+[extra.series_summaries]
+"Distributed engineering" = "How databases keep data correct, from transactions and isolation to sharding, replication and consensus."
+"Cluster API" = "Create Kubernetes clusters on Azure, AWS and vSphere, and troubleshoot them once they are running."
+"Windows on Kubernetes" = "Run Windows nodes and containers on Kubernetes, from a local cluster to networking, storage and debugging."
+"Secure services" = "Verify who is calling a service and what is running in the cluster, with mTLS, SPIFFE identities and signed images."
+"Istio Ambient Mesh" = "A service mesh without sidecars: what istio-cni, ztunnel and the waypoint proxy each do with the traffic."
+"Kubernetes networking" = "How pods reach each other: network policies, CNI plugins, and BGP routes between nodes."
+"Kube-proxy modes" = "How kube-proxy sends Service traffic to pods on Linux and Windows, one mode at a time, ending with KPNG."
