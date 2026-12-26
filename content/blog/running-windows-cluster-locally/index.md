@@ -47,7 +47,7 @@ Let’s skip the complexity of this for now; later posts will take a deep dive i
 
 Check the interface with the *ipconfig* command on the node:
 
-```bash
+```text
 Ethernet adapter vEthernet (Ethernet):
 
 Connection-specific DNS Suffix  . :
@@ -71,7 +71,7 @@ Description . . . . . . . . . . . : Hyper-V Virtual Ethernet Adapter
 
 Dump the XML from virsh (VM) to show the gateway IP and the DHCP server range. As you can see, the current interface has `192.168.122.220`.
 
-```bash
+```text
 virsh # net-dumpxml default
 <network connections='1'>
   <name>default</name>
@@ -108,7 +108,7 @@ Run `kind create cluster --config kind.conf` and wait for the command to finish.
 
 Check the docker containers running Kubernetes on the Linux nodes:
 
-```bash
+```text
 ❯ docker ps
 CONTAINER ID   IMAGE                  COMMAND                  CREATED          STATUS          PORTS                          NAMES
 fe9c2bf3f9e5   kindest/node:v1.27.3   "/usr/local/bin/entr…"   49 minutes ago   Up 49 minutes                                  kind-worker2
@@ -171,7 +171,7 @@ $ kubectl patch ipamconfigurations default --type merge --patch='{"spec": {"stri
 
 The Kind cluster is running at this point, so it’s time to join the Windows VM to it. Start by installing containerd. This script installs the latest version, **1.7.11**. A restart is required if the Windows Containers feature was not installed before.
 
-```bash
+```powershell
 PS C:\> Invoke-WebRequest https://raw.githubusercontent.com/kubernetes-sigs/sig-windows-tools/master/hostprocess/Install-Containerd.ps1 
   -OutFile c:\Install-Containerd.ps1
 
@@ -182,7 +182,7 @@ PS C:\> C:\Install-Containerd.ps1 -ContainerDVersion 1.7.11
 
 Next, prepare the node and install the kubeadm, kubelet and kubectl tooling. A new Windows service, *kubelet*, will exist:
 
-```bash
+```powershell
 PS C:\> Invoke-WebRequest https://raw.githubusercontent.com/kubernetes-sigs/sig-windows-tools/master/hostprocess/PrepareNode.ps1 -OutFile c:\PrepareNode.ps1
 
 PS C:\> c:\PrepareNode.ps1 -KubernetesVersion v1.27.3
@@ -203,7 +203,7 @@ kubeadm join kind-control-plane:6443 --token ejej6v... \
 
 The Calico Windows agent must be running (check if an External HNS network exists with *Get-HNSNetwork* on the Windows host), and kube-proxy must be up as well:
 
-```bash
+```text
 ❯ kubectl get pods -A -w | grep windows
 calico-system                    calico-node-windows-mhqt2                    2/2     Running   0               97m
 kube-system                      kube-proxy-windows-f7975                     1/1     Running   1 (7m19s ago)   7m29s

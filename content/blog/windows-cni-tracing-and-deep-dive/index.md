@@ -19,7 +19,7 @@ I have spent some time debugging a very interesting issue in a Windows cluster: 
 
 The first thing is to make sure Jaeger is installed and accessible from the nodes of the cluster. Take a look at the [Jaeger operator](https://www.jaegertracing.io/docs/1.43/operator/), which can be installed by applying a few specs in the cluster. You will need an ingress controller to give it an IP address and external access. For jaeger-query and the frontend, kubectl port-forward will probably do the trick. The second step is to configure containerd to send the samples directly to the agent. The containerd section will need the tracing plugin and the OpenTelemetry [configuration](https://github.com/containerd/containerd/blob/main/docs/tracing.md).
 
-```yaml
+```toml
 root = "C:\\ProgramData\\containerd\\root"
 state = "C:\\ProgramData\\containerd\\state"
 version = 2
@@ -47,7 +47,7 @@ imports = ["C:\\Program Files\\\\containerd\\conf.d\\*.toml"]
 
 Notice the endpoint, where I’m using a NodePort for the agent service. The last thing is to set the debug level in the containerd process, so you can see more information in the trace. It is also useful to enable logging in the service installed on the node.
 
-```bash
+```powershell
 sc.exe config containerd binPath="c:\Program Files\containerd\containerd.exe \
   --run-service --log-file=c:\tmp\containerd.log -l debug"
 ```
@@ -62,7 +62,7 @@ There are 2 interesting events: first, at `51.65ms`, `begin cni setup`, and 5 se
 
 After deducing that the problem is in the CNI, I increased the log level of the agent that receives the request:
 
-```bash
+```text
 10:15:26.814722    3620 server.go:425] Received CmdAdd request cni_args:{container_id:"5b2919415cea791dd4ddff000f46e4ada5386e0c3147ae17ac5eebb82e008418" netns:"786877ce-0bdc-4ff7-a58a-0ba3a62b2a5d" ifname:"eth0" args:"K8S_POD_UID=ed06be31-28f0-44e8-b03e-be36a8e24afa;IgnoreUnknown=1;K8S_POD_NAMESPACE=default;K8S_POD_NAME=db-6cqff;K8S_POD_INFRA_CONTAINER_ID=5b2919415cea791dd4ddff000f46e4ada5386e0c3147ae17ac5eebb82e008418" path:"C:/opt/cni/bin" network_configuration:"{\"capabilities\":{\"dns\":true},\"cniVersion\":\"0.3.0\",\"ipam\":{\"type\":\"host-local\"},\"name\":\"cni\",\"runtimeConfig\":{\"dns\":{\"Servers\":[\"100.0.0.10\"],\"Searches\":[\"default.svc.cluster.local\",\"svc.cluster.local\",\"cluster.local\"],\"Options\":[\"ndots:5\"]}},\"type\":\"cni\"}"}
 10:15:26.888326    3620 server.go:495] "Allocated IP addresses" container="5b2919415cea791dd4ddff000f46e4ada5386e0c3147ae17ac5eebb82e008418" result=&{Result:{CNIVersion:0.4.0 Interfaces:[] IPs:[{Version:4 Interface:<nil> Address:{IP:100.96.3.22 Mask:ffffff00} Gateway:100.96.3.1}] Routes:[] DNS:{Nameservers:[] Domain: Search:[] Options:[]}} VLANID:0}
 10:15:26.889584    3620 server_windows.go:42] Got runtime DNS configuration: {[100.64.0.10]  [default.svc.cluster.local svc.cluster.local cluster.local] []}

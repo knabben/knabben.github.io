@@ -86,7 +86,7 @@ This is totally configurable via a sequence of plugins, but must follow the spec
 
 As we can see in the image, Kind uses a simple approach, with only 3 plugins and no bridge involved. This is the configuration example for `kind-worker`; the plugins are explained in the next section:
 
-```bash
+```text
 root@kind-worker:/# cat /etc/cni/net.d/10-kindnet.conflist
 {
 	"cniVersion": "0.3.1",
@@ -219,7 +219,7 @@ With dockershim, this responsibility used to sit in the kubelet. That’s no lon
 
 To finish, let’s use cnitool \[8\] to debug the CNI configuration. In this example, a new network namespace `nstest` is created, and we add kindnet to the namespace.
 
-```bash
+```text
 root@kind-worker2:/# cnitool
 cnitool: Add, check, or remove network interfaces from a network namespace
   cnitool add   <net> <netns>
@@ -260,7 +260,7 @@ root@kind-worker2:/# CNI_PATH=/opt/cni/bin cnitool add kindnet /var/run/netns/ns
 
 As noted in the example, a new veth was created with the proper routing. We can test a traceroute to a `kind-worker` container from `nstest` with something like:
 
-```bash
+```text
 root@kind-worker2:/# ip netns exec nstest traceroute 10.244.2.2
 traceroute to 10.244.2.2 (10.244.2.2), 30 hops max, 60 byte packets
  1  10.244.1.1 (10.244.1.1)  0.025 ms  0.006 ms *

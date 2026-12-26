@@ -39,7 +39,7 @@ graph TD
 
 When ambient is enabled, `NewServer` starts a new CNI ambient server. `setupHandlers` starts the informers for the pods and namespaces where ambient is enabled, in this case only `default`:
 
-```bash
+```text
 2023-06-28T00:00:12.005195Z	info	ambient	HostIP=10.244.1.1
 2023-06-28T00:00:12.005250Z	debug	ambient	Generating new ambient config file
 2023-06-28T00:00:12.005274Z	info	ambient	Writing ambient config: {"ztunnelReady":false,"redirectMode":"iptables"}
@@ -82,7 +82,7 @@ Events for the pods on the node are enqueued on a new Ambient queue, and process
 
 Each pod on the node generates an event, and the ztunnel ones get special treatment. The first event will be a `type=add`. To collect debugging logs, edit the istio-cni-node DaemonSet and add `--log_output_level=all:debug`.
 
-```bash
+```text
 2023-06-28T00:00:12.106559Z	debug	controllers	handling update: istio-system/istio-cni-node-972h9	controller=ambient
 2023-06-28T18:31:26.275442Z	debug	controllers	handling update: istio-system/grafana-7d4f5589fb-gfhcb	controller=ambient
 2023-06-28T18:31:26.275483Z	debug	controllers	handling update: istio-system/istio-cni-node-6nhs5	controller=ambient
@@ -112,7 +112,7 @@ If the pod is a ztunnel (it has the label app=ztunnel), it takes its own path in
 
 If you check the rules created on the node with `iptables-save`, you will see something like:
 
-```bash
+```text
 :ztunnel-FORWARD - [0:0]
 :ztunnel-INPUT - [0:0]
 :ztunnel-OUTPUT - [0:0]
@@ -153,7 +153,7 @@ If you check the rules created on the node with `iptables-save`, you will see so
 
 The first `cleanupNode` will fail because no rules have been created yet; the commands can be seen below. `CreateRulesOnNode` initializes the routing, firewall and ipset rules on the node. This ipset is used to save a list of IPs of the pods that are on the node and in the ambient mesh.
 
-```bash
+```text
 Try `ipset help' for more information.
 root@ambient-worker2:/# ipset list
 Name: ztunnel-pods-ips
@@ -171,7 +171,7 @@ As stated in the list, the match-set marks the packets as 0x100. It creates a Ge
 
 This flow is well explained in [this](https://www.youtube.com/watch?v=WOq4pxEHkwg) video series.
 
-```bash
+```text
 2023-06-28T20:44:57.644303Z     debug   ambient CreateRulesOnNode: ztunnelVeth=veth87a7244e, ztunnelIP=10.244.1.5
 ...
 2023-06-28T20:44:57.679304Z     debug   ambient Building inbound tunnel: &{LinkAttrs:{Index:0 MTU:0 TxQLen:0 Name:istioin HardwareAddr: Flags:0 RawFlags:0 ParentIndex:0 MasterIndex:0 Namespace:<nil> Alias: Statistics:<nil> Promisc:0 Allmulti:0 Multi:0 Xdp:<nil> EncapType: Protinfo:<nil> OperState:unknown PhysSwitchID:0 NetNsID:0 NumTxQueues:0 NumRxQueues:0 GSOMaxSize:0 GSOMaxSegs:0 Vfs:[] Group:0 Slave:<nil>} ID:1000 Remote:10.244.1.5 Ttl:0 Tos:0 Dport:0 UdpCsum:0 UdpZeroCsum6Tx:0 UdpZeroCsum6Rx:0 Link:0 FlowBased:false}
@@ -189,7 +189,7 @@ This flow is well explained in [this](https://www.youtube.com/watch?v=WOq4pxEHkw
 
 Check the node IP address with `ip addr`:
 
-```bash
+```text
 # ip addr
 28: istioin: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN group default 
     link/ether 4a:f8:e3:99:10:76 brd ff:ff:ff:ff:ff:ff
@@ -206,7 +206,7 @@ Check the node IP address with `ip addr`:
 
 In the ztunnel pod, run the `ip addr` command:
 
-```bash
+```text
 2: eth0@if27: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
     inet 10.244.2.9/24 brd 10.244.2.255 scope global eth0
 7: pistioin: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1450 qdisc noqueue state UNKNOWN group default 
@@ -217,7 +217,7 @@ In the ztunnel pod, run the `ip addr` command:
 
 The last step is `CreateRulesWithinNodeProxyNS`: new rules are created in the network namespace of the ztunnel Pod, which closes the Geneve connection back.
 
-```bash
+```text
 # crictl ps | grep ztu
 a23f4efeea569       ded602048352a       19 minutes ago      Running             istio-proxy         0                   20d7834faddc0       ztunnel-v5kj8
 #  nsenter -t $(crictl inspect a23f4efeea569 | jq .info.pid) -n iptables-save
@@ -234,7 +234,7 @@ a23f4efeea569       ded602048352a       19 minutes ago      Running             
 
 Following the logs:
 
-```bash
+```text
 2023-06-28T20:44:57.688640Z     debug   ambient CreateRulesWithinNodeProxyNS: proxyNsVethIdx=2, ztunnelIP=10.244.1.5, hostIP=10.244.1.1, from within netns=cni-6cbb4d97-20b6-1624-f7e7-22bb4d07e06f
 ...
 2023-06-28T20:44:57.788319Z     debug   ambient Building inbound tunnel: &{LinkAttrs:{Index:0 MTU:0 TxQLen:0 Name:pistioin HardwareAddr: Flags:0 RawFlags:0 ParentIndex:0 MasterIndex:0 Namespace:<nil> Alias: Statistics:<nil> Promisc:0 Allmulti:0 Multi:0 Xdp:<nil> EncapType: Protinfo:<nil> OperState:unknown PhysSwitchID:0 NetNsID:0 NumTxQueues:0 NumRxQueues:0 GSOMaxSize:0 GSOMaxSegs:0 Vfs:[] Group:0 Slave:<nil>} ID:1000 Remote:10.244.1.1 Ttl:0 Tos:0 Dport:0 UdpCsum:0 UdpZeroCsum6Tx:0 UdpZeroCsum6Rx:0 Link:0 FlowBased:false}
@@ -255,7 +255,7 @@ Following the logs:
 
 When the ztunnel pod is deleted, all rules are cleaned up.
 
-```bash
+```text
 2023-06-28T20:32:06.780693Z	debug	ambient	Running command: iptables-nft -t nat -F ztunnel-PREROUTING
 2023-06-28T20:32:06.781729Z	debug	ambient	Running command: iptables-nft -t nat -F ztunnel-POSTROUTING
 2023-06-28T20:32:06.852360Z	debug	ambient	Running command: iptables-nft -t mangle -F ztunnel-PREROUTING
@@ -271,7 +271,7 @@ When the ztunnel pod is deleted, all rules are cleaned up.
 
 Each node will have a `/opt/cni/bin/istio-cni` plugin. In this case, `/etc/cni/net.d/10-kindnet.conflist` is saved with the CNI config, and `ZZZ-istio-cni-kubeconfig` contains the access to the cluster.
 
-```bash
+```text
 2023-06-28T19:20:26.487861Z	info	install	Detect changes to the CNI configuration and binaries, attempt reinstalling...
 2023-06-28T19:20:26.605883Z	info	install	Copied istio-cni to /host/opt/cni/bin.
 2023-06-28T19:20:26.605909Z	info	install	Directory /host/secondary-bin-dir is not writable, skipping.
@@ -299,7 +299,7 @@ Each node will have a `/opt/cni/bin/istio-cni` plugin. In this case, `/etc/cni/n
 
 The installed CNI plugin is called on `CmdAdd` via containerd when a new pod is created. It sets up the routing and adds the pod IP to the ipset.
 
-```bash
+```text
 2023-06-28T23:06:29.902002Z	debug	cni	istio-cni CmdAdd previous result: &{CNIVersion:1.0.0 Interfaces:[{Name:vethd8146a12 Mac:4a:a4:fa:12:37:59 Sandbox:} {Name:eth0 Mac:42:ba:6a:f7:fb:43 Sandbox:/var/run/netns/cni-97d1463e-b8a8-ed68-0e53-5d739167b6a8}] IPs:[{Interface:0xc0004742b0 Address:{IP:10.244.2.19 Mask:ffffff00} Gateway:10.244.2.1}] Routes:[{Dst:{IP:0.0.0.0 Mask:00000000} GW:<nil>}] DNS:{Nameservers:[] Domain: Search:[] Options:[]}}
 2023-06-28T23:06:29.902003Z	debug	cni	ambientConf.ZTunnelReady: true
 2023-06-28T23:06:29.902007Z	info	cni	istio-cni cmdAdd podName: appb-7774fb945-qhq6l podIPs: [{IP:10.244.2.19 Mask:ffffff00}]
@@ -316,7 +316,7 @@ Geneve works by creating Layer 2 logical networks that are encapsulated in UDP p
 
 In this example, `appa` is 10.244.2.14 on ambient-worker, and `appb` is 10.244.1.7 on ambient-worker2. This tunnel is used for pods on different nodes, when the traffic passes through ztunnel. 10.96.28.140 is the service IP.
 
-```bash
+```text
 root@ambient-worker:/# tcpdump -i istioout -vvv 
 tcpdump: listening on istioout, link-type EN10MB (Ethernet), snapshot length 262144 bytes
 23:30:07.961316 IP (tos 0x0, ttl 63, id 2453, offset 0, flags [DF], proto TCP (6), length 60)
@@ -330,7 +330,7 @@ tcpdump: listening on istioin, link-type EN10MB (Ethernet), snapshot length 2621
 
 The ztunnel logs confirm that the traffic is passing through the pod and that the rules are working. At this point, the VIP is already translated to the pod endpoint and the HBONE connection is set up on the ztunnel.
 
-```bash
+```text
 #ambient-worker:
 
 2023-06-28T23:43:39.125296Z  INFO outbound{id=d5d9157a8ffceb216bc7133392e9f073}: ztunnel::proxy::outbound: proxy to 10.244.1.7:80 using HBONE via 10.244.1.7:15008 type Direct

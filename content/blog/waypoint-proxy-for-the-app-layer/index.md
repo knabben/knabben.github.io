@@ -15,7 +15,7 @@ migrated_from = "https://knabben.github.io/old-site/2023/0702/"
 
 [The waypoint proxy](https://www.solo.io/resources/ebook/istio-ambient-mesh-explained/) is an L7 proxy that implements traffic management at the application layer. This data plane fully parses the connection into requests and can apply policies based on properties like headers and credentials found in the request. Its functionality includes HTTP/1/2/3, request routing, advanced load balancing, mirroring, fault injection, retries and gRPC support.
 
-```bash
+```text
 istioctl x -n default waypoint apply --service-account appb
 appb-76b56f7cb4-jgp6k                 1/1     Running   0          11h   10.244.1.4    ambient-worker2   <none>           <none>
 appb-istio-waypoint-6f8dfd8d4-dh4g7   1/1     Running   0          9h    10.244.2.11   ambient-worker    <none>           <none>
@@ -75,7 +75,7 @@ An important concept is the xDS APIs, through which Envoy discovers its various 
 
 Some interesting settings are created in the waypoint Pod by istiod when it parses the Gateway object.
 
-```bash
+```text
   istio-proxy:
     Container ID:  containerd://0837c5641b52be5d1361bd90e4c0acfde46ffc556e8e3c7e966c1724c90ee45f
     Image:         docker.io/istio/proxyv2:1.18.0
@@ -171,7 +171,7 @@ At this point, istiod has the waypoint registered and starts to push configurati
 
 There’s also the concept of delta updates, where only the resources that changed are updated instead of the full state.
 
-```bash
+```text
 # istiod logs
 2023-07-02T00:40:00.284012Z     info    ads     Incremental push, service appb.default.svc.cluster.local at shard Kubernetes/Kubernetes has no endpoints
 2023-07-02T00:40:48.907801Z     info    ads     Full push, new service default/appb.default.svc.cluster.local
@@ -189,7 +189,7 @@ When the waypoint is up, it’s possible to access the admin dashboard on localh
 
 For comparison, let’s see what the config looks like after the waypoint is inside the mesh, at `http://localhost:15000/config_dump` (with 4017 lines and 12KB). The interesting part is the new dynamic_resources loaded here:
 
-```bash
+```json
 {
   "dynamic_resources": {
     "lds_config": {
@@ -223,7 +223,7 @@ It’s now using the xds-grpc socket, proxied by the agent, to receive push conf
 
 After making requests from `appa`, it’s possible to see the metrics. There’s a Gateway API exposed as well, on the host `appb.example.com.br`:
 
-```bash
+```text
 # TYPE istio_requests_total counter
 istio_requests_total{reporter="destination"
     source_workload="appa"
@@ -349,7 +349,7 @@ Notice the signature for this upstream service: “inbound-vip|8000|http|appb.de
 
 As a last step, check the listeners and the routes for each one. `10.95.15.53` is the Service VIP, and the direct-http/tcp on `10.244.1.4` points to the actual pod for the HTTP/1.1 protocol and h2c:
 
-```bash
+```text
 $ istioctl pc listener deploy/appb-istio-waypoint --waypoint
 
 LISTENER                  CHAIN                                                     MATCH                                            DESTINATION

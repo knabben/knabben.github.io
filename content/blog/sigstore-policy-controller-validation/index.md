@@ -86,7 +86,7 @@ CI can use a SPIFFE ID for signing, and a regular developer can use OIDC authent
 
 {{ <site.figure src="images/sign.png" alt="Sigstore login page with GitHub, Google and Microsoft" caption="Logging in to sigstore with an OIDC provider" light={true} /> }}
 
-```bash
+```text
 ❯ cosign sign -a real=true knabben/netshoot:latest
 Generating ephemeral keys...
 Retrieving signed certificate...
@@ -115,7 +115,7 @@ Pushing signature to: index.docker.io/knabben/netshoot
 
 After authenticating in the web browser, the signature is pushed. You can use the certificate property to validate it manually:
 
-```bash
+```text
 ❯ cosign verify knabben/netshoot --certificate-identity=user@gmail.com --certificate-oidc-issuer=https://accounts.google.com | jq .
 
 [
@@ -169,14 +169,14 @@ spec:
 
 Run the netshoot image:
 
-```bash
+```text
 kubectl run netshoot --image=docker.io/knabben/netshoot
 pod/netshoot created
 ```
 
 Try to run the official unsigned one and see the webhook deny it:
 
-```bash
+```text
 ❯ kubectl run netshoot --image=docker.io/nicolaka/netshoot
 Error from server (BadRequest): admission webhook "policy.sigstore.dev" denied the request: validation failed: no matching policies: spec.containers[0].image
 index.docker.io/nicolaka/netshoot@sha256:a7c92e1a2fb9287576a16e107166fee7f9925e15d2c1a683dbb1f4370ba9bfe8
@@ -186,7 +186,7 @@ index.docker.io/nicolaka/netshoot@sha256:a7c92e1a2fb9287576a16e107166fee7f9925e1
 
 It’s possible to add keyless authentication against the default Fulcio server, for example:
 
-```bash
+```yaml
 apiVersion: policy.sigstore.dev/v1beta1
 kind: ClusterImagePolicy
 metadata:
@@ -264,7 +264,7 @@ spec:
 
 Start a new container with an SBOM attached with `syft`, or change the spec version to receive a DENY after the signature is checked:
 
-```bash
+```text
 ❯ kubectl run netshoot --image=docker.io/knabben/netshoot
 Error from server (BadRequest): admission webhook "policy.sigstore.dev" denied the request: validation failed: failed policy: image-policy: spec.containers[0].image
 index.docker.io/knabben/netshoot@sha256:e72dc35fb44df0b22e7ff622b7f702de7534d573767723aaa89ee6db2cb8ac78 failed evaluating cue policy for must-have-cyclonedx: failed to evaluate the policy with error: predicate.metadata.tools.0.name: conflicting values "syft" and "trivy"

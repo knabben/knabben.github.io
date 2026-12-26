@@ -70,7 +70,7 @@ $ docker exec ambient-worker sysctl -w fs.inotify.max_user_watches=1048576
 
 The target installs MetalLB for Gateway API access.
 
-```bash
+```text
 $ kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.13.10/config/manifests/metallb-native.yaml
 $ kubectl apply -f tutorial-istio-sec/3-istio-gw/specs/metallb_cr.yaml
 ipaddresspool.metallb.io/docker created
@@ -79,7 +79,7 @@ l2advertisement.metallb.io/empty created
 
 Install the Gateway API CRDs:
 
-```bash
+```text
 $ kubectl kustomize github.com/kubernetes-sigs/gateway-api/config/crd?ref=v0.6.2 -o /tmp/kustomized
 $ kubectl apply -f /tmp/kustomized
 customresourcedefinition.apiextensions.k8s.io/gatewayclasses.gateway.networking.k8s.io created
@@ -89,7 +89,7 @@ customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.
 
 Finally, set up Istio in ambient mode with the debug flag enabled:
 
-```bash
+```text
 $ istioctl install -y --set values.global.proxy.logLevel=debug -f tutorial-istio-sec/3-istio-gw/specs/istio.yaml
 $ kubectl label namespace default istio.io/dataplane-mode=ambient
 namespace/default labeled
@@ -107,7 +107,7 @@ The `appA` and `appB` applications use a common `httpbin` Dockerfile.
 
 {{ <site.figure src="images/snap.png" alt="k9s listing the pods of the ambient cluster" caption="The pods running on the ambient cluster, in k9s" /> }}
 
-```bash
+```text
 $ kubectl apply -n default -f tutorial-istio-sec/3-istio-gw/specs/apps
 serviceaccount/appa created
 service/appa created
@@ -163,7 +163,7 @@ $ istioctl x -n default waypoint apply --service-account appb
 
 Test the proxy-config listener and route configuration:
 
-```bash
+```text
 $ istioctl proxy-config listener deploy/gateway-istio
 ADDRESS PORT  MATCH DESTINATION
         0     ALL   Cluster: connect_originate
@@ -186,7 +186,7 @@ In the Kiali Istio Config view you can see a few objects, converted into autogen
 
 Create a new VirtualService that adds a delay of 2s to 50 percent of the traffic.
 
-```text
+```yaml
 apiVersion: networking.istio.io/v1beta1
 kind: VirtualService
 metadata:
@@ -213,7 +213,7 @@ spec:
 
 Start requesting `appB` from `appA` and observe the latency introduced on half of the requests.
 
-```bash
+```text
 $ while true; do curl http://appb:8000/headers -s -o /dev/null -w "%{http_code}\n"; date; done
 
 200 Mon Jun 26 01:01:38 UTC 2023

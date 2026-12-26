@@ -59,7 +59,7 @@ Enough theory. Boot up your `install71.iso`; for this lab you will need 2 machin
 
 These are the `/etc/bgpd.conf` files from both OpenBSD routers:
 
-```bash
+```text,name=bgpd.conf (r1)
 # r1
 ASN="65001"
 AS $ASN
@@ -78,7 +78,7 @@ group "upstreams" {
 }
 ```
 
-```bash
+```text,name=bgpd.conf (r2)
 # r2
 ASN="65002"
 AS $ASN
@@ -100,7 +100,7 @@ The networks outside the ASes are 172.15.0.0/16, connected to R1, and 172.16.0.0
 
 Start the services with `/etc/rc.d/bgpd start` and check the routes added. You need to add the route to the outside network on each end. 10.191.249.1 and 10.191.249.2 are the gateways for each network.
 
-```bash
+```text
 r1> route add -inet 172.15.0.0/16 10.191.249.1
 add net 172.15.0.0/16: gateway 10.191.249.1
 r1> route -n show
@@ -113,7 +113,7 @@ default            10.191.255.254     UGS        6    18731     -     8 em0
 172.15/16          10.191.249.1       UG         0        0     -    48 em0
 ```
 
-```bash
+```text
 r2> route add -inet 172.16.0.0/16 10.191.249.2
 add net 172.16.0.0/16: gateway 10.191.249.2
 r2> route -n show
@@ -162,7 +162,7 @@ spec:
 
 A lot of other projects allow you to do these connections, including FRRouting and BIRD, the latter being used by Calico in the agent. Make sure you configure the BGP and BIRD connection; in the example we are using IP in IP as the encapsulation.
 
-```bash
+```yaml
 `curl https://projectcalico.docs.tigera.io/manifests/calico.yaml -O`
 
 # Use Kubernetes API as the backing datastore.
@@ -186,7 +186,7 @@ A lot of other projects allow you to do these connections, including FRRouting a
 
 In this new scenario we have 3 nodes, in the IPPool range 10.244.0.0/16, split as follows:
 
-```bash
+```text
 ❯ calicoctl ipam check
 
 Found 4 IPAM blocks.
@@ -217,7 +217,7 @@ kind-worker3         Ready    <none>          7m41s   v1.24.0   172.18.0.4    <n
 
 If we get the status of the node `kind-worker`, 172.18.0.3, we can see the neighbors. Listing the routes, we get 10.244.82.0/16 via 172.18.0.5, which is the control plane host. The tunl0 interface is used, meaning the traffic is being encapsulated; with l2bridge active, it would go via eth0, the physical interface. The same is true for the other ranges.
 
-```bash
+```text
 root@kind-worker:/# calicoctl node status
 Calico process is running.
 
@@ -244,7 +244,7 @@ blackhole 10.244.162.128/26 proto bird
 
 A pod running on `kind-worker3` has the IP 10.244.195.194, which is in the (195.192) range and is given by the IPAM plugin. Traffic to it is redirected to the node as the next hop; remember this is a container running on the node (on another IP in the network namespace). As soon as the node receives the packet, it forwards it to the Pod via the `caliba2160f804b` interface.
 
-```bash
+```text
 > kubectl get pods -o wide
 default              nginx3                                       1/1     Running   0          11s   10.244.195.194   kind-worker3         <none>           <none>
 
@@ -257,7 +257,7 @@ root@kind-worker3:/# ip route
 
 If we check the agent’s BIRD IPv4 configuration with `cat /etc/calico/confd/config/bird.cfg`, we can find the peers:
 
-```bash
+```text,name=bird.cfg
 router id 172.18.0.3;
 
 # For peer /host/kind-control-plane/ip_addr_v4
@@ -286,7 +286,7 @@ protocol bgp Mesh_172_18_0_4 from bgp_template {
 
 One last experiment: while running tshark on `kind-worker3`, we delete the calico-node agent on the control-plane node, 172.18.0.5. The bird daemon keeps a connection open across all nodes on this port, and as soon as the connection is closed, a new retry happens with the protocol’s OPEN and UPDATE messages.
 
-```bash
+```text
 root@kind-worker3:/# lsof -i :179
 COMMAND   PID USER   FD   TYPE DEVICE SIZE/OFF NODE NAME
 bird    12294 root    7u  IPv4 351376      0t0  TCP *:bgp (LISTEN)

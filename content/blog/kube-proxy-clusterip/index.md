@@ -20,7 +20,7 @@ In this post I will go through a few details of the Kube-proxy codebase, how the
 
 These are the IPs:
 
-```bash
+```text
 $ kubectl get nodes -A -o wide                                                                                                                                                                   [21:42:09]
 
 NAME                    STATUS   ROLES                  AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE       KERNEL-VERSION     CONTAINER-RUNTIME
@@ -31,7 +31,7 @@ cluster-worker2         Ready    <none>                 26h   v1.21.1   172.18.0
 
 Set up the pods, a client and an nginx server:
 
-```bash
+```text
 $ kubectl run client --image=busybox --restart=Never -- sleep 1d
 $ kubectl run nginx --image=nginx
 $ kubectl expose pod/nginx --name nginx --port 80
@@ -50,7 +50,7 @@ So we have the client Pod on `10.244.1.3`, nginx on `10.244.2.2`, and the servic
 
 Let’s take a look at the Endpoint object for the service:
 
-```bash
+```text
 $ kubectl get endpoints nginx
 NAME    ENDPOINTS       AG
 nginx   10.244.2.2:80   2d1h
@@ -60,7 +60,7 @@ nginx   10.244.2.2:80   2d1h
 
 From `10.244.1.3`, our client will reach nginx on `10.244.2.2` via the service virtual IP (`10.96.34.82`).
 
-```bash
+```text
 $ host nginx
 nginx.default.svc.cluster.local has address 10.96.34.82
 $ wget -S -O index.html nginx
@@ -70,7 +70,7 @@ Connecting to nginx (10.96.34.82:80)
 
 Running tcpdump on the server, we can see the correct handshake.
 
-```bash
+```text
 10.244.1.3.37328 > 10.244.2.2.80: Flags [S], cksum 0x191b (incorrect -> 0x1060), seq 1038765636, win 64240, options [mss 1460,sackOK,TS val 3348512221 ecr 0,nop,wscale 7], length 0
 10.244.2.2.80 > 10.244.1.3.37328: Flags [S.], cksum 0x191b (incorrect -> 0x8a59), seq 1687129480, ack 1038765637, win 65160, options [mss 1460,sackOK,TS val 3660625428 ecr 3348512221,nop,wscale 7], length 0
 10.244.1.3.37328 > 10.244.2.2.80: Flags [.], cksum 0x1913 (incorrect -> 0xb5b8), seq 1, ack 1, win 502, options [nop,nop,TS val 3348512221 ecr 3660625428], length 0
@@ -81,12 +81,10 @@ Running tcpdump on the server, we can see the correct handshake.
 
 The mode is iptables. According to the documentation:
 
-```text
-In this mode, kube-proxy watches the Kubernetes control plane for the addition and removal of Service and Endpoint 
-objects. For each Service, it installs iptables rules, which capture traffic to the Service's clusterIP and port, 
-and redirect that traffic to one of the Service's backend sets. For each Endpoint object, 
-it installs iptables rules which select a backend Pod.
-```
+> In this mode, kube-proxy watches the Kubernetes control plane for the addition and removal of Service and Endpoint
+> objects. For each Service, it installs iptables rules, which capture traffic to the Service's clusterIP and port,
+> and redirect that traffic to one of the Service's backend sets. For each Endpoint object,
+> it installs iptables rules which select a backend Pod.
 
 OK, let’s check the rules created on the worker with `iptables-save`. There are some interesting rules for our service and other paths. A nice diagram from StackRox \[1\] shows the proper flow through the chains:
 
@@ -108,7 +106,7 @@ flowchart TD
 {% </devlab.diagram> %}
 
 
-```bash
+```text
 *nat
 ...
 -A PREROUTING -m comment --comment "kubernetes service portals" -j KUBE-SERVICES
@@ -119,7 +117,7 @@ flowchart TD
 
 The important thing to notice here is that the first chain, on NAT PREROUTING, moves packets to the KUBE-SERVICE chain.
 
-```bash
+```text
 -A KUBE-MARK-DROP -j MARK --set-xmark 0x8000/0x8000
 -A KUBE-MARK-MASQ -j MARK --set-xmark 0x4000/0x4000
 -A KUBE-POSTROUTING -m mark ! --mark 0x4000/0x4000 -j RETURN
@@ -193,7 +191,7 @@ This part is important: the packet can be marked as `KUBE-MARK-MASQ` or `KUBE-MA
 
 Next, the KUBE-SERVICE chain. It jumps to the `KUBE-SVC-2CMXP7HKUVJN7L6M` chain when the destination is the IP address of the service (from any source) on TCP 80.
 
-```bash
+```text
 $ iptables -v --numeric --table nat --list KUBE-SERVICES
 Chain KUBE-SERVICES (2 references)
  pkts bytes target                     prot opt in     out     source               destination         
@@ -253,7 +251,7 @@ for i, endpointChain := range endpointChains {
 	utilproxy.WriteLine(proxier.natRules, args...)
 ```
 
-```text
+```go
 // -A KUBE-SVC-2CMXP7HKUVJN7L6M -m comment --comment default/nginx -j KUBE-SEP-HUXRPHBUO34UVPEF
 ```
 
@@ -278,7 +276,7 @@ utilproxy.WriteLine(proxier.natRules, append(args,
 	"-j", string(KubeMarkMasqChain))...)
 ```
 
-```text
+```go
 // -A KUBE-SEP-HUXRPHBUO34UVPEF -m comment --comment default/nginx -s 10.244.2.2/32 -j KUBE-MARK-MASQ
 ```
 
@@ -288,7 +286,7 @@ args = append(args, "-m", protocol, "-p", protocol, "-j", "DNAT", "--to-destinat
 utilproxy.WriteLine(proxier.natRules, args...)
 ```
 
-```text
+```go
 // -A KUBE-SEP-HUXRPHBUO34UVPEF -m comment --comment default/nginx -m tcp -p tcp -j DNAT --to-destination 10.244.2.2:80
 ```
 

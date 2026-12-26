@@ -25,7 +25,7 @@ In this post, it is important to understand the Cloud Native Storage (CNS) serve
 
 From a vSphere vSAN datastore, we can set the following objects for an RWO volume (per Pod mount):
 
-```bash
+```text
 $ govc datastore.info
 Name:        vsanDatastore
   Path:      /dc0/datastore/vsanDatastore
@@ -103,7 +103,7 @@ spec:
 
 Check the PVC status; it must be `bound`:
 
-```bash
+```text
 $ kubectl get pvc 
 NAME      STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
 rwo-pvc   Bound    pvc-35e6c773-2b21-4408-a046-33f27b7238cb   15Gi       RWO            vsan-sc        110s
@@ -121,7 +121,7 @@ PVs can be provisioned in two ways: static and dynamic. In the static approach, 
 
 With dynamic provisioning, the PV object is created after the PVC:
 
-```bash
+```text
 $ kubectl get pv
 NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM             STORAGECLASS   REASON   AGE
 pvc-35e6c773-2b21-4408-a046-33f27b7238cb   15Gi       RWO            Delete           Bound    default/rwo-pvc   vsan-sc                 114s
@@ -129,7 +129,7 @@ pvc-35e6c773-2b21-4408-a046-33f27b7238cb   15Gi       RWO            Delete     
 
 The PV will be something like:
 
-```bash
+```yaml
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -188,7 +188,7 @@ Instructions for installing the drivers on your Kubernetes cluster are provided 
 
 The Windows installation has a few subtle distinctions (as usual). After installing CSI on Linux and letting the core components run, the next step is to install the CSI proxy on Windows. The binary is not available, so you need to build it first and push it to the Windows node:
 
-```bash
+```text
 $ git clone https://github.com/kubernetes-csi/csi-proxy
 $ sudo make build
 $ ls bin/
@@ -197,7 +197,7 @@ csi-proxy.exe
 
 To [install the binary](https://github.com/kubernetes-csi/csi-proxy?tab=readme-ov-file#installation) as a service, use this command (the `csi-proxy.exe` is hosted on `c:\etc\kubernetes\node\bin\csi.proxy.exe`):
 
-```bash
+```powershell
 $flags = "-windows-service -log_file=C:\etc\kubernetes\logs\csi-proxy.log -logtostderr=false"
 sc.exe create csiproxy start= "auto" binPath= "C:\etc\kubernetes\node\bin\csi-proxy.exe $flags"
 sc.exe failure csiproxy reset= 0 actions= restart/10000
@@ -208,7 +208,7 @@ The CSI proxy is a binary responsible for exposing the gRPC APIs around local st
 
 After installing the CSI proxy, apply the vSphere CSI Node DaemonSet for the Windows nodes:
 
-```text
+```yaml
 ---
 kind: DaemonSet
 apiVersion: apps/v1
@@ -362,7 +362,7 @@ spec:
 
 If, after installing the CSI driver, the gRPC socket gets reset when the node-driver-registrar installs the kubelet plugin:
 
-```bash
+```text
 2024-02-04T05:40:54.2393408-08:00 stderr F {"level":"error","time":"2024-02-04T05:40:54.238813-08:00","caller":"osutils/windows_os_utils.go:509","msg":"csi plugin started on windows node without enabling feature switch","TraceId":"a719f958-
 b149-4d92-b432-8dc8cfb4b4a4","stacktrace":"[sigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service/osutils.(*OsUtils](http://sigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service/osutils.(*OsUtils)).ShouldContinue\n\t/build/pkg/csi/service/osutils/windows_os_utils.go:509\[nsigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service.(*vs](http://nsigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service.(*vs)
 phereCSIDriver).NodeGetInfo\n\t/build/pkg/csi/service/node.go:340\[ngithub.com/container-storage-interface/spec/lib/go/csi._Node_NodeGetInfo_Handler\n\t/go/pkg/mod/github.com/container-storage-interface/spec@v1.7.0/lib/go/csi/csi.pb.go:6231\](http://ngithub.com/container-storage-interface/spec/lib/go/csi._Node_NodeGetInfo_Handler%5Cn%5Ct/go/pkg/mod/github.com/container-storage-interface/spec@v1.7.0/lib/go/csi/csi.pb.go:6231%5C)[ngoogle.golang.org/grpc.(*Server](http://ngoogle.golang.org/grpc.(*Server)).processUnaryRPC\n\t/go/pkg/mod/google.golang.org/grpc@v1.47.0/server.go:1283\[ngoogle.golang.org/grpc.(*Server](http://ngoogle.golang.org/grpc.(*Server)).handleStream\n\t/go/pkg/mod/google.golang.org/grpc@v1.47.0/server.go:1620\[ngoogle.golang.org/gr](http://ngoogle.golang.org/gr)
@@ -371,7 +371,7 @@ pc.(*Server).serveStreams.func1.2\n\t/go/pkg/mod/google.golang.org/grpc@v1.47.0/
 
 The Windows feature gate must be enabled in the CSI configuration ConfigMap, `internal-feature-states.csi.vsphere.vmware.com`:
 
-```bash
+```text
 $ kubectl edit configmap -n vmware-system-csi [internal-feature-states.csi.vsphere.vmware.com](http://internal-feature-states.csi.vsphere.vmware.com/)
 
 data:
@@ -434,7 +434,7 @@ spec:
 
 You will end up with a new PVC with the same configuration (and content):
 
-```bash
+```text
 kubo@MJvjY0ETPFqph:~$ kubectl get pvc
 NAME                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
 windows-pvc   Bound    pvc-2916cdff-f5ca-4d0b-ae97-1abe9ae83f0f   5Gi        RWO            windows        85m

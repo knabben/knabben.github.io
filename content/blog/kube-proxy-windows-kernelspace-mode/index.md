@@ -41,7 +41,7 @@ fmt.Println("+%v", hcn.GetSupportedFeatures())
 
 And use the good ol’ [dev tools](https://github.com/kubernetes-sigs/sig-windows-dev-tools/) for these dangerous maneuvers.
 
-```bash
+```text
 $ GOOS=windows go build scp winkernel.exe vagrant@10.20.30.11:/tmp; ssh vagrant@10.20.30.11 /tmp/winkernel.exe;
 msg="HCN feature check" supportedFeatures="{
     Acl: {
@@ -118,7 +118,7 @@ ports:
 
 Since Calico is being used and the VXLAN overlay is required for Windows on this version, **kube-proxy needs to know the source IP to use for SNAT operations.** This is set via kube-proxy’s *–source-vip*, with the Calico_ep IP address. On *3.19.1* this configuration is in `windows-packaging/CalicoWindows/kubernetes/kube-proxy-service.ps1`:
 
-```bash
+```powershell
 if ($network.Type -EQ "Overlay") {
     Write-Host "Detected VXLAN network, waiting for Calico host endpoint to be created..."
     while (-Not (Get-HnsEndpoint | ? Name -EQ "Calico_ep")) {
@@ -177,7 +177,7 @@ if serviceVipEndpoint == nil {
 
 You can check the existence of this endpoint via PowerShell utilities.
 
-```bash
+```text
 $ kubectl get svc -o wide
 NAME             TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)   AGE     SELECTOR
 whoami-windows   ClusterIP   10.99.234.145    <none>        80/TCP    3h27m   app=whoami-windows
@@ -185,7 +185,7 @@ whoami-windows   ClusterIP   10.99.234.145    <none>        80/TCP    3h27m   ap
 
 Before applying the policy, a new remote endpoint is created for EVERY real endpoint corresponding to the service. This gets the existing endpoints for the ClusterIP and the containers’ namespaces from the HNS API:
 
-```bash
+```text
 $ Get-HNSEndpoint
 ID                  : 35F557C2-E194-4424-A021-113DBF8C5F2A
 IPAddress           : 10.99.234.145
@@ -215,7 +215,7 @@ Type                      : Overlay
 
 Filtering the kube-proxy logs for the creation of the service’s load balancer policy, we find:
 
-```bash
+```text
 I1219 08:24:31.456250    3716 proxier.go:145] Hns loadbalancer policy resource, {
         "ID":"a335d997-4160-44f9-9f72-1087a2cba45e",
         "HostComputeEndpoints":[
@@ -231,7 +231,7 @@ I1219 08:24:31.456250    3716 proxier.go:1170] Hns LoadBalancer resource created
 
 Note the list of endpoints, a SourceVIP from the Calico remote endpoint (for SNAT), and FrontendVIPs with the actual Cluster IP. Look up the HNS policy list that was created, and note the SourceVIP 100.244.206.66 from Calico_ep:
 
-```bash
+```text
 PS C:\k> Get-HnsPolicyList -id A335D997-4160-44F9-9F72-1087A2CBA45E
 
 ActivityId       : FF1908A9-9B2C-4D07-AF3E-865688B344DD

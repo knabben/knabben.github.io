@@ -123,7 +123,7 @@ spec:
 
 It’s possible to dry-run the objects that are going to be created or modified. The output:
 
-```bash
+```text
 $ clusterctl alpha topology plan -f cluster.yaml -o out
 ...
 Changes for Cluster "default/capa":

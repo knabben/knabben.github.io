@@ -51,7 +51,7 @@ By default, the control plane (apiserver) is accessible externally through a pub
 
 On the target cluster, check the node IPs: they MUST match the ones in the vnet subnets. The nodes are NotReady because the cluster has no CNI installed by default!
 
-```bash
+```text
 ❯ kubectl get nodes -o wide
 NAME                          STATUS     ROLES                  AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
 azhack1-control-plane-tm5hq   NotReady   control-plane,master   31h   v1.23.4   10.0.0.4      <none>        Ubuntu 20.04.3 LTS   5.11.0-1028-azure   containerd://1.6.0

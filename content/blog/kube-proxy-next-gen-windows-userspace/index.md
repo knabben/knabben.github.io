@@ -27,7 +27,7 @@ The first thing is to compile the kpng executable, and the backend as a standalo
 
 In the kpng folder, enter the cmd folder and install the Windows version. In your **GOPATH/bin** you will find the **kpng.exe** binary.
 
-```bash
+```text
 kpng$ cd cmd/
 kpng/cmd$ GOOS=windows go install ./kpng
 
@@ -40,7 +40,7 @@ kpng/cmd$ GOOS=windows go install ./kpng
 
 The Windows userspace backend is in-tree, but it is compiled as a standalone binary. It connects to the kpng core via a gRPC server.
 
-```bash
+```text
 kpng$ cd backend/windows/userspace
 kpng/backend/windows/userspace$ GOOS=windows go build -o winuserspace.exe ./...
 ```
@@ -111,7 +111,7 @@ nssm start winuserspace
 
 For hostProcess you need at least containerd 1.6+ and Kubernetes&gt;=1.23, which has the feature in beta on Windows.
 
-```bash
+```text
 NAME           STATUS   ROLES                  AGE     VERSION                         INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                                  KERNEL-VERSION     CONTAINER-RUNTIME
 controlplane   Ready    control-plane,master   5h46m   v1.23.3-rc.0.5+eb8a499627d33c   10.20.30.10   <none>        Ubuntu 20.04.3 LTS                        5.4.0-81-generic   containerd://1.5.5
 winw1          Ready    <none>                 5h36m   v1.23.3-rc.0.5+eb8a499627d33c   10.20.30.11   <none>        Windows Server 2019 Standard Evaluation   10.0.17763.2452    containerd://1.6.0-rc.1
@@ -184,7 +184,7 @@ The version of Antrea used in sig-windows-dev-tools is 1.4, and kube-proxy is us
 
 In this example we are testing only the last option, hostProcess. In the pod list, note that the IP of the pod is the same as the Windows node’s, and that two containers are running inside it (kpng core and kpng backend).
 
-```bash
+```text
 $ kubectl -n kube-system get daemonset
 NAMESPACE     NAME           DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR              AGE
 kube-system   antrea-agent   1         1         1       1            1           kubernetes.io/os=linux     5h56m
@@ -199,7 +199,7 @@ kube-system   kpng-windows-pd2bs                     2/2     Running   0        
 
 To test it, let’s create a new service of type NodePort, pointing to the pod `whoami-windows-6cf6f67f56-7npz9`:
 
-```bash
+```text
 $ kubectl get svc
 NAME             TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
 whoami-windows   NodePort    10.108.182.129   <none>        80:31134/TCP   3h2
@@ -207,7 +207,7 @@ whoami-windows   NodePort    10.108.182.129   <none>        80:31134/TCP   3h2
 
 Access from another node (10.20.30.10) -&gt; 10.20.30.11:31134:
 
-```bash
+```text
 vagrant@controlplane$ curl 10.20.30.11:31134
 I'm whoami-windows-6cf6f67f56-l24gf running on windows/amd64
 
@@ -221,7 +221,7 @@ ENV: APPDATA=C:\Users\ContainerUser\AppData\Roaming
 
 Finally, inspect the logs from the backend as follows. You will see new connections to the service being forwarded to the endpoint.
 
-```bash
+```text
 $ kubectl -n kube-system logs kpng-windows-pd2bs -c kpng-backend -f
 I0123 12:09:23.591710    3260 roundrobin.go:114] "NextEndpoint for service" servicePortName="default/whoami-windows" address="10.20.30.10:36898" endpoints=[100.244.1.5:8080]
 I0123 12:09:23.591710    3260 proxysocket.go:92] "Mapped service to endpoint" service="default/whoami-windows" endpoint="100.244.1.5:8080"

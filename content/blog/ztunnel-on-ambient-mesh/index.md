@@ -17,7 +17,7 @@ The Layer 4 processing of Istio was rewritten in [Rust](https://istio.io/latest/
 
 After setting the ambient label on the default namespace, list the workloads:
 
-```bash
+```text
 $ kubectl label ns default istio.io/dataplane-mode=ambient
 $ kubectl get pods
 
@@ -222,7 +222,7 @@ For inbound (15008), each new connection on this port is handled via `serve_conn
 
 `ambient-worker` metrics scraped from the source `appa`:
 
-```bash
+```text
 root@ztunnel-hq9lr:/# curl http://localhost:15020/metrics
 
 # HELP istio_tcp_connections_opened The total number of TCP connections opened.
@@ -282,7 +282,7 @@ istio_tcp_received_bytes_total{
 
 Running curl on `http://appb:8000`, with the traffic passing through the waypoint 10.244.1.10:
 
-```bash
+```text
 INFO outbound{id=c03cd45569f64624051f3ce1229fe0e4}: ztunnel::proxy::outbound: proxy to 10.96.101.203:8000 using HBONE via 10.244.1.10:15008 type ToServerWaypoint
 INFO outbound{id=c03cd45569f64624051f3ce1229fe0e4}: ztunnel::proxy::outbound: complete dur=52.729529ms
 INFO outbound{id=d6dfd9221fcaf31e48f21f3c8ae63dcb}: ztunnel::proxy::outbound: proxy to 10.96.101.203:8000 using HBONE via 10.244.1.10:15008 type ToServerWaypoint
@@ -299,7 +299,7 @@ INFO outbound{id=94b826c34ce67957114b48cd54eb231d}: ztunnel::proxy::outbound: co
 
 `ambient-worker-2` metrics when receiving the request on `appb`:
 
-```bash
+```text
 # HELP istio_tcp_connections_opened The total number of TCP connections opened.
 # TYPE istio_tcp_connections_opened counter
 istio_tcp_connections_opened_total{
@@ -355,7 +355,7 @@ istio_tcp_connections_opened_total{
 
 Receiving from the waypoint and forwarding to the pod IP:port:
 
-```bash
+```text
 INFO inbound{peer_ip=10.244.1.10 peer_id=spiffe://cluster.local/ns/default/sa/appb-istio-waypoint}: ztunnel::proxy::inbound: got CONNECT request to 10.244.2.4:80
 INFO inbound{peer_ip=10.244.1.10 peer_id=spiffe://cluster.local/ns/default/sa/appb-istio-waypoint}: ztunnel::proxy::inbound: got CONNECT request to 10.244.2.4:80
 INFO inbound{peer_ip=10.244.1.10 peer_id=spiffe://cluster.local/ns/default/sa/appb-istio-waypoint}: ztunnel::proxy::inbound: got CONNECT request to 10.244.2.4:80

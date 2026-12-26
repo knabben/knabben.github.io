@@ -123,7 +123,7 @@ func (proxier *Proxier) OnServiceSynced() {
 
 The cool thing here is to see how they evolved over time, and how the design emerged across the modes. These are the services running in the test cluster:
 
-```bash
+```text
 ❯ kubectl get services -A                                                                                                                                                                                                           [21:36:29]
 NAMESPACE     NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)                  AGE
 default       kubernetes         ClusterIP   10.96.0.1      <none>        443/TCP                  4d3h
@@ -175,7 +175,7 @@ func (proxier *Proxier) OnEndpointsDelete(endpoints *v1.Endpoints) {
 
 Existing endpoints in the test cluster:
 
-```bash
+```text
 ❯ kubectl get endpoints -A                                                                                                                                                                                                          [21:43:55]
 NAMESPACE            NAME                    ENDPOINTS                                               AGE
 default              kubernetes              172.18.0.2:6443                                         4d3h
@@ -194,7 +194,7 @@ It’s clear at this point that the modes are different. The spans were inserted
 
 With a local binary compiled with `make WHAT=cmd/kube-proxy`, I overwrite the binary in the default kube-proxy image like this:
 
-```bash
+```dockerfile
 FROM k8s.gcr.io/kube-proxy:v1.21.1
 COPY ./kube-proxy /usr/local/bin/kube-proxy
 ```
@@ -224,7 +224,7 @@ This will restart kube-proxy with the new image. Just make sure you can reach yo
 
 The Y axis is the duration in ms of each method call, and the X axis is the time passing. The span is created at the beginning of the method and closed at the end, with attributes added in the middle. When there’s a span hierarchy, the parent span is propagated down the stack. Two continuous events are happening at different frequencies, and there’s something to be investigated here: an uncommon Endpoints update every 2 seconds, which can be seen in the endpoint watcher. Since it may require some debugging of the controller, let’s ignore it for now and continue with the kube-proxy analysis (yeah, I know). If you go down this path, send me an email and I will add your updates here.
 
-```bash
+```text
 I1129 00:27:12.940632       1 config.go:171] "Calling handler.OnEndpointsUpdate"
 I1129 00:27:12.940712       1 log.go:184] Reporting span 3f6423af672e92fc:3f6423af672e92fc:0000000000000000:1
 I1129 00:27:12.940729       1 log.go:184] Reporting span 10b4c5990e470261:10b4c5990e470261:0000000000000000:1
@@ -253,7 +253,7 @@ The big upper circle is `syncProxyRules`, which is what matters for this post.
 
 `createProxier` returns the main Proxier object, and starts `initIptables` first. This method ensures that the main iptables chains exist and that the infrastructure we use is set up. According to the comments, this method is idempotent and can be called multiple times (as happens in the sync).
 
-```text
+```go
 	// We match portal rules first, then NodePort rules.  For NodePort rules, we filter primarily on --dst-type LOCAL,
 	// because we want to listen on all local addresses, but don't match internet traffic with the same dst port number.
 ```
@@ -334,7 +334,7 @@ You can see the iptables rules redirecting the service to the internal port on t
 
 At this point the node should have a listening socket for kube-proxy, which takes the requests to the clusterIP and load balances them across the endpoint list (the pod IPs).
 
-```bash
+```text
 root@kind-control-plane:/# lsof -nP -iTCP:33059 -sTCP:LISTEN && iptables-save | grep nginx-deployment &&  curl 10.96.232.82
 COMMAND       PID USER   FD   TYPE   DEVICE SIZE/OFF NODE NAME
 kube-prox 2060619 root   20u  IPv6 38627113      0t0  TCP *:33059 (LISTEN)

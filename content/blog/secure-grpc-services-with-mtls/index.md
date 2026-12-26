@@ -75,7 +75,7 @@ The change cipher spec protocol is used to alter the secret between the server a
 - Subject: The entity that the certificate identifies. DN format.
 - Public-Key (2048 bit): The server’s public key.
 
-```bash
+```text
 ❯ openssl x509 -in opssec.in -noout -text
 Certificate:
     Data:
@@ -115,7 +115,7 @@ Certificate:
 
 The chain of trust is an ordered collection of signed certificates. For this certificate in particular, Let’s Encrypt has an Intermediate CA (R3) that signs opssec.in, and is itself signed by a Root CA (ISRG Root X1).
 
-```bash
+```text
 ❯ openssl verify -verbose -show_chain -trusted ./Builtin\ Object\ Token_ISRG\ Root\ X1 -trusted ./R3 ./opssec.in
 opssec.in: OK
 Chain:

@@ -18,4 +18,7 @@
 {% if page is defined and (page.content is containing(pat="data-devlab-diagram") or page.content is containing(pat="data-site-figure")) %}
 <script defer src="{{ get_url(path='js/zoom.js', cachebust=true) }}"></script>
 {% endif %}
+{% if page is defined and page.content is containing(pat="<pre") %}
+<script defer src="{{ get_url(path='js/terminal.js', cachebust=true) }}"></script>
+{% endif %}
 {% endblock extra_scripts %}

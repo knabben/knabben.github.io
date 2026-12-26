@@ -117,7 +117,7 @@ To understand the entry point of the next journey, let’s first look at how we 
 
 `Containerd` has a second layer that provides the CRI server API. This gRPC API is accessed through the CRI plugin, which is configured under the `io.containerd.grpc.v1.cri` section of the configuration file. The `cri` plugin uses containerd to manage the complete lifecycle of containers and all container images. It also handles pod networking using CNI. To interact with the gRPC interface, you can use the `crictl` tool, for example to list all pods or retrieve their stats on the node.
 
-```powershell
+```text
 PS C:\Users\Administrator> crictl stats  -o table
 
 CONTAINER           NAME                                                CPU %               MEM                 DISK                INODES
@@ -127,7 +127,7 @@ c2cdaa1334388       cpulimittest-71a8a462-bfb6-4306-a1be-176f0266ebf1   53.41   
 
 To access `containerd` directly, you can still use the `ctr` tool. To list the images and the running sandbox pods, you can do something like:
 
-```powershell
+```text
 PS C:\Users\Administrator> ctr -n k8s.io task ls
 TASK                                                                PID      STATUS    
 03f68fd87079e79116818242b12a9f4ba06510dae4740087f07a3adc97e207f3    24436    RUNNING
@@ -152,7 +152,7 @@ flowchart TD
 
 This example uses a native Windows tool called `hcsdiag.exe` instead, to access the local containers running on the machine, read a file and execute commands in the container, with the same functionality as `runhcs`:
 
-```powershell
+```text
 PS C:\Users\Administrator> hcsdiag read 03f68fd87079e79116818242b12a9f4ba06510dae4740087f07a3adc97e207f3 "c:\Windows\System32\drivers\etc\hosts"
 
 # Kubernetes-managed hosts file.
@@ -340,7 +340,7 @@ This only happens in the containerd 1.7 daily test. The other test, running on c
 
 The first step is to replicate it locally. I need to compile containerd in these two versions (1.6 and 1.7) and run the same upstream test. Let’s use the `swdt` provisioner:
 
-```bash
+```text
 $ cd ~/go/src/github.com/containerd/containerd/
 containerd$ git checkout v1.7.12
 containerd$ GOOS=windows make bin/containerd
@@ -351,7 +351,7 @@ containerd$ swdt kubernetes
 
 The containerd service is restarted with the new binary, and running e2e.test confirms the issue. It makes sense now to emulate the test. The first thing we can do is curl the `/stats/summary` endpoint in a loop, as we did before, and check the return:
 
-```bash
+```text
 $ while true; do kubectl get --raw "/api/v1/nodes/win-j9svr57644r/proxy/stats/summary"  | jq '.pods[] | [ .podRef.name,.cpu.usageNanoCores ] | @csv'; done | grep cpulimit
 "\"cpulimittest-57aeaf8c-406e-4568-bba7-5ba86e390b04\",439449510"
 "\"cpulimittest-71a8a462-bfb6-4306-a1be-176f0266ebf1\",503096265"
@@ -365,7 +365,7 @@ $ while true; do kubectl get --raw "/api/v1/nodes/win-j9svr57644r/proxy/stats/su
 
 Let’s recompile and push the latest changes to this branch to confirm that this unexpected behavior does not occur on version 1.6.
 
-```bash
+```text
 containerd$ git checkout v1.6.27
 containerd$ GOOS=windows make bin/containerd
 containerd$ swdt kubernetes

@@ -61,7 +61,7 @@ You can get the ztunnel config_dump with curl on *http://localhost:15000/config_
 
 The first interesting thing to see is the CA root-cert.pem, used as the XDS root cert and the CA root cert. It is mounted from the root CA that exists in `istio-ca-root-cert`:
 
-```bash
+```text
 Certificate:
     Data:
         Version: 3 (0x2)
@@ -94,7 +94,7 @@ kubectl -n istio-system exec -it ztunnel-5f4qm -- curl localhost:15000/config_du
 
 As you can see, the `SPIFFEID` is `spiffe://cluster.local/ns/istio-system/sa/default`, used for the default service account. It is set in the Subject Alternative Name property of the cert.
 
-```bash
+```text
 Certificate:
     Data:
         Version: 3 (0x2)

@@ -24,7 +24,7 @@ Since we are on macOS, and kubelet nodes only work on Linux and Windows, we need
 
 Starting with the Vagrantfile, we are going to use both forwarded ports and synced folders.
 
-```bash
+```ruby
  Vagrant.configure("2") do |config|
    config.vm.box = "debian/buster64"
    config.vm.network "forwarded_port", guest: 2456, host: 2456
@@ -61,7 +61,7 @@ cd kubernetes
 
 Starting with the kubelet, we should be able to build it:
 
-```bash
+```text
 vagrant@buster:~/go/src/k8s.io/kubernetes$ make clean; make WHAT=cmd/kubelet
 +++ [0511 22:15:55] Building go targets for linux/amd64:
     cmd/kubelet
@@ -71,7 +71,7 @@ vagrant@buster:~/go/src/k8s.io/kubernetes$ make clean; make WHAT=cmd/kubelet
 
 So far so good. It's even possible to generate an HTML coverage report:
 
-```bash
+```text
 vagrant@buster:~/go/src/k8s.io/kubernetes$ make test WHAT=./pkg/kubelet KUBE_COVER=y
 +++ [0512 00:28:11] Saving coverage output in '/tmp/k8s_coverage/20200512-002811'
 ok  	k8s.io/kubernetes/pkg/kubelet	9.967s	coverage: 52.8% of statements
@@ -114,7 +114,7 @@ https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-ku
 
 As a second option, it's possible to use Kind instead of running directly from Kubeadm, and let the kubelet join an existing cluster. After creating a cluster, you can fetch all the data to access it externally:
 
-```bash
+```text
 $ kind create cluster
 Creating cluster "kind" ...
  ✓ Ensuring node image (kindest/node:v1.18.2) 🖼
@@ -136,7 +136,7 @@ $ echo "172.18.0.2     kind-control-plane" >> /etc/hosts
 
 Instead of running kubeadm init, use join like this:
 
-```bash
+```text
 root@buster:/home/vagrant# kubeadm join --token 97ihyk.ytx08cps3hbn1c6e kind-control-plane:6443 --discovery-token-ca-cert-hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 W0512 18:00:22.629925   11660 join.go:346] [preflight] WARNING: JoinControlPane.controlPlane settings will be ignored when control-plane flag is not set.
 ...
@@ -145,7 +145,7 @@ W0512 18:00:22.629925   11660 join.go:346] [preflight] WARNING: JoinControlPane.
 
 Check that the external node has connectivity with your cluster:
 
-```bash
+```text
 root@buster:/home/vagrant# kubeadm join --token 97ihyk.ytx08cps3hbn1c6e kind-control-plane:6443 --discovery-token-ca-cert-hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 root@buster:/home/vagrant# kubectl get nodes
 NAME                 STATUS   ROLES    AGE   VERSION

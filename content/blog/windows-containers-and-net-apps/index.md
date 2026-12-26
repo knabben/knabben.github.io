@@ -38,7 +38,7 @@ Apps are written in C#, F# or Visual Basic and compiled to Common Intermediate L
 
 The first step is to build the image from a Dockerfile. It’s split into two stages: the first builds the binary with the SDK, and the second runs your ASP.NET application.
 
-```yaml
+```dockerfile
 FROM mcr.microsoft.com/dotnet/framework/sdk:4.8 AS build
 WORKDIR /app
 
@@ -110,7 +110,7 @@ spec:
 
 Again, the SDK is used to build the image and the runtime to run your workload. The steps in the [sample](https://github.com/dotnet/dotnet-docker) are different, though:
 
-```yaml
+```dockerfile
 FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
 WORKDIR /source
 

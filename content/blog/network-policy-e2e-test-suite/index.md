@@ -21,7 +21,7 @@ Use this [script](https://github.com/jayunit100/k8sprototypes/blob/master/kind/k
 
 In *~/.kube/config* you can find the host in the cluster section. Use its IP and port to start the tests.
 
-```text
+```yaml
 apiVersion: v1
 clusters:
 - cluster:
@@ -33,7 +33,7 @@ clusters:
 
 Use this command to start the test suite:
 
-```text
+```bash
 KUBERNETES_SERVICE_HOST=127.0.0.1 KUBERNETES_SERVICE_PORT=39913 \
     _output/local/bin/linux/amd64/e2e.test \
     --provider=local \

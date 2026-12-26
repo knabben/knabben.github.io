@@ -48,16 +48,14 @@ A note about overlay networking and more details of this setup: the Calico CNI i
 
 A few words from the Project Calico VXLAN \[4\]:
 
-```text
-An overlay network allows network devices to communicate across an underlying network (referred to as the underlay)
-without the underlay network having any knowledge of the devices connected to the overlay network.
-
-There are many different kinds of overlay networks that use different protocols to make this happen, 
-but in general they share the same common characteristic of taking a network packet, referred to as the inner packet,
-and encapsulating it inside an outer network packet. 
-
-In this way the underlay sees the outer packets without needing to understand how to handle the inner packets.
-```
+> An overlay network allows network devices to communicate across an underlying network (referred to as the underlay)
+> without the underlay network having any knowledge of the devices connected to the overlay network.
+>
+> There are many different kinds of overlay networks that use different protocols to make this happen,
+> but in general they share the same common characteristic of taking a network packet, referred to as the inner packet,
+> and encapsulating it inside an outer network packet.
+>
+> In this way the underlay sees the outer packets without needing to understand how to handle the inner packets.
 
 Felix must be configured for this routing mode. You can find more information about this in the official CNI documentation linked here.
 
@@ -67,7 +65,7 @@ Felix must be configured for this routing mode. You can find more information ab
 
 With all the machines up, the first basic connectivity test (smoke test) was starting a new Netshoot pod on the Linux machine and using `curl` on the Windows IIS IP, whose pod is in the `Running` state.
 
-```bash
+```text
 vagrant@controlplane:~$ kubectl get pods
 NAME                                  READY   STATUS    RESTARTS      AGE     IP               NODE           NOMINATED NODE   READINESS GATES
 netshoot                              1/1     Running   0             2m28s   100.244.49.69    controlplane   <none>           <none>
@@ -80,7 +78,7 @@ bash-5.1# curl 100.244.206.68
 
 No luck here: it ended in a timeout after some time. Still on the Linux node, running `tshark`, it was possible to inspect the packet, without a SYN/ACK from the Windows node:
 
-```bash
+```text
 # tshark -i any
   ...
   1 0.000000000 100.244.49.69 → 100.244.206.68 TCP 74 54398 → 80 [SYN] Seq=0 Win=64860 Len=0 MSS=1410 SACK_PERM=1 TSval=2598139194 TSecr=0 WS=128
@@ -90,7 +88,7 @@ No luck here: it ended in a timeout after some time. Still on the Linux node, ru
 
 Still on the Linux machine, the last try was to check the routes. As we can see in the last line, the next hop is `100.244.206.65` via `vxlan.calico`, the overlay interface.
 
-```bash
+```text
 vagrant@controlplane:~$ ip route
 
 default via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100
@@ -111,13 +109,13 @@ The question now: where is this next hop? In the last post we saw that the CNI c
 
 I started with the Calico Node logs under `c:\CalicoWindows\logs`, to get more information about the vxlan interface and this strange IP, and found this piece of log:
 
-```bash
+```text
 Management IP detected on vSwitch: 10.0.2.15.
 ```
 
 That’s odd. We are not supposed to use this IP anywhere in the setup; the NIC should be the private one, with the IP address `10.20.30.11`. This is where the kubelet is listening, so Calico should be too. The first step here was to take a look at the overlay HNS networks with the PowerShell function `Get-HNSNetwork`:
 
-```bash
+```text
 PS C:\> Get-HNSNetwork
 
 ActivityId             : 20CE6C3F-97EA-4349-A4B2-3861A1B48B5E
@@ -157,7 +155,7 @@ To ensure proper routing between both hosts, the last remaining question is:
 
 Looking at [New-HnsNetwork](https://github.com/microsoft/SDN/blob/master/Kubernetes/windows/hns.psm1#L148), a parameter called `AdapterName` exists. Further analysis showed that Calico uses this function to [bring up the overlay interface](https://github.com/projectcalico/node/blob/master/windows-packaging/CalicoWindows/node/node-service.ps1#L91). It was a matter of passing `-AdapterName` as a parameter, like:
 
-```text
+```powershell
 if ($env:CALICO_NETWORKING_BACKEND -EQ "vxlan") {
     New-NetFirewallRule -Name OverlayTraffic4789UDP -Description "Overlay network traffic UDP" ... // firewall rule
     $result = New-HNSNetwork -Type Overlay ... -AdapterName $vxlanAdapter -Verbose
@@ -166,13 +164,13 @@ if ($env:CALICO_NETWORKING_BACKEND -EQ "vxlan") {
 
 Now it’s possible to configure this adapter in `config.ps1`. This option should be available in `Calico v3.21.0`:
 
-```text
+```powershell
 VXLAN_ADAPTER = "Ethernet 2"
 ```
 
 Let’s take a look at the Calico logs again. The private interface is now the Management IP on the vSwitch, which is a good sign:
 
-```bash
+```text
 ...
 Management IP detected on vSwitch: 10.20.30.11
 ...
@@ -190,7 +188,7 @@ Management IP detected on vSwitch: 10.20.30.11
 
 Checking the overlay network again, it looks promising:
 
-```bash
+```text
 PS C:\> Get-HNSNetwork
 
 ActivityId             : DE451C81-5986-4BF9-B720-2611F5DEE310
@@ -222,7 +220,7 @@ Version                : 38654705669
 
 For the final smoke test, we hit another IIS pod, this time on `100.244.206.67`:
 
-```bash
+```text
 bash-5.1# curl 100.244.206.67
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -280,7 +278,7 @@ Each container has a virtual network adapter (vNIC), which is connected to a Hyp
 4. IP and MAC addresses
 5. The policies for this endpoint: no NAT between pods, VXLAN encapsulation for services, etc.
 
-```bash
+```json
 {
     "ActivityId":  "05E5FC25-2E70-4B8E-A80C-5C1DE2F3CC18",
     ...
