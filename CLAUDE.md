@@ -69,7 +69,7 @@ featured = true                    # optional; home shows the 3 newest featured 
 ```
 
 - Start headings at `##`; the title is the only `#`. Headings get anchor links and feed the table of contents.
-- Posts that share a `series` name are ordered by date. The series box, page, feed and topic chip appear automatically.
+- Posts that share a `series` name are ordered by date, or by `series_order = 1, 2, ...` in `[extra]` when every post in that series sets it. A post belongs to one series at most. The series box, page, feed and topic chip appear automatically.
 - Tags are lowercase with hyphens. Reuse an existing tag where one fits.
 - Migrated posts carry `aliases = ["/YYYY/MMDD/"]` so old links still work. Keep them.
 

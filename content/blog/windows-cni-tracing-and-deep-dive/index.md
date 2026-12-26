@@ -6,8 +6,10 @@ aliases = ["/2023/0406/"]
 
 [taxonomies]
 tags = ["kubernetes", "windows", "networking"]
+series = ["Windows on Kubernetes"]
 
 [extra]
+series_order = 6
 migrated_from = "https://knabben.github.io/old-site/2023/0406/"
 +++
 ## Introduction

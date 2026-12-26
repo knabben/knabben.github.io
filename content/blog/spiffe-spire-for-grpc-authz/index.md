@@ -6,6 +6,7 @@ aliases = ["/2023/0611/"]
 
 [taxonomies]
 tags = ["grpc", "security", "spire"]
+series = ["Secure services"]
 
 [extra]
 migrated_from = "https://knabben.github.io/old-site/2023/0611/"

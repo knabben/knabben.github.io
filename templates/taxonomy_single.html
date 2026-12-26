@@ -5,7 +5,13 @@
 
 {% block content %}
 {% set is_series = taxonomy.name == "series" %}
-{% if is_series %}{% set posts = term.pages | sort(attribute="date") %}{% else %}{% set posts = term.pages %}{% endif %}
+{% set posts = term.pages %}
+{% if is_series %}
+{#- By date, or by [extra] series_order when the posts set it. -#}
+{% set posts = term.pages | sort(attribute="date") %}
+{% set first_part = posts | first %}
+{% if first_part.extra.series_order is defined %}{% set posts = posts | sort(attribute="extra.series_order") %}{% endif %}
+{% endif %}
 {% set count = posts | length %}
 <div class="blog-index">
   <header class="page-header blog-index-header">

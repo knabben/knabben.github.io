@@ -6,6 +6,7 @@ aliases = ["/2022/0320/"]
 
 [taxonomies]
 tags = ["cluster-api", "kubernetes", "azure"]
+series = ["Cluster API"]
 
 [extra]
 migrated_from = "https://knabben.github.io/old-site/2022/0320/"

@@ -14,6 +14,8 @@
 {% for series_name in context_item.taxonomies.series | default(value=[]) %}
 {% set term = get_taxonomy_term(kind="series", term=series_name, lang=lang) %}
 {% set parts = term.pages | sort(attribute="date") %}
+{% set first_part = parts | first %}
+{% if first_part.extra.series_order is defined %}{% set parts = parts | sort(attribute="extra.series_order") %}{% endif %}
 <nav class="site-series" aria-label="Series: {{ series_name }}">
   {% for part in parts %}{% if part.permalink == context_item.permalink %}{% set_global part_index = loop.index %}{% endif %}{% endfor %}
   <p class="site-series-title">

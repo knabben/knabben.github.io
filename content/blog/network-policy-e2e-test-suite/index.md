@@ -6,8 +6,10 @@ aliases = ["/2020/1227/"]
 
 [taxonomies]
 tags = ["kubernetes", "networking", "testing"]
+series = ["Kubernetes networking"]
 
 [extra]
+series_order = 3
 migrated_from = "https://knabben.github.io/old-site/2020/1227/"
 +++
 ## Network policy

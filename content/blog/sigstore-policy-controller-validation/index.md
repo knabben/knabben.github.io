@@ -6,6 +6,7 @@ aliases = ["/2023/0801/"]
 
 [taxonomies]
 tags = ["kubernetes", "security", "sigstore"]
+series = ["Secure services"]
 
 [extra]
 migrated_from = "https://knabben.github.io/old-site/2023/0801/"
