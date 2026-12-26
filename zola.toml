@@ -1,6 +1,7 @@
 # Zola config (Zola 0.23+ uses zola.toml in place of config.toml)
 base_url = "https://knabben.github.io"
-title = "knabben"
+title = "The Sandboxer"
+author = "Amim Knabben"   # named as the author in the feeds
 description = "Notes on Kubernetes and AI."
 default_language = "en"
 theme = "devlab-theme"
@@ -33,8 +34,8 @@ theme = "vitesse-dark"
 layout = "wide"
 
 [extra.devlab.brand]
-logo_text = "knabben"
-footer_text = "knabben"
+logo_text = "The Sandboxer"
+footer_text = "The Sandboxer"
 
 [extra.devlab.navigation]
 links = [
