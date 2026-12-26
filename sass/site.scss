@@ -74,7 +74,7 @@ $latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+0
   --type-card: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem);
   --type-small-heading: 1.25rem;
   --type-subtitle: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
-  --type-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --type-body: clamp(1rem, 0.97rem + 0.12vw, 1.0625rem);
   --type-summary: 0.9375rem;
   --type-label: 0.8125rem;
 }
@@ -125,6 +125,11 @@ $latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+0
   --color-callout-tip-bg: #0c1810;
   --color-callout-tip-border: #2f7a45;
   --color-callout-tip-fg: #c8ecd2;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 h1,
@@ -1238,6 +1243,19 @@ body:not(:has(.hero)) {
   // the page header, the tag rows or the About page
   > :is(p, ul, ol, blockquote):not([class]) {
     margin-block: 0 1.25em;
+  }
+
+  // Near-white text at regular weight looks bold on the dark page, so running
+  // text is a little lighter and softer than the headings.
+  > :is(p, ul, ol, blockquote):not([class]),
+  td {
+    color: #d4d4d8;
+    font-weight: 350;
+  }
+
+  > :is(p, ul, ol, blockquote):not([class]) strong {
+    color: var(--color-fg);
+    font-weight: 600;
   }
 
   > :is(ul, ol):not([class]) li + li {
