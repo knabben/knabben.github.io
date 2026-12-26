@@ -23,10 +23,10 @@ The following architecture defines this example, having 2 services, `appA` and `
 
 Istio-CNI component (daemonset) running on each Kubernetes worker node is responsible for redirecting application traffic to the zero-trust tunnel (ztunnel).
 
-{% <devlab.diagram id="istio-ambient-service-mesh-demo-diagram-1" label="Introduction" description="Diagram from the original post."> %}
-graph LR
-  LoadBalancer --> gateway
-  gateway([gateway api]) --> waypoint
+{% <devlab.diagram id="istio-ambient-service-mesh-demo-diagram-1" label="How requests reach App B" description="The gateway and App A both go through the waypoint proxy, then through the ztunnel and istio-cni on App B's node. Dashed lines are the connections to istiod."> %}
+graph TD
+  LoadBalancer --> gateway([gateway api])
+  gateway --> waypoint[Waypoint Proxy - SA B]
 
   subgraph node 1
   appa([App A]) --> istio-cni --> ztunnel1[ztunnel]
@@ -37,7 +37,7 @@ graph LR
   svcb --> appb([App B])
   end
 
-  waypoint[Waypoint Proxy - SA B] --> ztunnel2
+  waypoint --> ztunnel2
   ztunnel1 --> waypoint
 
   ztunnel1 -.-> istiod

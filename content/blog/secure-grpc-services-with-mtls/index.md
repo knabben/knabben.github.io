@@ -47,7 +47,7 @@ The Browsers verifies the certificate’s integrity signature using public-key c
 
 ### TLS Handshake
 
-{% <devlab.diagram id="secure-grpc-services-with-mtls-diagram-1" label="TLS Handshake" description="Diagram from the original post."> %}
+{% <devlab.diagram id="secure-grpc-services-with-mtls-diagram-1" label="TLS handshake between client and server" description="The hellos and the encrypted certificate come first. After Change Cipher Spec, the application data is encrypted."> %}
 sequenceDiagram
     participant 192.168.0.11
     participant 185.199.109.133

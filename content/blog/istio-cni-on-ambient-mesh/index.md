@@ -21,8 +21,8 @@ For the version on Ambient the `istio-cni` installed on `/opt/cni/bin/` is insta
 
 The following diagrams presents the sequence of events inside the `install-cni` container that comes up when `istioctl` is used. As pods are added or removed the plug-in will dynamically update the redirection rules.
 
-{% <devlab.diagram id="istio-cni-on-ambient-mesh-diagram-1" label="Architecture" description="Diagram from the original post."> %}
-graph LR
+{% <devlab.diagram id="istio-cni-on-ambient-mesh-diagram-1" label="What the ambient CNI server starts" description="NewServer sets up the handlers, the config updates and the server. ReconcileZtunnel cleans up the node and creates the redirection rules, on the node and in the node proxy's network namespace."> %}
+graph TD
 
     NewServer --> setupHandlers
     setupHandlers --> Reconcile

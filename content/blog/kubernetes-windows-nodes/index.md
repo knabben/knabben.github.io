@@ -144,7 +144,7 @@ pwsh 24436        Normal                     573    3751936        40202240     
 
 The last layer you want to access is the capability of creating a container directly in the Windows OS. The OCI provides a standard CLI tool called `"runc"` (used by “containerd” under the hood) to create the isolated process and resource-restricted process. When talking about Windows, things are different. There are no cgroups and namespaces like in Linux. Instead, Windows OSes implement the same isolation mechanisms via Job objects (cgroups) and Object Namespace (namespaces). The call happens directly on a subsystem called [Host Compute Service (HCS)](https://learn.microsoft.com/en-us/virtualization/windowscontainers/deploy-containers/containerd), and the CLI in this case is called `"runhcs"`.
 
-{% <devlab.diagram id="kubernetes-windows-nodes-diagram-1" label="CRI, gRPC connections and API" description="Diagram from the original post."> %}
+{% <devlab.diagram id="kubernetes-windows-nodes-diagram-1" label="From containerd to Windows isolation" description="containerd calls the Host Compute Service, which provides control groups, object namespaces and layer capabilities."> %}
 flowchart TD
     containerd --> HCS[Host Compute Service]
     HCS --> cg[Control Groups]

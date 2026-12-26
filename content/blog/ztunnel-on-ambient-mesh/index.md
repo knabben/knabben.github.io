@@ -28,8 +28,8 @@ appb-istio-waypoint-6f8dfd8d4-565jx   1/1     Running   0          3m58s   10.24
 
 ### Architecture
 
-{% <devlab.diagram id="ztunnel-on-ambient-mesh-diagram-1" label="Architecture" description="Diagram from the original post."> %}
-flowchart LR
+{% <devlab.diagram id="ztunnel-on-ambient-mesh-diagram-1" label="Path of a request from appa to appb" description="Traffic enters the ztunnel on ambient-worker through Geneve, crosses to ambient-worker2 over HBONE with mTLS, and reaches appb through the ztunnel there."> %}
+flowchart TD
     subgraph nodea[ambient-worker]
         appa[appa] --> istioout[istioout]
         istioout -->|Geneve| z15001a[ztunnel 15001-pistioout]

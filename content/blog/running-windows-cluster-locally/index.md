@@ -19,7 +19,7 @@ Nowadays, having Hybrid OS Kubernetes clusters is a requirement for any PaaS pro
 
 This post discusses some new experiments in the field of virtualization. Qemu with KVM has been proven to be a good solution for running virtual machines with near-native performance, making it a valid technology to test and validate the hypothesis of running a lightweight setup locally. It’s worth noting that other projects, such as [K3s](https://github.com/k3s-io/k3s/pull/7259), are also attempting to bring such technology locally. It’s important to consider alternative approaches after two years and explore more native alternatives.
 
-{% <devlab.diagram id="running-windows-cluster-locally-diagram-1" label="Introduction" description="Diagram from the original post."> %}
+{% <devlab.diagram id="running-windows-cluster-locally-diagram-1" label="Setting up the hybrid cluster" description="The admin creates the Windows VM and the Kind cluster, installs Calico, joins the VM with kubeadm and runs the E2E tests."> %}
 sequenceDiagram
 
     participant adm as Admin

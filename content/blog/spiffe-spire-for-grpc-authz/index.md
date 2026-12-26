@@ -25,7 +25,7 @@ The key for this is a trustworthy identity that can in a solid and identifiable 
 
 ### Architecture
 
-{% <devlab.diagram id="spiffe-spire-for-grpc-authz-diagram-1" label="Architecture" description="Diagram from the original post."> %}
+{% <devlab.diagram id="spiffe-spire-for-grpc-authz-diagram-1" label="Workloads, agents and the SPIRE server" description="Each workload talks to the Workload API of its agent, and the agents talk to the Server API."> %}
 flowchart LR
     agent_1 --> Server_API
     agent_2 --> Server_API
@@ -56,7 +56,7 @@ Agents runs on each node, they request SVID from the server and cache until work
 
 In the official docs the following [sequece](https://spiffe.io/docs/latest/spire-about/spire-concepts/) exists for the lifecycle of the SVID:
 
-{% <devlab.diagram id="spiffe-spire-for-grpc-authz-diagram-2" label="Architecture" description="Diagram from the original post."> %}
+{% <devlab.diagram id="spiffe-spire-for-grpc-authz-diagram-2" label="How a workload gets its SVID" description="The agent proves its identity to the server, has the workload's SVID issued, and hands it over when the workload asks for it."> %}
 sequenceDiagram
     participant Workload
     participant Agent

@@ -736,3 +736,109 @@ h2 {
     }
   }
 }
+
+// ---- Diagrams: fit the page, enlarge on click (static/js/zoom.js) ----
+.content-diagram,
+.site-zoom {
+  --diagram-bg: var(--color-surface-raised);
+  --diagram-fg: var(--color-fg);
+  --diagram-muted: var(--color-muted);
+  --diagram-accent: var(--color-accent);
+  --diagram-line: #8b8b95;
+  --diagram-border: #55555f;
+  --diagram-surface: #1c1c21;
+
+  .diagram-svg text {
+    font-family: var(--font-sans) !important; // the SVG carries its own font rule
+  }
+}
+
+.content-diagram {
+  .diagram-stage {
+    min-height: 0;
+  }
+
+  .diagram-svg {
+    inline-size: min(100%, var(--diagram-readable-width, 100%));
+    max-block-size: none;
+  }
+}
+
+.content-diagram.is-zoomable {
+  .diagram-caption {
+    position: relative;
+    padding-inline-end: 7.5rem;
+  }
+
+  .diagram-stage {
+    cursor: zoom-in;
+  }
+}
+
+.site-zoom-button {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-end: var(--space-3);
+  min-block-size: 2.25rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-strong);
+  color: var(--color-fg);
+  font: 500 0.8125rem/1 var(--font-sans);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.site-zoom {
+  inline-size: min(96vw, 100rem);
+  max-inline-size: none;
+  block-size: 94dvh;
+  max-block-size: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #34343b;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-fg);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 78%);
+  }
+
+  &[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+}
+
+.site-zoom-bar {
+  position: relative;
+  padding: var(--space-4) 7rem var(--space-4) var(--space-5);
+  border-block-end: 1px solid var(--color-border);
+  font-weight: 600;
+}
+
+.site-zoom-stage {
+  display: grid;
+  place-content: safe center;
+  overflow: auto;
+  padding: var(--space-5);
+
+  .diagram-svg {
+    inline-size: var(--site-zoom-width);
+    max-inline-size: none;
+  }
+}
+
+html:has(.site-zoom[open]) {
+  overflow: hidden;
+}

@@ -30,7 +30,7 @@ A few key tools exists for it to exists to support the project:
 3. *Rekor* - an immutable, append-only transparency ledge, so that signing events can be publicly audited.
 4. *Policy Controller* - admission controller used to enforce policy on a Kubernetes cluster based on cosign metadata.
 
-{% <devlab.diagram id="sigstore-policy-controller-validation-diagram-1" label="sigstore architecture" description="Diagram from the original post."> %}
+{% <devlab.diagram id="sigstore-policy-controller-validation-diagram-1" label="Signing and validating an artifact" description="cosign requests a short-lived certificate from Fulcio, the digest, signature and certificate go to Rekor, and the policy controller validates the signature."> %}
 sequenceDiagram
     autonumber
 
