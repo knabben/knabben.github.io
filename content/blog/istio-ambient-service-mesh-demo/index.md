@@ -1,6 +1,6 @@
 +++
 title = "Istio Ambient Service Mesh Demo"
-description = "Gateway API demo for Istio Service Mesh on Ambient mode"
+description = "Install Istio without sidecars, delay part of the traffic, and add Layer 7 authorization."
 date = 2023-06-22
 updated = 2023-06-25
 aliases = ["/2023/0622/"]

@@ -1,6 +1,6 @@
 +++
 title = "Secure gRPC services with mTLS"
-description = "Setting up golang gRPC services and mTLS authentication"
+description = "Create certificates with OpenSSL and use them to authenticate Go gRPC clients and servers with mTLS."
 date = 2023-06-08
 aliases = ["/2023/0608/"]
 

@@ -1,6 +1,6 @@
 +++
 title = "Why Do ACID Transactions Still Matter on Modern Databases?"
-description = "What atomicity, consistency, isolation and durability guarantee, and what they cost."
+description = "What atomicity, consistency, isolation and durability guarantee, and what each one costs."
 date = 2026-06-03
 
 [taxonomies]

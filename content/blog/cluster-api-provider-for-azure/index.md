@@ -1,6 +1,6 @@
 +++
 title = "Cluster API Provider for Azure"
-description = "Diagram and CRDs for CAPZ"
+description = "The Azure resources behind a CAPZ cluster, and the Cluster API objects that create and scale them."
 date = 2022-03-20
 aliases = ["/2022/0320/"]
 

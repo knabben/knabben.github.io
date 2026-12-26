@@ -1,6 +1,6 @@
 +++
 title = "Istio CNI on Ambient Mesh"
-description = "Debugging Istio CNI on Ambient mesh"
+description = "How istio-cni redirects pod traffic to ztunnel in ambient mode, traced through logs, iptables and routes."
 date = 2023-06-28
 aliases = ["/2023/0628/"]
 

@@ -102,6 +102,7 @@ graph LR
 - `site.figure` and `site.image` make responsive WebP copies and keep the original as the fallback. GIFs are served unchanged. Greyscale images fail the build; save them as RGB first.
 - Use `site.figure` with a caption for every image, and `light={true}` for bright screenshots: it pads and slightly dims them. Images shown smaller than their real size get an Enlarge button, and so do diagrams (`static/js/zoom.js`).
 - Diagrams support only part of Mermaid: no `class` or `style` lines, no trailing `;`, and put spaces around arrows. Check each one in the preview.
+- `description` is the card summary: one sentence that says what the reader learns, sentence case, ending with a period, at most 110 characters.
 - Videos: link to them with plain Markdown links. No embedded players.
 - Code labels: use the real language for code and for commands on their own (`bash`, `powershell`). Use `text` for command output, logs and commands shown with their output; it gets the neutral "Terminal" or "Output" style (`static/js/terminal.js`). For config files without a highlighter, use `text,name=bird.cfg`.
 - Post text is itself a template. Wrap literal `{{` or `{%`, even in code blocks, in `{% raw %}` ... `{% endraw %}`.

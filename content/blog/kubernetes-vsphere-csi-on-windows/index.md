@@ -1,6 +1,6 @@
 +++
 title = "Kubernetes vSphere CSI on Windows"
-description = "Tips and ideas on setting up Kubernetes Windows nodes"
+description = "How Kubernetes storage works on vSphere, and how to run the vSphere CSI driver on Windows nodes."
 date = 2024-02-01
 aliases = ["/2024/0201/"]
 

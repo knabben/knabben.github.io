@@ -1,6 +1,6 @@
 +++
 title = "Windows and Calico overlay networking"
-description = "Notes on Windows and Calico CNI overlay connectivity"
+description = "Follow a packet between Linux and Windows nodes over Calico’s VXLAN overlay, and debug it along the way."
 date = 2021-09-03
 aliases = ["/2021/0903/"]
 

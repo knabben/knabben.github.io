@@ -1,6 +1,6 @@
 +++
 title = "Kube-proxy ClusterIP"
-description = "ClusterIP iptables configurations"
+description = "Follow a packet through the iptables chains kube-proxy creates for a ClusterIP Service."
 date = 2021-06-14
 aliases = ["/2021/0614/"]
 

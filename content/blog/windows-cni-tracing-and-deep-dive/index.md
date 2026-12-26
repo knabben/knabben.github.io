@@ -1,6 +1,6 @@
 +++
 title = "Windows CNI tracing and deep dive"
-description = "Killer CNI Tracing"
+description = "Use containerd traces and CNI logs to find out why pod networking starts late on Windows nodes."
 date = 2023-04-06
 aliases = ["/2023/0406/"]
 

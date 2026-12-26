@@ -1,6 +1,6 @@
 +++
 title = "SPIFFE/SPIRE for gRPC authz"
-description = "Strong authn and authz with go-spiffe"
+description = "Give gRPC services verifiable identities with SPIRE, and authorize their calls with go-spiffe."
 date = 2023-06-11
 aliases = ["/2023/0611/"]
 

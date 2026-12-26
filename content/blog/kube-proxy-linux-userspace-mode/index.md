@@ -1,6 +1,6 @@
 +++
 title = "Kube-proxy Linux Userspace Mode"
-description = "kube-proxy userspace mode observability"
+description = "Trace kube-proxy’s userspace mode with Jaeger to see what happens when a Service is created and deleted."
 date = 2021-11-27
 aliases = ["/2021/1127/"]
 

@@ -1,6 +1,6 @@
 +++
 title = "Ztunnel on Ambient Mesh"
-description = "Debugging Ztunnel on Ambient mesh"
+description = "How ztunnel handles Layer 4 traffic in Istio ambient mode, and how to run, configure and monitor it."
 date = 2023-06-30
 aliases = ["/2023/0630/"]
 

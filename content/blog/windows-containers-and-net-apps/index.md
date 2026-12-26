@@ -1,6 +1,6 @@
 +++
 title = "Windows Containers and .NET apps"
-description = "How to run Windows workload"
+description = "Build .NET and Go apps as Windows containers and run them on a Kubernetes cluster."
 date = 2023-03-30
 aliases = ["/2023/0330/"]
 

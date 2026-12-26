@@ -1,6 +1,6 @@
 +++
 title = "Ztunnel SPIRE implementation"
-description = "Workflow and discussions around Istio CA/SPIRE/SDS implementation"
+description = "How ztunnel gets SPIFFE certificates for its workloads from the Istio CA, followed through the source code."
 date = 2023-07-21
 updated = 2023-07-22
 aliases = ["/2023/0721/"]

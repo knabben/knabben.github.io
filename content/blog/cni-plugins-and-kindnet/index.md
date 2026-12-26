@@ -1,6 +1,6 @@
 +++
 title = "CNI plugins and kindnet"
-description = "Walkthrough of CNI plugins, IPs and routing created by kindnet"
+description = "Build pod networking by hand with network namespaces, then see how kindnet and the CNI plugins do it."
 date = 2021-08-28
 aliases = ["/2021/0828/"]
 

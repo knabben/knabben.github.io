@@ -1,6 +1,6 @@
 +++
 title = "Kubernetes Windows Nodes"
-description = "Tips and ideas on setting up a development environment for Kubernetes Windows nodes"
+description = "Set up a Windows node for Kubernetes development, and trace a kubelet CPU stats problem down to the CRI."
 date = 2024-01-04
 aliases = ["/2024/0104/"]
 

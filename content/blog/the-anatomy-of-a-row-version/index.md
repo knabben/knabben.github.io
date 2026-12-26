@@ -1,6 +1,6 @@
 +++
 title = "The Anatomy of a Row Version"
-description = "How PostgreSQL stores row versions, builds snapshots and cleans up with vacuum."
+description = "How PostgreSQL stores row versions, builds snapshots from them, and cleans up with vacuum."
 date = 2026-06-22
 
 [taxonomies]

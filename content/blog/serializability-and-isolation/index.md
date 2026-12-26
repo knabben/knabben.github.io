@@ -1,6 +1,6 @@
 +++
 title = "Serializability and Isolation"
-description = "Serializable schedules, two-phase locking and serializable snapshot isolation."
+description = "How two-phase locking and serializable snapshot isolation keep concurrent transactions correct."
 date = 2026-06-27
 
 [taxonomies]

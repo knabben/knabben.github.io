@@ -1,6 +1,6 @@
 +++
 title = "Data Replication"
-description = "Single-leader, leaderless and multi-leader replication, and how each handles failures."
+description = "How single-leader, leaderless and multi-leader replication work, and how each one handles failures."
 date = 2026-07-23
 
 [taxonomies]

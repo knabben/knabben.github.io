@@ -1,6 +1,6 @@
 +++
 title = "Border Gateway Protocol (BGP) and Kubernetes"
-description = "Automatic routing with BIRD"
+description = "How BGP shares routes between two OpenBSD routers, and how Calico uses it to connect pods across nodes."
 date = 2022-06-10
 aliases = ["/2022/0610/"]
 

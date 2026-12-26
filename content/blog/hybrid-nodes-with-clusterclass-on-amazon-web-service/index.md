@@ -1,6 +1,6 @@
 +++
 title = "Hybrid nodes with ClusterClass on Amazon Web Service"
-description = "still breaking things on saturday night"
+description = "Use ClusterClass to define a cluster with Linux and Windows nodes once, and create it on AWS."
 date = 2022-07-12
 updated = 2022-07-30
 aliases = ["/2022/0712/"]

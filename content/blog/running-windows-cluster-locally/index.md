@@ -1,6 +1,6 @@
 +++
 title = "Running Windows cluster locally"
-description = "Challenges on running Hybrid OS clusters on local machines for development propose."
+description = "Create a local Kubernetes cluster with a Kind control plane and a Windows worker in a KVM virtual machine."
 date = 2023-12-30
 aliases = ["/2023/1230/"]
 

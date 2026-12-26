@@ -1,6 +1,6 @@
 +++
 title = "Transaction Anomalies and Isolation Levels"
-description = "Lost updates, dirty reads, write skew and phantoms, and the isolation levels that prevent them."
+description = "What lost updates, dirty reads, write skew and phantoms are, and which isolation levels prevent them."
 date = 2026-06-12
 
 [taxonomies]

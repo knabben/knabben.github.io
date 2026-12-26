@@ -1,6 +1,6 @@
 +++
 title = "Kube-proxy Winuserspace Mode"
-description = "Windows Userspace Mode for Services"
+description = "A code walkthrough of how kube-proxy’s Windows userspace mode reacts to Service and Endpoints changes."
 date = 2021-10-17
 aliases = ["/2021/1017/"]
 

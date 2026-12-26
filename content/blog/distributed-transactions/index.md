@@ -1,6 +1,6 @@
 +++
 title = "Distributed Transactions"
-description = "Two-phase commit, CockroachDB parallel commits, and why 2PC and consensus work together."
+description = "How two-phase commit and CockroachDB’s parallel commits work, and why 2PC still needs consensus."
 date = 2026-06-30
 
 [taxonomies]

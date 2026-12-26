@@ -1,6 +1,6 @@
 +++
 title = "Kube-proxy Windows Kernelspace Mode"
-description = "Windows Kernelspace Mode for Services"
+description = "How kube-proxy programs Windows load balancers through the Host Compute Network, with Calico and VXLAN."
 date = 2021-12-18
 aliases = ["/2021/1218/"]
 

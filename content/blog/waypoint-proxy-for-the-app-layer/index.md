@@ -1,6 +1,6 @@
 +++
 title = "Waypoint Proxy for the app layer"
-description = "Handling L7 traffic with Waypoint proxy"
+description = "How the waypoint proxy handles Layer 7 traffic in Istio ambient mode, from its Envoy setup to its metrics."
 date = 2023-07-02
 aliases = ["/2023/0702/"]
 

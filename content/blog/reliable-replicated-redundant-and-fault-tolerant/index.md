@@ -1,6 +1,6 @@
 +++
 title = "Reliable, Replicated, Redundant, And Fault-Tolerant"
-description = "Linearizability, the Raft algorithm, and an etcd cluster losing and regaining quorum."
+description = "What linearizability means, how Raft provides it, and what happens when an etcd cluster loses its quorum."
 date = 2026-08-12
 
 [taxonomies]

@@ -1,6 +1,6 @@
 +++
 title = "Network Policy E2E test suite"
-description = "Walkthrough on netpol E2E framework"
+description = "Run the Kubernetes network policy tests on Kind, and compare Antrea, Cilium, Calico and no policy support."
 date = 2020-12-27
 aliases = ["/2020/1227/"]
 

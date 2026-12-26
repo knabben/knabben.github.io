@@ -1,6 +1,6 @@
 +++
 title = "Multi AZ on Kubernetes and vSphere"
-description = "Detail Windows clusters on Tanzu Kubernetes Grid vSphere with Multi-AZ support"
+description = "Use vSphere tags and failure domains to spread a cluster’s nodes across availability zones."
 date = 2023-03-22
 aliases = ["/2023/0322/"]
 

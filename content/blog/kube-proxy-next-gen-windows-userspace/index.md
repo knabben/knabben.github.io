@@ -1,6 +1,6 @@
 +++
 title = "Kube-Proxy Next Gen Windows Userspace"
-description = "KPNG windows userspace backend support"
+description = "Build KPNG’s first Windows backend and run it in place of kube-proxy on a Windows node."
 date = 2022-01-22
 aliases = ["/2022/0122/"]
 

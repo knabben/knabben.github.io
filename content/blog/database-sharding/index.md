@@ -1,6 +1,6 @@
 +++
 title = "Database Sharding"
-description = "Sharding methods, their trade-offs, and how consistent hashing limits data movement."
+description = "Common ways to split data across machines, their trade-offs, and how consistent hashing limits data movement."
 date = 2026-07-05
 
 [taxonomies]

@@ -1,6 +1,6 @@
 +++
 title = "Kubelet Debugging Session"
-description = "Setting up a Kubernetes development environment to debug the kubelet with Delve, GoLand and a VirtualBox VM."
+description = "Set up a VM to build Kubernetes from source and debug the kubelet with Delve and GoLand."
 date = 2020-05-10
 aliases = ["/2020/1005/"]
 

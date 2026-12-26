@@ -1,6 +1,6 @@
 +++
 title = "sigstore policy-controller validation"
-description = "Enforce keyless signing and attestation verification on OCI images."
+description = "Sign container images with cosign, and block unsigned ones in Kubernetes with the policy-controller."
 date = 2023-08-01
 aliases = ["/2023/0801/"]
 
