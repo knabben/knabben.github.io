@@ -8,14 +8,14 @@
 <div class="blog-index">
   <header class="page-header blog-index-header">
     <h1 id="taxonomy-title">{% if is_series %}Series{% else %}Tags{% endif %}</h1>
-    <p class="page-description">{% if is_series %}Multi-part deep dives, meant to be read in order.{% else %}Every topic on the blog.{% endif %}</p>
+    <p class="page-description">{% if is_series %}Multi-part deep dives, newest first.{% else %}Every topic on the blog.{% endif %}</p>
   </header>
   {% if is_series %}
   <section class="blog-grid" aria-labelledby="taxonomy-title">
-    {#- Series in order of their first post, oldest first (Zola sorts terms by name). -#}
+    {#- Series with the newest post first (Zola sorts terms by name). -#}
     {% set by_date = [] %}
-    {% for term in terms %}{% set opener = term.pages | sort(attribute="date") | first %}{% set_global by_date = [...by_date, {"date": opener.date, "term": term}] %}{% endfor %}
-    {% for entry in by_date | sort(attribute="date") %}
+    {% for term in terms %}{% set latest = term.pages | sort(attribute="date") | last %}{% set_global by_date = [...by_date, {"date": latest.date, "term": term}] %}{% endfor %}
+    {% for entry in by_date | sort(attribute="date") | reverse %}
     {% set term = entry.term %}
     {% set parts = term.pages | sort(attribute="date") %}
     {% set first = parts | first %}
