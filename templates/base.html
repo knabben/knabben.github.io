@@ -12,6 +12,9 @@
 {% endblock extra_styles %}
 
 {% block extra_scripts %}
+{% if config.build_search_index %}
+<script defer src="{{ get_url(path='js/search-select.js', cachebust=true) }}"></script>
+{% endif %}
 {% if page is defined and page.content is containing(pat="data-devlab-diagram") %}
 <script defer src="{{ get_url(path='js/zoom.js', cachebust=true) }}"></script>
 {% endif %}

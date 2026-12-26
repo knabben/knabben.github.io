@@ -856,3 +856,31 @@ html:has(.site-zoom[open]) {
     font-weight: 600;
   }
 }
+
+// ---- Search results: a selection you can see ----
+.site-search-results {
+  max-block-size: min(70dvh, 34rem);
+}
+
+.site-search-result:hover {
+  background: #1c1c21;
+}
+
+.site-search-result.is-active {
+  background: #26262e;
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.site-search-result-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  // Coloured text instead of a filled box, which cut into the last letter
+  mark {
+    background: none;
+    color: var(--color-accent);
+    font-weight: 600;
+  }
+}
