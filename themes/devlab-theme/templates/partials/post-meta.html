@@ -1,0 +1,47 @@
+{% set published_label = ui.published %}
+{% set updated_label = ui.updated %}
+{% set reading_time_label = ui.reading_time %}
+{% set date_format = "%d.%m.%Y" %}
+{% set configured_date_format = config.extra.devlab.blog.date_format | default(value="") %}
+{% set show_reading_time = config.extra.devlab.blog.show_reading_time | default(value=true) %}
+{% if page.extra.show_reading_time is defined %}{% set show_reading_time = page.extra.show_reading_time %}{% endif %}
+{% if configured_date_format %}
+{% set date_format = configured_date_format %}
+{% endif %}
+{% set compact = compact_post_meta | default(value=false) %}
+{% set has_byline = not compact and page.taxonomies.authors | default(value=[]) %}
+{% set has_release = not compact and page.extra.release | default(value="") %}
+{% set has_updated = not compact and page.updated and page.updated != page.date %}
+{% set has_reading_time = show_reading_time and page.reading_time %}
+{% if has_byline or page.date or has_updated or has_release or has_reading_time %}
+<div class="post-meta{% if compact %} post-meta-compact{% endif %}">
+  {% if has_release %}
+  <span class="post-release-badge" dir="ltr">{{ page.extra.release }}</span>
+  {% endif %}
+
+  {% if has_byline %}
+  {% include "partials/post-byline.html" %}
+  {% endif %}
+
+  {% if page.date %}
+  <span class="post-meta-item">
+    {% if not compact %}{{ published_label }}{% endif %}
+    <time datetime="{{ page.date }}" dir="ltr">{{ page.date | date(format=date_format) }}</time>
+  </span>
+  {% endif %}
+
+  {% if has_updated %}
+  <span class="post-meta-item">
+    {{ updated_label }}
+    <time datetime="{{ page.updated }}" dir="ltr">{{ page.updated | date(format=date_format) }}</time>
+  </span>
+  {% endif %}
+
+  {% if has_reading_time %}
+  <span class="post-meta-item post-reading-time" dir="ltr">{{ page.reading_time }} {{ reading_time_label }}</span>
+  {% endif %}
+</div>
+{% endif %}
+{% if not compact and not hide_post_tags | default(value=false) and page.taxonomies.tags | default(value=[]) %}
+{% include "partials/post-tags.html" %}
+{% endif %}

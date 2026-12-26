@@ -1,0 +1,41 @@
+.content-scroll-region {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: var(--space-5) 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.content-scroll-region > table {
+  display: table;
+  margin: 0;
+  overflow: visible;
+}
+
+.content table:focus-visible,
+.content-scroll-region:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .content table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+
+    font-size: 0.85rem;
+  }
+
+  .content-scroll-region > table {
+    display: table;
+    overflow: visible;
+  }
+
+  .content th,
+  .content td {
+    padding: 0.5rem 0.55rem;
+  }
+}

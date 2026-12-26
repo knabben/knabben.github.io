@@ -1,0 +1,12 @@
+{#- Site override: extends Devlab's base layout through its documented hooks.
+    The theme's own copy in themes/devlab-theme stays untouched. -#}
+{% extends "devlab-theme/templates/base.html" %}
+
+{% block head_extra %}
+<link rel="preload" href="{{ get_url(path='fonts/inter/InterVariable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ get_url(path='fonts/jetbrains-mono/JetBrainsMono-Variable-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+{% endblock head_extra %}
+
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ get_url(path='site.css', cachebust=true) }}">
+{% endblock extra_styles %}

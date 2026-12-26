@@ -1,0 +1,45 @@
+base_url = "http://127.0.0.1:4174/smoke/"
+title = "Browser fixture"
+description = "A minimal consumer for DevLab browser tests."
+theme = "devlab-theme"
+compile_sass = true
+build_search_index = true
+taxonomies = [{ name = "tags" }, { name = "authors" }]
+
+[languages.fr]
+title = "Site de test"
+
+[search]
+index_format = "elasticlunr_javascript"
+include_title = true
+include_description = true
+include_content = true
+
+[extra.devlab.appearance]
+default_mode = "dark"
+
+[extra.devlab.i18n.language_names]
+en = "English"
+fr = "Français"
+
+[extra.devlab.i18n.translations.fr]
+language_switcher = "Langue"
+
+[extra.devlab.collections.manual]
+section = "docs/_index.md"
+
+[extra.devlab.navigation]
+links = [
+  { name = "Home", path = "/" },
+  { name = "Documentation", collection = "manual" },
+]
+
+[markdown.highlighting]
+light_theme = "github-light-high-contrast"
+dark_theme = "github-dark-high-contrast"
+
+[extra.devlab.announcement]
+show=true
+key="browser-release"
+message="Browser release announcement"
+dismissible=true

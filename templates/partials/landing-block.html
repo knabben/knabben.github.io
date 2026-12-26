@@ -1,0 +1,33 @@
+{#- Site override of Devlab's public landing dispatcher slot. Handles the site's
+    custom block types, then falls back to the theme's built-in blocks.
+    Receives block, block_id, home, home_layout, context_item and lang. -#}
+{% set block_type = block.type | default(value="") %}
+{% if block_type == "featured" %}
+{#- Newest posts flagged `featured = true`, at most block.limit (default 3). -#}
+{% set blog = get_section(path="blog/_index.md", lang=lang) %}
+{% set featured = [] %}
+{% for post in blog.pages %}{% if post.extra.featured | default(value=false) %}{% set_global featured = [...featured, post] %}{% endif %}{% endfor %}
+{% set limit = block.limit | default(value=3) %}
+{% set newest = [] %}
+{% for post in featured | sort(attribute="date") | reverse %}{% if loop.index <= limit %}{% set_global newest = [...newest, post] %}{% endif %}{% endfor %}
+{% set featured = newest %}
+{% if featured %}
+<section id="{{ block_id }}" class="landing-content landing-block site-featured"{% if block.title | default(value="") %} aria-labelledby="{{ block_id }}-title"{% endif %}>
+  <header class="site-section-head">
+    {% if block.eyebrow | default(value="") %}<p class="site-eyebrow">{{ block.eyebrow }}</p>{% endif %}
+    {% if block.title | default(value="") %}<h2 id="{{ block_id }}-title" class="site-section-title">{{ block.title }}</h2>{% endif %}
+  </header>
+  <div class="site-featured-grid">
+    {% for post in featured %}
+    <article class="site-featured-card">
+      <p class="site-featured-date"><time datetime="{{ post.date }}">{{ post.date | date(format="%b %Y") }}</time></p>
+      <h3 class="site-featured-title"><a href="{{ post.permalink | safe }}">{{ post.title }}</a></h3>
+      {% if post.description %}<p class="site-featured-summary">{{ post.description }}</p>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% else %}
+{% include "partials/devlab/landing-block.html" %}
+{% endif %}

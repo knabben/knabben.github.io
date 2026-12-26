@@ -1,0 +1,22 @@
+{# Internal DevLab download link list. #}
+<ul class="dl-dropdown-list" role="list">
+  {% for link in dl_link_items %}
+  {% set link_enabled = link.url is defined and link.url | trim and not link.demo | default(value=false) %}
+  {% set link_meta = link.meta | default(value=link.variant | default(value="")) | trim %}
+  <li>
+    {% if link_enabled %}
+    <a class="dl-dropdown-item" href="{{<devlab.route_url path={link.url} content_lang={lang} />}}">
+      <span class="dl-dropdown-item-label">{{ link.label }}</span>
+      {% if link_meta %}<span class="dl-dropdown-item-meta">{{ link_meta }}</span>{% endif %}
+    </a>
+    {% else %}
+    {% set disabled_meta = labels[link.status | default(value="planned")] | default(value=labels.unavailable) %}
+    {% if link.demo | default(value=false) %}{% set disabled_meta = labels.demo %}{% endif %}
+    <span class="dl-dropdown-item dl-dropdown-item--disabled" aria-disabled="true">
+      <span class="dl-dropdown-item-label">{{ link.label }}</span>
+      <span class="dl-dropdown-item-meta">{{ disabled_meta }}</span>
+    </span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>

@@ -1,0 +1,466 @@
+{% block layout_context %}{% set devlab_layout = "page" %}{% endblock layout_context %}
+{% set ui_catalogs = config.extra.devlab.i18n.translations | default(value={}) %}
+{% set ui_defaults = ui_catalogs %}
+{# A local theme.toml supplies defaults for the standalone theme demo. #}
+{% set local_theme = load_data(path="theme.toml", required=false) %}
+{% if local_theme and local_theme.extra is defined and local_theme.extra.devlab is defined and local_theme.extra.devlab.i18n is defined and local_theme.extra.devlab.i18n.translations is defined %}{% set ui_defaults = local_theme.extra.devlab.i18n.translations %}{% endif %}
+{% set primary_ui = ui_catalogs.en | default(value={}) %}
+{% set ext_en = load_data(path="data/i18n/en.toml", required=false) %}
+{% if not ext_en %}{% set ext_en = {} %}{% endif %}
+{% set ui = {...ui_defaults.en, ...primary_ui} %}
+{% set ui_announcement_str = ui.announcement | default(value="") %}
+{% set ui = {...ui, ...ext_en} %}
+{% if ui.announcement is not defined or ui.announcement is not string %}{% set ui = {...ui, "announcement": ui_announcement_str} %}{% endif %}
+{% set downloads_ui = {...ui_defaults.en.downloads, ...primary_ui.downloads | default(value={}), ...ext_en.downloads | default(value={})} %}
+{% set taxonomies_ui = {...ui_defaults.en.taxonomies | default(value={}), ...primary_ui.taxonomies | default(value={}), ...ext_en.taxonomies | default(value={})} %}
+{% set ui_base_language = lang | lower | split(pat="-") | first %}
+{% set ext_base = {} %}
+{% if ui_base_language != lang %}
+{% if ui_defaults[ui_base_language] is defined %}{% set ui = {...ui, ...ui_defaults[ui_base_language]} %}{% set downloads_ui = {...downloads_ui, ...ui_defaults[ui_base_language].downloads | default(value={})} %}{% set taxonomies_ui = {...taxonomies_ui, ...ui_defaults[ui_base_language].taxonomies | default(value={})} %}{% endif %}
+{% if ui_catalogs[ui_base_language] is defined %}{% set ui = {...ui, ...ui_catalogs[ui_base_language]} %}{% set downloads_ui = {...downloads_ui, ...ui_catalogs[ui_base_language].downloads | default(value={})} %}{% set taxonomies_ui = {...taxonomies_ui, ...ui_catalogs[ui_base_language].taxonomies | default(value={})} %}{% endif %}
+{% if ui_base_language == "en" %}
+{% set ext_base = ext_en %}
+{% else %}
+{% set ext_base = load_data(path="data/i18n/" ~ ui_base_language ~ ".toml", required=false) %}
+{% if not ext_base %}{% set ext_base = {} %}{% endif %}
+{% set ui_announcement_str = ui.announcement | default(value="") %}
+{% set ui = {...ui, ...ext_base} %}
+{% if ui.announcement is not defined or ui.announcement is not string %}{% set ui = {...ui, "announcement": ui_announcement_str} %}{% endif %}
+{% set downloads_ui = {...downloads_ui, ...ext_base.downloads | default(value={})} %}
+{% set taxonomies_ui = {...taxonomies_ui, ...ext_base.taxonomies | default(value={})} %}
+{% endif %}
+{% endif %}
+{% set ext_lang = ext_en %}
+{% if lang != "en" %}
+{% if ui_defaults[lang] is defined %}{% set ui = {...ui, ...ui_defaults[lang]} %}{% set downloads_ui = {...downloads_ui, ...ui_defaults[lang].downloads | default(value={})} %}{% set taxonomies_ui = {...taxonomies_ui, ...ui_defaults[lang].taxonomies | default(value={})} %}{% endif %}
+{% if ui_catalogs[lang] is defined %}{% set ui = {...ui, ...ui_catalogs[lang]} %}{% set downloads_ui = {...downloads_ui, ...ui_catalogs[lang].downloads | default(value={})} %}{% set taxonomies_ui = {...taxonomies_ui, ...ui_catalogs[lang].taxonomies | default(value={})} %}{% endif %}
+{% set ext_lang = load_data(path="data/i18n/" ~ lang ~ ".toml", required=false) %}
+{% if not ext_lang %}{% set ext_lang = {} %}{% endif %}
+{% set ui_announcement_str = ui.announcement | default(value="") %}
+{% set ui = {...ui, ...ext_lang} %}
+{% if ui.announcement is not defined or ui.announcement is not string %}{% set ui = {...ui, "announcement": ui_announcement_str} %}{% endif %}
+{% set downloads_ui = {...downloads_ui, ...ext_lang.downloads | default(value={})} %}
+{% set taxonomies_ui = {...taxonomies_ui, ...ext_lang.taxonomies | default(value={})} %}
+{% endif %}
+{% set ext_base_ann = {} %}
+{% if ext_base.announcement is defined and ext_base.announcement is iterable and ext_base.announcement is not string %}{% set ext_base_ann = ext_base.announcement %}{% endif %}
+{% set ext_lang_ann = {} %}
+{% if ext_lang.announcement is defined and ext_lang.announcement is iterable and ext_lang.announcement is not string %}{% set ext_lang_ann = ext_lang.announcement %}{% endif %}
+{% set ext_chrome = {
+  "brand": {...ext_base.brand | default(value={}), ...ext_lang.brand | default(value={})},
+  "navigation": {...ext_base.navigation | default(value={}), ...ext_lang.navigation | default(value={})},
+  "footer": {...ext_base.footer | default(value={}), ...ext_lang.footer | default(value={})},
+  "announcement": {...ext_base_ann, ...ext_lang_ann},
+  "collections": {...ext_base.collections | default(value={}), ...ext_lang.collections | default(value={})}
+} %}
+{% set translation_status_registry = load_data(path="data/i18n/status.toml", required=false) %}
+{% if not translation_status_registry %}{% set translation_status_registry = {} %}{% endif %}
+{# Resolve collection membership independently of the chosen layout. #}
+{% set active_path = current_path | default(value="") %}
+{% set active_url = current_url | default(value="") %}
+{% set docs_options = config.extra.devlab.docs | default(value={}) %}
+{% set docs_section_path = "" %}
+{% set docs_section = none %}
+{% set collection_id = "" %}
+{% set context_item = none %}
+{% if page is defined %}{% set context_item = page %}{% elif section is defined %}{% set context_item = section %}{% endif %}
+{% include "partials/devlab/validate-config.html" %}
+{% set author_registry = load_data(path="data/authors.toml", required=false) %}
+{% if not author_registry %}{% set author_registry = {} %}{% endif %}
+{% include "partials/devlab/author-registry.html" %}
+{% set collections = config.extra.devlab.collections | default(value={}) %}
+{% set_global collection_match_length = 0 %}
+{% for id, collection in collections %}
+{% if not collection.section | default(value="") %}{{ throw(message="Every devlab collection needs a section source path.") }}{% endif %}
+{% set root = get_section(path=collection.section, lang=lang, allow_missing=lang != config.default_language) %}
+{% if root and context_item and (root.relative_path == context_item.relative_path or root.relative_path in context_item.ancestors) and root.relative_path | length > collection_match_length %}
+{% set_global collection_id = id %}
+{% set_global collection_match_length = root.relative_path | length %}
+{% set_global docs_section = root %}
+{% set collection_actions = {...config.extra.devlab.docs.page_actions | default(value={}), ...collection.page_actions | default(value={})} %}
+{% set collection_title_translations = collection.title_translations | default(value={}) %}
+{% set ext_collection = ext_chrome.collections[id] | default(value={}) %}
+{% set resolved_collection_title = root.title %}
+{% if collection.title is defined and collection.title %}{% set resolved_collection_title = collection.title %}{% endif %}
+{% if ui_base_language != lang and collection_title_translations[ui_base_language] is defined %}{% set resolved_collection_title = collection_title_translations[ui_base_language] %}{% endif %}
+{% if collection_title_translations[lang] is defined %}{% set resolved_collection_title = collection_title_translations[lang] %}{% endif %}
+{% if ext_collection.title is defined and ext_collection.title %}{% set resolved_collection_title = ext_collection.title %}{% endif %}
+{% set_global docs_options = {...config.extra.devlab.docs, ...collection, "title": resolved_collection_title, "page_actions": collection_actions} %}
+{% set_global docs_section_path = collection.section %}
+{% endif %}
+{% endfor %}
+{% set docs_context_path = "" %}
+{% if docs_section %}{% set docs_context_path = docs_section.path %}{% endif %}
+{# Inheritance is shallow except page_actions, whose fields merge individually. #}
+{% set_global resolved_page_actions = docs_options.page_actions | default(value={}) %}
+{% if context_item and docs_section and (context_item.relative_path == docs_section.relative_path or docs_section.relative_path in context_item.ancestors) %}
+{% set docs_source_prefix = docs_section.relative_path | split(pat="_index") | first %}
+{% for ancestor_path in context_item.ancestors %}
+{% set ancestor = get_section(path=ancestor_path, lang=lang, allow_missing=lang != config.default_language) %}
+{% if ancestor and ancestor.relative_path is starting_with(pat=docs_source_prefix) and ancestor.extra.devlab is defined %}
+{% set_global docs_options = {...docs_options, ...ancestor.extra.devlab} %}
+{% set ancestor_actions = ancestor.extra.devlab.page_actions | default(value={}) %}
+{% set_global resolved_page_actions = {...resolved_page_actions, ...ancestor_actions} %}
+{% endif %}
+{% endfor %}
+{% if context_item.extra.devlab is defined %}
+{% set docs_options = {...docs_options, ...context_item.extra.devlab} %}
+{% set item_actions = context_item.extra.devlab.page_actions | default(value={}) %}
+{% set resolved_page_actions = {...resolved_page_actions, ...item_actions} %}
+{% endif %}
+{% endif %}
+{% set docs_options = {...docs_options, "section": docs_section_path, "page_actions": resolved_page_actions} %}
+{% set docs_toc_enabled = docs_options.show_toc | default(value=true) %}
+{% set translation_notice_show = false %}
+{% set translation_source_path = "" %}
+{% set translation_source_url = "" %}
+{% set translation_update_url = "" %}
+{% set translation_fuzzy_count = 0 %}
+{% set translation_untranslated_count = 0 %}
+{% set translation_source_commit = "" %}
+{% set translation_translated_commit = "" %}
+{% set translation_lang_names = config.extra.devlab.i18n.language_names | default(value={}) %}
+{% set translation_source_lang_name = translation_lang_names[config.default_language] | default(value=config.default_language | upper) %}
+{% if context_item %}
+{% set tr_lang_suffix = "." ~ lang ~ ".md" %}
+{% if lang != config.default_language and context_item.relative_path is ending_with(pat=tr_lang_suffix) %}
+{% set translation_source_path = context_item.relative_path | trim_end(pat=tr_lang_suffix) ~ ".md" %}
+{% else %}
+{% set translation_source_path = context_item.relative_path %}
+{% endif %}
+{% set translate_template = config.extra.devlab.i18n.translate_url | default(value="") %}
+{% if docs_options.page_actions is defined and docs_options.page_actions.translate_url is defined and docs_options.page_actions.translate_url %}
+{% set translate_template = docs_options.page_actions.translate_url %}
+{% endif %}
+{% if translate_template %}
+{% set source_slug = translation_source_path | trim_end(pat=".md") %}
+{% if lang != config.default_language or not (translate_template is containing(pat="{lang}")) %}
+{% if translate_template is containing(pat="{lang}") or translate_template is containing(pat="{path}") or translate_template is containing(pat="{source_path}") or translate_template is containing(pat="{slug}") %}
+{% set translation_update_url = translate_template | replace(from="{lang}", to=lang) | replace(from="{path}", to=context_item.relative_path) | replace(from="{source_path}", to=translation_source_path) | replace(from="{slug}", to=source_slug) %}
+{% else %}
+{% set translation_update_url = translate_template ~ context_item.relative_path %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% if lang != config.default_language %}
+{% for t in context_item.translations %}
+{% if t.lang == config.default_language %}
+{% set_global translation_source_url = t.permalink %}
+{% endif %}
+{% endfor %}
+{% set status_entry = {} %}
+{% set status_pages = translation_status_registry.pages | default(value={}) %}
+{% if status_pages[translation_source_path] is defined and status_pages[translation_source_path][lang] is defined %}
+{% set status_entry = status_pages[translation_source_path][lang] %}
+{% elif status_pages[context_item.relative_path] is defined %}
+{% set status_entry = status_pages[context_item.relative_path] %}
+{% endif %}
+{% if context_item.extra.devlab is defined and context_item.extra.devlab.translation is defined %}
+{% set status_entry = {...status_entry, ...context_item.extra.devlab.translation} %}
+{% endif %}
+{% set tr_status = status_entry.status | default(value="") %}
+{% set translation_fuzzy_count = status_entry.fuzzy_count | default(value=0) %}
+{% set translation_untranslated_count = status_entry.untranslated_count | default(value=0) %}
+{% set translation_source_commit = status_entry.source_commit | default(value="") %}
+{% set translation_translated_commit = status_entry.translated_commit | default(value="") %}
+{% if status_entry.translate_url is defined and status_entry.translate_url %}
+{% set translation_update_url = status_entry.translate_url %}
+{% endif %}
+{% if tr_status == "outdated" or translation_fuzzy_count > 0 or translation_untranslated_count > 0 %}
+{% set translation_notice_show = true %}
+{% endif %}
+{% endif %}
+{% endif %}
+{# Resolve chapter order once for the desktop/mobile navigation and pagination. #}
+{% set reader_entries = [] %}
+{% if devlab_layout == "reader" and docs_section_path %}
+{% set reader_order_output = <devlab.reader_order section_path={docs_section_path} content_lang={lang} reading_order={docs_options.reading_order | default(value=[])} primary_language={config.default_language} /> %}
+{% set reader_entries = reader_order_output | split(pat=":::") %}
+{% endif %}
+{% set missing_nav_behavior = config.extra.devlab.i18n.missing_nav_behavior | default(value="hide") %}
+{% set_global nav_links = [] %}
+{% for link in config.extra.devlab.navigation.links | default(value=[]) %}
+{% set link_translations = link.translations | default(value={}) %}
+{% set link_key = link.key | default(value="") %}
+{% if link.collection is defined %}
+{% if collections[link.collection] is not defined %}{{ throw(message="Navigation references an unknown devlab collection: " ~ link.collection) }}{% endif %}
+{% set root = get_section(path=collections[link.collection].section, lang=lang, allow_missing=lang != config.default_language) %}
+{% if root %}
+{% set resolved_link_name = link.name | default(value=root.title) %}
+{% if ui_base_language != lang and link_translations[ui_base_language] is defined %}{% set resolved_link_name = link_translations[ui_base_language] %}{% endif %}
+{% if link_translations[lang] is defined %}{% set resolved_link_name = link_translations[lang] %}{% endif %}
+{% if link_key and ext_chrome.navigation[link_key] is defined %}{% set resolved_link_name = ext_chrome.navigation[link_key] %}{% endif %}
+{% set_global nav_links = [...nav_links, {...link, "path": root.permalink, "name": resolved_link_name}] %}
+{% endif %}
+{% else %}
+{% if not link.path | default(value="") or not link.name | default(value="") %}{{ throw(message="Navigation links require name and path, or a collection.") }}{% endif %}
+{% set resolved_link_name = link.name %}
+{% if ui_base_language != lang and link_translations[ui_base_language] is defined %}{% set resolved_link_name = link_translations[ui_base_language] %}{% endif %}
+{% if link_translations[lang] is defined %}{% set resolved_link_name = link_translations[lang] %}{% endif %}
+{% if link_key and ext_chrome.navigation[link_key] is defined %}{% set resolved_link_name = ext_chrome.navigation[link_key] %}{% endif %}
+{% set resolved_link_path = link.path %}
+{% set_global include_nav_link = true %}
+{% if lang != config.default_language and link.path is starting_with(pat="@/") %}
+{% set nav_target_base = link.path | trim_start(pat="@/") | split(pat="#") | first | split(pat="?") | first %}
+{% set nav_lang_suffix = "." ~ lang ~ ".md" %}
+{% if not (nav_target_base is ending_with(pat=nav_lang_suffix)) %}
+{% if nav_target_base is ending_with(pat="_index.md") %}
+{% set nav_target = get_section(path=nav_target_base, lang=lang, allow_missing=true) %}
+{% else %}
+{% set nav_target = get_page(path=nav_target_base, lang=lang, allow_missing=true) %}
+{% endif %}
+{% if not nav_target %}
+{% if missing_nav_behavior == "fallback" %}
+{% set resolved_link_path = get_url(path=link.path, lang=config.default_language) %}
+{% else %}
+{% set_global include_nav_link = false %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% if include_nav_link %}{% set_global nav_links = [...nav_links, {...link, "name": resolved_link_name, "path": resolved_link_path}] %}{% endif %}
+{% endif %}
+{% endfor %}
+
+{% set_global resolved_sidebar_links = [] %}
+{% for link in docs_options.sidebar_links | default(value=[]) %}
+{% set link_translations = link.translations | default(value={}) %}
+{% set link_key = link.key | default(value="") %}
+{% set link_icon = link.icon | default(value="") %}
+{% if link.collection is defined %}
+{% if collections[link.collection] is not defined %}{{ throw(message="Sidebar link references an unknown devlab collection: " ~ link.collection) }}{% endif %}
+{% set target_collection = collections[link.collection] %}
+{% set target_root = get_section(path=target_collection.section, lang=lang, allow_missing=lang != config.default_language) %}
+{% set_global include_sidebar_link = true %}
+{% if not target_root %}
+{% if missing_nav_behavior == "fallback" and lang != config.default_language %}
+{% set target_root = get_section(path=target_collection.section, lang=config.default_language) %}
+{% else %}
+{% set_global include_sidebar_link = false %}
+{% endif %}
+{% endif %}
+{% if include_sidebar_link and target_root %}
+{% set target_title_tr = target_collection.title_translations | default(value={}) %}
+{% set ext_target_collection = ext_chrome.collections[link.collection] | default(value={}) %}
+{% set resolved_link_name = target_root.title %}
+{% if target_collection.title is defined and target_collection.title %}{% set resolved_link_name = target_collection.title %}{% endif %}
+{% if ui_base_language != lang and target_title_tr[ui_base_language] is defined %}{% set resolved_link_name = target_title_tr[ui_base_language] %}{% endif %}
+{% if target_title_tr[lang] is defined %}{% set resolved_link_name = target_title_tr[lang] %}{% endif %}
+{% if ext_target_collection.title is defined and ext_target_collection.title %}{% set resolved_link_name = ext_target_collection.title %}{% endif %}
+{% if link.name is defined and link.name %}{% set resolved_link_name = link.name %}{% endif %}
+{% if ui_base_language != lang and link_translations[ui_base_language] is defined %}{% set resolved_link_name = link_translations[ui_base_language] %}{% endif %}
+{% if link_translations[lang] is defined %}{% set resolved_link_name = link_translations[lang] %}{% endif %}
+{% if link_key and ext_chrome.navigation[link_key] is defined %}{% set resolved_link_name = ext_chrome.navigation[link_key] %}{% endif %}
+{% set_global resolved_sidebar_links = [...resolved_sidebar_links, {"name": resolved_link_name, "path": target_root.permalink, "icon": link_icon}] %}
+{% endif %}
+{% else %}
+{% if not link.path | default(value="") or not link.name | default(value="") %}{{ throw(message="Sidebar links require name and path, or a collection.") }}{% endif %}
+{% set resolved_link_name = link.name %}
+{% if ui_base_language != lang and link_translations[ui_base_language] is defined %}{% set resolved_link_name = link_translations[ui_base_language] %}{% endif %}
+{% if link_translations[lang] is defined %}{% set resolved_link_name = link_translations[lang] %}{% endif %}
+{% if link_key and ext_chrome.navigation[link_key] is defined %}{% set resolved_link_name = ext_chrome.navigation[link_key] %}{% endif %}
+{% set resolved_link_path = link.path %}
+{% set_global include_sidebar_link = true %}
+{% if lang != config.default_language and link.path is starting_with(pat="@/") %}
+{% set nav_target_base = link.path | trim_start(pat="@/") | split(pat="#") | first | split(pat="?") | first %}
+{% set nav_lang_suffix = "." ~ lang ~ ".md" %}
+{% if not (nav_target_base is ending_with(pat=nav_lang_suffix)) %}
+{% if nav_target_base is ending_with(pat="_index.md") %}
+{% set nav_target = get_section(path=nav_target_base, lang=lang, allow_missing=true) %}
+{% else %}
+{% set nav_target = get_page(path=nav_target_base, lang=lang, allow_missing=true) %}
+{% endif %}
+{% if not nav_target %}
+{% if missing_nav_behavior == "fallback" %}
+{% set resolved_link_path = get_url(path=link.path, lang=config.default_language) %}
+{% else %}
+{% set_global include_sidebar_link = false %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% if include_sidebar_link %}{% set_global resolved_sidebar_links = [...resolved_sidebar_links, {"name": resolved_link_name, "path": resolved_link_path, "icon": link_icon}] %}{% endif %}
+{% endif %}
+{% endfor %}
+
+{% set document_direction = "ltr" %}
+{% if config.extra.devlab.i18n is defined and config.extra.devlab.i18n.rtl_languages is defined and lang in config.extra.devlab.i18n.rtl_languages %}
+{% set document_direction = "rtl" %}
+{% endif %}
+{% set has_announcement = false %}
+{% set announcement_key = "" %}
+{% set announcement_dismissible = false %}
+{% set announcement_label = "" %}
+{% set announcement_message = "" %}
+{% set announcement_path = "" %}
+{% set announcement_link_lang = lang %}
+{% if config.extra.devlab.announcement is defined %}
+{% set announcement_cfg = config.extra.devlab.announcement %}
+{% set announcement_label_tr = announcement_cfg.label_translations | default(value={}) %}
+{% set announcement_message_tr = announcement_cfg.message_translations | default(value={}) %}
+{% set announcement_path_tr = announcement_cfg.path_translations | default(value={}) %}
+{% set announcement_label = announcement_cfg.label | default(value="") %}
+{% if ui_base_language != lang and announcement_label_tr[ui_base_language] is defined %}{% set announcement_label = announcement_label_tr[ui_base_language] %}{% endif %}
+{% if announcement_label_tr[lang] is defined %}{% set announcement_label = announcement_label_tr[lang] %}{% endif %}
+{% if ext_chrome.announcement.label is defined %}{% set announcement_label = ext_chrome.announcement.label %}{% endif %}
+{% set announcement_message = announcement_cfg.message | default(value="") %}
+{% if ui_base_language != lang and announcement_message_tr[ui_base_language] is defined %}{% set announcement_message = announcement_message_tr[ui_base_language] %}{% endif %}
+{% if announcement_message_tr[lang] is defined %}{% set announcement_message = announcement_message_tr[lang] %}{% endif %}
+{% if ext_chrome.announcement.message is defined %}{% set announcement_message = ext_chrome.announcement.message %}{% endif %}
+{% set announcement_path = announcement_cfg.path | default(value="") %}
+{% if ui_base_language != lang and announcement_path_tr[ui_base_language] is defined %}{% set announcement_path = announcement_path_tr[ui_base_language] %}{% endif %}
+{% if announcement_path_tr[lang] is defined %}{% set announcement_path = announcement_path_tr[lang] %}{% endif %}
+{% if ext_chrome.announcement.path is defined %}{% set announcement_path = ext_chrome.announcement.path %}{% endif %}
+{% if announcement_path is starting_with(pat="@/") and lang != config.default_language %}
+{% set ann_target_base = announcement_path | trim_start(pat="@/") | split(pat="#") | first | split(pat="?") | first %}
+{% set ann_lang_suffix = "." ~ lang ~ ".md" %}
+{% if not (ann_target_base is ending_with(pat=ann_lang_suffix)) %}
+{% if ann_target_base is ending_with(pat="_index.md") %}
+{% set ann_target = get_section(path=ann_target_base, lang=lang, allow_missing=true) %}
+{% else %}
+{% set ann_target = get_page(path=ann_target_base, lang=lang, allow_missing=true) %}
+{% endif %}
+{% if not ann_target %}{% set announcement_link_lang = config.default_language %}{% endif %}
+{% endif %}
+{% endif %}
+{% set announcement_enabled = announcement_cfg.show | default(value=false) %}
+{% set has_announcement = announcement_enabled and announcement_message %}
+{% set announcement_key = announcement_cfg.key | default(value="") %}
+{% set announcement_dismissible = has_announcement and announcement_key and announcement_cfg.dismissible | default(value=true) %}
+{% endif %}
+{% set reader_width_default = "default" %}
+{% set show_reader_width_toggle = false %}
+{% if devlab_layout in ["docs", "reader"] %}
+{% set reader_width_cfg = docs_options.reader_width | default(value="default") %}
+{% if reader_width_cfg not in ["default", "wide"] %}{{ throw(message="reader_width must be default or wide.") }}{% endif %}
+{% set reader_width_default = reader_width_cfg %}
+{% set show_reader_width_toggle = docs_options.show_reader_width_toggle | default(value=true) %}
+{% endif %}
+<!doctype html>
+<html
+  lang="{{ lang }}"
+  dir="{{ document_direction }}"
+  {% if has_announcement %}data-announcement-active="true"{% endif %}
+  {% if announcement_dismissible %}data-announcement-key="{{ announcement_key }}"{% endif %}
+  {% if devlab_layout in ["docs", "reader"] %}data-reader-width="{{ reader_width_default }}" data-reader-width-default="{{ reader_width_default }}"{% endif %}
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set content_title = config.title %}
+  {% if page is defined %}
+  {% set content_title = page.title %}
+  {% elif section is defined %}
+  {% set content_title = section.title %}
+  {% elif term is defined %}
+  {% set taxonomy_title = taxonomies_ui[taxonomy.name] | default(value=taxonomy.name | title) %}
+  {% set content_title = term.name ~ " | " ~ taxonomy_title %}
+  {% if taxonomy.name == "authors" and author_registry[term.name] is defined %}{% set content_title = author_registry[term.name].name | trim %}{% endif %}
+  {% elif taxonomy is defined %}
+  {% set content_title = taxonomies_ui[taxonomy.name] | default(value=taxonomy.name | title) %}
+  {% endif %}
+  {% set html_title = content_title %}
+  {% if paginator is defined and paginator.current_index > 1 %}
+  {% set html_title = html_title ~ " | " ~ ui.page ~ " " ~ paginator.current_index %}
+  {% endif %}
+  {% if content_title != config.title %}
+  {% set html_title = html_title ~ " | " ~ config.title %}
+  {% endif %}
+  <title>{% block title %}{{ html_title }}{% endblock title %}</title>
+  {% include "partials/head.html" %}
+  {% block head_extra %}{% endblock head_extra %}
+  {% block extra_styles %}{% endblock extra_styles %}
+</head>
+
+{% set search_enabled = config.extra.devlab.search.enabled | default(value=true) %}
+{% set has_site_search = config.build_search_index and search_enabled %}
+{% if config.search is defined and config.search.index_format is defined and config.search.index_format != "elasticlunr_javascript" %}
+{% set has_site_search = false %}
+{% endif %}
+<body{% if has_site_search %} class="has-site-search"{% endif %}>
+  {% set is_docs_page = false %}
+  {% if devlab_layout == "docs" or devlab_layout == "reader" %}
+  {% set is_docs_page = true %}
+  {% endif %}
+  {% set has_scroll_header_divider = not is_docs_page and ((section is defined and not section.ancestors) or devlab_layout in ["blog", "article", "downloads"]) %}
+  {% set_global has_navigation_links = false %}
+  {% set_global has_docs_navigation_panel = false %}
+  {% set_global docs_navigation_has_items = false %}
+  {% if docs_section %}
+  {% if docs_options.navigation is defined and docs_options.navigation %}
+  {% set_global navigation_sections = [] %}
+  {% set_global navigation_entries = [] %}
+  {% set_global pending_navigation_label = "" %}
+  {% for navigation_item in docs_options.navigation %}
+  {% if navigation_item.label is defined %}
+  {% if not navigation_item.label | trim %}{{ throw(message="Collection navigation labels must be non-empty text.") }}{% endif %}
+  {% if navigation_item.section is defined or navigation_item.path is defined %}{{ throw(message="Collection navigation labels cannot have a section or path.") }}{% endif %}
+  {% set label_translations = navigation_item.translations | default(value={}) %}
+  {% set_global pending_navigation_label = label_translations[lang] | default(value=navigation_item.label) %}
+  {% if not pending_navigation_label | trim %}{{ throw(message="Collection navigation label translations must be non-empty text.") }}{% endif %}
+  {% else %}
+  {% if not navigation_item.section | default(value="") %}{{ throw(message="Collection navigation entries require a section source path or a label.") }}{% endif %}
+  {% if lang == config.default_language %}
+  {% set navigation_section = get_section(path=navigation_item.section, lang=lang) %}
+  {% else %}
+  {% set navigation_section = get_section(path=navigation_item.section, lang=lang, allow_missing=true) %}
+  {% endif %}
+  {% if navigation_section %}
+  {% if navigation_section.relative_path != docs_section.relative_path and docs_section.relative_path not in navigation_section.ancestors %}{{ throw(message="Collection navigation must stay inside its source root: " ~ navigation_item.section) }}{% endif %}
+  {% for listed in navigation_sections %}
+  {% if navigation_section.relative_path == listed.relative_path %}{{ throw(message="Collection navigation entries must be unique: " ~ navigation_item.section) }}{% endif %}
+  {% if navigation_section.relative_path in listed.ancestors or listed.relative_path in navigation_section.ancestors %}{{ throw(message="Collection navigation entries must not overlap: " ~ navigation_item.section) }}{% endif %}
+  {% endfor %}
+  {% if pending_navigation_label %}
+  {% set_global navigation_entries = [...navigation_entries, {"label": pending_navigation_label}] %}
+  {% set_global pending_navigation_label = "" %}
+  {% endif %}
+  {% set_global navigation_sections = [...navigation_sections, navigation_section] %}
+  {% set_global navigation_entries = [...navigation_entries, {"section": navigation_section}] %}
+  {% set_global docs_navigation_has_items = true %}
+  {% endif %}
+  {% endif %}
+  {% endfor %}
+  {% else %}
+  {% set docs_navigation_items_marker = <devlab.docs_nav_items_marker nav_section={docs_section} /> %}
+  {% if docs_navigation_items_marker %}{% set_global docs_navigation_has_items = true %}{% endif %}
+  {% endif %}
+  {% endif %}
+  {% set has_navigation_links = nav_links | length > 0 %}
+  {% set has_docs_navigation_panel = is_docs_page and docs_navigation_has_items %}
+  {% set has_site_menu = has_navigation_links or has_docs_navigation_panel %}
+  {% set has_language_switcher = config.extra.devlab.i18n.show_switcher | default(value=true) and context_item and context_item.translations | length > 1 %}
+
+  <a class="skip-link" href="#main-content">{{ ui.skip }}</a>
+  {% block body_start %}{% endblock body_start %}
+
+  <div class="site-shell">
+    {% if has_announcement %}
+    {% include "partials/announcement.html" %}
+    {% endif %}
+    {% include "partials/header.html" %}
+    {% if has_site_menu %}
+    {% include "partials/site-menu.html" %}
+    {% endif %}
+    
+    {% block main_layout %}
+      <main id="main-content" class="site-main{% if is_docs_page %} site-main-docs{% endif %}{% block main_class %}{% endblock main_class %}" tabindex="-1">
+        {% block main_before %}{% endblock main_before %}
+        {% block content %}{% endblock content %}
+        {% block main_after %}{% endblock main_after %}
+      </main>
+    {% endblock main_layout %}
+
+    {% block site_footer %}
+      {% if not is_docs_page %}
+      {% include "partials/footer.html" %}
+      {% endif %}
+    {% endblock site_footer %}
+  </div>
+  
+  {% include "partials/devlab/scripts.html" %}
+  {% block layout_scripts %}{% endblock layout_scripts %}
+  {% block extra_scripts %}{% endblock extra_scripts %}
+  {% block body_end %}{% endblock body_end %}
+</body>
+</html>

@@ -1,0 +1,22 @@
+{# Internal DevLab validator for download architecture arrays. #}
+{% if val_archs | length > 0 %}
+{% for arch_item in val_archs %}
+{% set arch_id = arch_item.id | default(value="") %}
+{% if not arch_id | trim or not arch_item.label | default(value="") | trim %}
+{{ throw(message="Downloads: edition arch entries require non-empty id and label fields.") }}
+{% endif %}
+{% if arch_id != arch_id | trim or arch_id is containing(pat=" ") or arch_id is containing(pat="\t") %}
+{{ throw(message="Downloads: arch.id must not contain whitespace: " ~ arch_id) }}
+{% endif %}
+{% set arch_status = arch_item.status | default(value="ready") %}
+{% if arch_status not in ["ready", "development", "planned"] %}
+{{ throw(message="Downloads: arch.status must be ready, development or planned.") }}
+{% endif %}
+{% set val_links = arch_item.links | default(value=[]) %}
+{% include "partials/devlab/downloads/validate-links.html" %}
+{% endfor %}
+{% set arch_ids = val_archs | group_by(attribute="id") %}
+{% if arch_ids | length != val_archs | length %}
+{{ throw(message="Downloads: edition arch IDs must be unique within " ~ val_arch_scope ~ ".") }}
+{% endif %}
+{% endif %}

@@ -1,0 +1,5 @@
+<ul class="post-tags" aria-label="{{ ui.post_tags }}" role="list">
+  {% for tag in page.taxonomies.tags %}
+  <li><a href="{{ get_taxonomy_url(kind='tags', term=tag, lang=lang) | escape_html | safe }}" rel="tag">{{ tag }}</a></li>
+  {% endfor %}
+</ul>

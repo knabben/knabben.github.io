@@ -1,0 +1,18 @@
+{# Public heading slot. Receives context_item, devlab_layout, ui and optional heading_id/classes. #}
+<header class="page-header{% if heading_header_class is defined and heading_header_class %} {{ heading_header_class }}{% endif %}">
+  {% if devlab_layout in ["docs", "reader"] %}<div class="docs-page-heading">{% endif %}
+  <h1{% if heading_id is defined and heading_id %} id="{{ heading_id }}"{% endif %}>{{ context_item.title }}</h1>
+  {% if devlab_layout in ["docs", "reader"] %}
+    {% set has_heading_copy = show_copy_link is defined and show_copy_link %}
+    {% set has_heading_width = show_reader_width_toggle is defined and show_reader_width_toggle %}
+    {% if has_heading_width or has_heading_copy %}
+    <div class="docs-page-heading-tools">
+      {% if has_heading_width %}{% include "partials/devlab/reader-width-toggle.html" %}{% endif %}
+      {% if has_heading_copy %}{% include "partials/docs-page-copy-link.html" %}{% endif %}
+    </div>
+    {% endif %}
+  </div>{% endif %}
+  {% include "partials/page-meta.html" %}
+  {% if context_item.description %}<p class="page-description">{{ context_item.description }}</p>{% endif %}
+  {% include "partials/page-heading-extra.html" %}
+</header>

@@ -1,0 +1,103 @@
+{# Internal DevLab partial. #}
+{% if announcement_dismissible %}
+<script defer src="{{ get_url(path='js/announcement.js', cachebust=true) }}"></script>
+{% endif %}
+{% if has_site_search %}
+{% set search_index_path = "search_index." ~ lang ~ ".js" %}
+{% if config.extra.devlab.search.index is defined and config.extra.devlab.search.index %}
+{% set search_index_path = config.extra.devlab.search.index %}
+{% endif %}
+{% set language_scripts = [] %}
+{% set search_language = lang | lower | split(pat="-") | first %}
+{% if search_language == "ru" or search_language == "de" %}{% set language_scripts = ["vendor/lunr-languages/lunr.stemmer.support.min.js", "vendor/lunr-languages/lunr." ~ search_language ~ ".min.js"] %}{% endif %}
+{% if config.extra.devlab.search.language_scripts is defined %}
+{% if config.extra.devlab.search.language_scripts[lang] is defined %}{% set language_scripts = config.extra.devlab.search.language_scripts[lang] %}
+{% elif config.extra.devlab.search.language_scripts[search_language] is defined %}{% set language_scripts = config.extra.devlab.search.language_scripts[search_language] %}{% endif %}
+{% endif %}
+{# The search bundle is loaded on first interaction (focus or Ctrl+K), not on
+   every page load: the index can be hundreds of kilobytes per language. #}
+{% set search_sources = [get_url(path='elasticlunr.min.js', cachebust=true)] %}
+{% if language_scripts %}{% set search_sources = [...search_sources, get_url(path='js/search-language-support.js', cachebust=true)] %}{% endif %}
+{% for source in language_scripts %}
+{% set_global search_sources = [...search_sources, get_url(path=source)] %}
+{% endfor %}
+{% set search_sources = [...search_sources, get_url(path=search_index_path), get_url(path='js/search.js', cachebust=true)] %}
+<script
+  defer
+  src="{{ get_url(path='js/search-init.js', cachebust=true) }}"
+  data-search-sources="{{ search_sources | json_encode }}"
+></script>
+{% endif %}
+<script defer src="{{ get_url(path='js/theme.js', cachebust=true) }}"></script>
+{% if has_scroll_header_divider %}
+<script defer src="{{ get_url(path='js/header-divider.js', cachebust=true) }}"></script>
+{% endif %}
+{% set enhancement_content = devlab_enhancement_content | default(value=context_item.content | default(value="")) %}
+{% if enhancement_content is containing(pat="<pre") %}
+{% set copy_label = ui.copy %}
+{% set copied_label = ui.copied %}
+{% set copy_failed_label = ui.copy_failed %}
+{% set copy_success_message = ui.copy_success %}
+{% set copy_error_message = ui.copy_error %}
+<script
+  defer
+  src="{{ get_url(path='js/copy-button.js', cachebust=true) }}"
+  data-copy-label="{{ copy_label }}"
+  data-copied-label="{{ copied_label }}"
+  data-copy-failed-label="{{ copy_failed_label }}"
+  data-copy-success-message="{{ copy_success_message }}"
+  data-copy-error-message="{{ copy_error_message }}"
+></script>
+
+{% endif %}
+{% if enhancement_content is containing(pat="data-content-tabs") %}
+<script defer src="{{ get_url(path='js/tabs.js', cachebust=true) }}"></script>
+{% endif %}
+{% set has_content_diagrams = enhancement_content is containing(pat="data-devlab-diagram") %}
+{% if has_content_diagrams %}
+<script type="module" src="{{ get_url(path='js/diagrams.js', cachebust=true) }}"></script>
+{% endif %}
+{% if has_content_diagrams
+   or enhancement_content is containing(pat="<table")
+   or enhancement_content is containing(pat="data-devlab-scroll-region") %}
+<script defer src="{{ get_url(path='js/content-overflow.js', cachebust=true) }}"></script>
+{% endif %}
+{% if is_docs_page or has_docs_navigation_panel %}
+<script defer src="{{ get_url(path='js/docs-nav.js', cachebust=true) }}"></script>
+{% endif %}
+{% set has_blog_toc = false %}
+{% if page is defined and devlab_layout == "article" %}
+{% set blog_toc_enabled = config.extra.devlab.blog.show_toc | default(value=true) %}
+{% if blog_toc_enabled and page.toc %}
+{% set first_blog_toc_item = page.toc[0] %}
+{% if page.toc | length > 1 or first_blog_toc_item.children %}
+{% set has_blog_toc = true %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% if (is_docs_page and docs_toc_enabled) or has_blog_toc %}
+<script defer src="{{ get_url(path='js/toc.js', cachebust=true) }}"></script>
+{% endif %}
+{% if show_reader_width_toggle %}
+<script defer src="{{ get_url(path='js/reader-width.js', cachebust=true) }}"></script>
+{% endif %}
+{% if is_docs_page and docs_options.page_actions is defined and docs_options.page_actions.show_copy_link | default(value=false) %}
+{% set link_copied_label = ui.link_copied %}
+{% set copy_link_failed_label = ui.copy_link_failed %}
+{% set copy_link_success_message = ui.copy_link_success %}
+{% set copy_link_error_message = ui.copy_link_error %}
+<script
+  defer
+  src="{{ get_url(path='js/docs-page-actions.js', cachebust=true) }}"
+  data-link-copied-label="{{ link_copied_label }}"
+  data-copy-link-failed-label="{{ copy_link_failed_label }}"
+  data-copy-link-success-message="{{ copy_link_success_message }}"
+  data-copy-link-error-message="{{ copy_link_error_message }}"
+></script>
+{% endif %}
+{% if has_site_menu %}
+<script defer src="{{ get_url(path='js/site-menu.js', cachebust=true) }}"></script>
+{% endif %}
+{% if has_language_switcher %}
+<script defer src="{{ get_url(path='js/language-switcher.js', cachebust=true) }}"></script>
+{% endif %}

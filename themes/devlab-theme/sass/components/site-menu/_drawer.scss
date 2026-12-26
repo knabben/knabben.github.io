@@ -1,0 +1,50 @@
+.site-menu {
+  --site-menu-closed-offset: -100%;
+
+  position: fixed;
+  inset-block: 0;
+  inset-inline: 0 auto;
+
+  width: min(22rem, calc(100vw - var(--layout-gutter)));
+  max-height: none;
+  margin: 0;
+  padding: var(--space-4);
+  border: 0;
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-fg);
+  box-shadow: var(--shadow-overlay);
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateX(var(--site-menu-closed-offset));
+  transition: transform var(--duration-fast) var(--ease-standard);
+  transition:
+    transform var(--duration-fast) var(--ease-standard),
+    display var(--duration-fast) allow-discrete,
+    overlay var(--duration-fast) allow-discrete;
+}
+
+[dir="rtl"] .site-menu {
+  --site-menu-closed-offset: 100%;
+}
+
+.site-menu:popover-open {
+  display: block;
+  transform: translateX(0);
+}
+
+.site-menu:not(:popover-open),
+.site-menu:not(:popover-open)::backdrop {
+  pointer-events: none;
+}
+
+@starting-style {
+  .site-menu:popover-open {
+    transform: translateX(var(--site-menu-closed-offset));
+  }
+}
+
+.site-menu::backdrop {
+  background: rgba(17, 24, 39, 0.5);
+}

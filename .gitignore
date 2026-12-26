@@ -1,0 +1,4 @@
+/public/
+/.zola/
+# WebP copies made by resize_image at build time
+/static/processed_images/

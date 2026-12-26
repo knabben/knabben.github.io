@@ -1,0 +1,73 @@
+{# Internal DevLab download dropdown control with in-menu architecture switcher. #}
+{% set_global dd_arch_total_usable = 0 %}
+{% for arch_item in dd_archs %}
+{% for link in arch_item.links | default(value=[]) %}
+{% if link.url is defined and link.url | trim and not link.demo | default(value=false) %}
+{% set_global dd_arch_total_usable = dd_arch_total_usable + 1 %}
+{% endif %}
+{% endfor %}
+{% endfor %}
+
+{% set dd_multi_arch = dd_archs | length > 1 %}
+
+{% if dd_arch_total_usable > 0 %}
+<details
+  class="dl-dropdown"
+  data-dl-dropdown
+  data-dl-arch-dropdown="{{ dd_scope_id }}"
+  {% if dd_parent_de %}data-dl-parent-de="{{ dd_parent_de }}"{% endif %}
+>
+  <summary class="button button-primary dl-dropdown-trigger">
+    <span class="dl-dropdown-label">{{ dd_button_label }}{% if dd_suffix %} <span class="dl-dropdown-arch-suffix">({{ dd_suffix }})</span>{% endif %}</span>
+    {{<devlab.icon name="chevron-right" extra_class="dl-dropdown-chevron" />}}
+  </summary>
+
+  <div class="dl-dropdown-menu dl-dropdown-menu--arch">
+    {% if dd_multi_arch %}
+    <div
+      class="dl-dropdown-arch-bar"
+      role="tablist"
+      aria-label="{{ ed_arch_label }}"
+      data-dl-arch-bar
+      hidden
+    >
+      {% for arch_item in dd_archs %}
+      <button
+        type="button"
+        class="dl-dropdown-arch-tab"
+        role="tab"
+        id="dl-tab-{{ dd_scope_id }}-{{ arch_item.id }}"
+        aria-controls="dl-panel-{{ dd_scope_id }}-{{ arch_item.id }}"
+        aria-selected="{% if loop.first %}true{% else %}false{% endif %}"
+        tabindex="{% if loop.first %}0{% else %}-1{% endif %}"
+        data-arch-tab="{{ arch_item.id }}"
+      >{{ arch_item.label }}</button>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% for arch_item in dd_archs %}
+    {% set arch_links = arch_item.links | default(value=[]) %}
+    {% set arch_desc = arch_item.description | default(value="") | trim %}
+    <div
+      class="dl-arch-panel"
+      id="dl-panel-{{ dd_scope_id }}-{{ arch_item.id }}"
+      {% if dd_multi_arch %}role="tabpanel" aria-labelledby="dl-tab-{{ dd_scope_id }}-{{ arch_item.id }}"{% endif %}
+      {% if arch_desc %}aria-describedby="dl-arch-note-{{ dd_scope_id }}-{{ arch_item.id }}"{% endif %}
+      data-arch-panel="{{ arch_item.id }}"
+    >
+      <p class="dl-dropdown-arch-heading">{{ arch_item.label }}</p>
+      {% if arch_links | length > 0 %}
+      {% set dl_link_items = arch_links %}
+      {% include "partials/devlab/downloads/link-list.html" %}
+      {% else %}
+      {% set empty_arch_status = labels[arch_item.status | default(value=dd_fallback_status)] | default(value=labels.unavailable) %}
+      <p class="dl-dropdown-empty">{{ empty_arch_status }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</details>
+{% else %}
+{% include "partials/devlab/downloads/unavailable-button.html" %}
+{% endif %}

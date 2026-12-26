@@ -1,0 +1,9 @@
+<header class="site-header{% if has_site_menu %} site-header-has-menu{% endif %}"{% if has_scroll_header_divider %} data-scroll-header{% endif %}>
+  <div class="site-header-inner">
+    {% include "partials/header-brand.html" %}
+
+    {% include "partials/header-navigation.html" %}
+    {% include "partials/search.html" %}
+    {% include "partials/header-tools.html" %}
+  </div>
+</header>

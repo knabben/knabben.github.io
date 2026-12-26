@@ -1,0 +1,57 @@
+.translation-notice {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  margin: var(--space-5) 0 var(--space-6);
+
+  border-inline-start: 4px solid var(--color-callout-warning-border);
+  border-radius: var(--radius-md);
+  background: var(--color-callout-warning-bg);
+  color: var(--color-callout-warning-fg);
+}
+
+.translation-notice-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.translation-notice-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.translation-notice-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-callout-warning-fg);
+}
+
+.translation-notice-body,
+.translation-notice-meta {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.translation-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-1);
+}
+
+.translation-notice-link {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-callout-warning-fg);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}

@@ -1,0 +1,23 @@
+{# Internal DevLab download dropdown control. #}
+{% set_global dd_usable_count = 0 %}
+{% for link in dd_links %}
+{% if link.url is defined and link.url | trim and not link.demo | default(value=false) %}
+{% set_global dd_usable_count = dd_usable_count + 1 %}
+{% endif %}
+{% endfor %}
+
+{% if dd_usable_count > 0 %}
+<details class="dl-dropdown" data-dl-dropdown>
+  <summary class="button button-primary dl-dropdown-trigger">
+    <span class="dl-dropdown-label">{{ dd_button_label }}{% if dd_suffix %} <span class="dl-dropdown-arch-suffix">({{ dd_suffix }})</span>{% endif %}</span>
+    {{<devlab.icon name="chevron-right" extra_class="dl-dropdown-chevron" />}}
+  </summary>
+
+  <div class="dl-dropdown-menu">
+    {% set dl_link_items = dd_links %}
+    {% include "partials/devlab/downloads/link-list.html" %}
+  </div>
+</details>
+{% else %}
+{% include "partials/devlab/downloads/unavailable-button.html" %}
+{% endif %}

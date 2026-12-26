@@ -1,0 +1,44 @@
+{#- Site override of Devlab's blog listing (copied from theme v1.4). Adds the
+    topic chips, tag pills on the cards and a label on the lead post. -#}
+{% extends "base.html" %}
+{% block layout_context %}{% set devlab_layout = "blog" %}{% endblock layout_context %}
+
+{% block main_class %} site-main-blog site-main-blog-index{% endblock main_class %}
+
+{% block content %}
+<div class="blog-index">
+  <div class="blog-index-lead{% if section.content %} blog-index-lead-with-intro{% endif %}">
+    {% set heading_header_class = "blog-index-header" %}
+    {% set heading_id = "blog-index-title" %}
+    {% include "partials/page-heading.html" %}
+
+    {% if section.content %}
+    <div class="content blog-index-intro">
+      {{ section.content | safe }}
+    </div>
+    {% endif %}
+  </div>
+
+  {% include "partials/topic-chips.html" %}
+
+  {% if paginator is defined %}
+  {% set post_pages = paginator.pages %}
+  {% set is_first_page = paginator.current_index == 1 %}
+  {% else %}
+  {% set post_pages = section.pages %}
+  {% set is_first_page = true %}
+  {% endif %}
+
+  {% if post_pages %}
+  <section class="blog-grid" aria-labelledby="blog-index-title">
+    {% for page in post_pages %}
+    {% set featured_post = is_first_page and loop.first %}
+    {% set card_part = 0 %}
+    {% include "partials/post-card.html" %}
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock content %}

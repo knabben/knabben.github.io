@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block layout_context %}{% set devlab_layout = "downloads" %}{% endblock layout_context %}
+
+{% block main_class %} site-main-downloads{% endblock main_class %}
+
+{% block content %}
+{% if section is defined %}
+{% set dl_item = section %}
+{% elif page is defined %}
+{% set dl_item = page %}
+{% else %}
+{{ throw(message="Downloads template requires a section or page.") }}
+{% endif %}
+{% set dl_data_path = dl_item.extra.data | default(value="") | trim %}
+{% if not dl_data_path %}{{ throw(message="Downloads: extra.data must point to a TOML data file.") }}{% endif %}
+{% set dl = load_data(path=dl_data_path) %}
+{% set labels = {...downloads_ui, ...dl.labels | default(value={})} %}
+{% set dl_editions = dl.edition | default(value=[]) %}
+{% include "partials/devlab/downloads/setup.html" %}
+
+<div class="downloads-page" data-downloads-page>
+  {% include "partials/translation-notice.html" %}
+
+  {% set dl_eyebrow = dl.eyebrow | default(value="") | trim %}
+  {% set dl_title = dl.title | default(value="") | trim %}
+  {% set dl_description = dl.description | default(value="") | trim %}
+  {% set dl_intro = dl.intro | default(value="") | trim %}
+  {% if dl_title or dl_eyebrow or dl_description or dl_intro %}
+  {% set dl_heading = dl_title %}
+  {% if not dl_heading %}{% set dl_heading = dl_item.title %}{% endif %}
+  <header class="dl-header">
+    {% if dl_eyebrow %}<p class="hero-eyebrow">{{ dl_eyebrow }}</p>{% endif %}
+    <h1 class="dl-title">{{ dl_heading }}</h1>
+    {% if dl_description %}<p class="page-description">{{ dl_description }}</p>{% endif %}
+    {% if dl_intro %}<div class="content dl-intro">{{ dl_intro | markdown | safe }}</div>{% endif %}
+  </header>
+  {% else %}
+  <h1 class="visually-hidden">{{ dl_item.title }}</h1>
+  {% endif %}
+
+  {% if dl_editions | length > 1 %}
+  <nav class="dl-edition-bar-wrap" data-dl-edition-switcher aria-label="{{ labels.channels }}">
+    <div class="dl-edition-bar">
+      {% for edition in dl_editions %}
+      {% set ed_tab_label = edition.tab_label | default(value=edition.title) | trim %}
+      {% if not ed_tab_label %}{% set ed_tab_label = edition.title %}{% endif %}
+      <a
+        class="dl-edition-tab"
+        href="#{{ edition.id }}"
+        id="dl-edition-tab-{{ edition.id }}"
+        aria-controls="dl-edition-panel-{{ edition.id }}"
+        data-edition-tab="{{ edition.id }}"
+      >{{ ed_tab_label }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+  {% endif %}
+
+  <div class="dl-editions">
+    {% for edition in dl_editions %}
+    <span class="dl-edition-target" id="{{ edition.id }}" aria-hidden="true"></span>
+    {% include "partials/devlab/downloads/edition.html" %}
+    {% endfor %}
+    <template data-dl-stage-end></template>
+  </div>
+
+  {% if dl_item.content %}<div class="content dl-body">{{ dl_item.content | safe }}</div>{% endif %}
+</div>
+{% endblock content %}
+
+{% block layout_scripts %}
+<script defer src="{{ get_url(path='js/downloads.js', cachebust=true) }}"></script>
+{% endblock layout_scripts %}

@@ -1,0 +1,65 @@
+{% if docs_section_path %}
+{% set root_section = docs_section %}
+{% if not root_section %}{% set root_section = get_section(path=docs_section_path, lang=lang) %}{% endif %}
+{% set root_prefix = root_section.relative_path | split(pat="_index") | first %}
+{% set active_sources = [] %}
+{% if context_item %}{% set active_sources = [...context_item.ancestors, context_item.relative_path] %}{% endif %}
+{% set show_numbers = docs_options.chapter_numbers | default(value=true) %}
+{% set_global reader_open_stack = [] %}
+{% set_global reader_closed = [] %}
+{% set_global reader_contiguous = true %}
+{% for entry in reader_entries %}
+{% if entry and reader_contiguous %}
+{% if entry is starting_with(pat="s:") %}{% set item = get_section(path=entry | trim_start(pat="s:"), lang=lang) %}
+{% else %}{% set item = get_page(path=entry | trim_start(pat="p:"), lang=lang) %}{% endif %}
+{% set eff_parent = <devlab.reader_effective_parent item={item} entries={reader_entries} root_relative_path={root_section.relative_path} root_prefix={root_prefix} /> | trim %}
+{% if eff_parent %}
+{% if eff_parent in reader_closed or eff_parent not in reader_open_stack %}
+{% set_global reader_contiguous = false %}
+{% else %}
+{% for _unused in reader_open_stack %}
+{% if reader_open_stack and (reader_open_stack | last) != eff_parent %}
+{% set_global reader_closed = [...reader_closed, reader_open_stack | last] %}
+{% set_global _next_stack = [] %}
+{% for s_entry in reader_open_stack %}
+{% if not loop.last %}{% set_global _next_stack = [..._next_stack, s_entry] %}{% endif %}
+{% endfor %}
+{% set_global reader_open_stack = _next_stack %}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% else %}
+{% if reader_open_stack %}
+{% set_global reader_closed = [...reader_closed, ...reader_open_stack] %}
+{% set_global reader_open_stack = [] %}
+{% endif %}
+{% endif %}
+{% if reader_contiguous and entry is starting_with(pat="s:") and item.relative_path != root_section.relative_path %}
+{% set_global reader_open_stack = [...reader_open_stack, entry] %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% if reader_contiguous %}
+{{<devlab.reader_nav_list entries={reader_entries} parent_entry="" root_relative_path={root_section.relative_path} root_prefix={root_prefix} active_path={active_path} active_sources={active_sources} content_lang={lang} show_numbers={show_numbers} />}}
+{% else %}
+<ol class="docs-nav-list reader-chapters">
+{% set_global reader_flat_idx = 0 %}
+{% for entry in reader_entries %}
+{% if entry %}
+{% if entry is starting_with(pat="s:") %}{% set chapter = get_section(path=entry | trim_start(pat="s:"), lang=lang) %}
+{% else %}{% set chapter = get_page(path=entry | trim_start(pat="p:"), lang=lang) %}{% endif %}
+{% set is_intro = chapter.relative_path == root_section.relative_path %}
+{% set item_number = "" %}
+{% if not is_intro %}
+{% set_global reader_flat_idx = reader_flat_idx + 1 %}
+{% set item_number = (reader_flat_idx | str) ~ "." %}
+{% endif %}
+{% set is_active = active_path == chapter.path %}
+<li class="docs-nav-item {% if is_intro %}reader-intro-item{% else %}reader-chapter-item{% endif %}">
+<a class="docs-nav-link{% if is_active %} is-active{% endif %}" href="{{ chapter.permalink }}"{% if is_active %} aria-current="page"{% endif %}>{% if show_numbers and item_number %}<span class="reader-chapter-number" aria-hidden="true">{{ item_number }}</span>{% endif %}<span class="reader-chapter-title">{{ chapter.title }}</span></a>
+</li>
+{% endif %}
+{% endfor %}
+</ol>
+{% endif %}
+{% endif %}

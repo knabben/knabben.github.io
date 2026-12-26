@@ -1,0 +1,33 @@
+{#- About page: intro (page body) and the work timeline from [[extra.work]]. -#}
+{% extends "base.html" %}
+
+{% block content %}
+<article class="content site-about">
+  {#- Title only: the theme's page-heading partial would also print the page
+      description, which repeats the first sentence of the intro below. -#}
+  <header class="page-header"><h1>{{ page.title }}</h1></header>
+  <div class="site-about-intro">{{ page.content | safe }}</div>
+
+  {% set jobs = page.extra.work | default(value=[]) %}
+  {% if jobs %}
+  <section class="site-work" aria-labelledby="work-title">
+    <header class="site-section-head">
+      <p class="site-eyebrow">Experience</p>
+      <h2 id="work-title" class="site-section-title">Work</h2>
+    </header>
+    <ol class="site-work-list" role="list">
+      {% for job in jobs %}
+      <li class="site-work-item">
+        <p class="site-work-period">{{ job.period }}</p>
+        <div class="site-work-body">
+          <h3 class="site-work-org">{{ job.org }}</h3>
+          <p class="site-work-role">{{ job.role }}</p>
+          {% if job.summary | default(value="") %}<p class="site-work-summary">{{ job.summary }}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+</article>
+{% endblock content %}

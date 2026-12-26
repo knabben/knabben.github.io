@@ -1,0 +1,32 @@
+[[edition]]
+id = "rome"
+title = "ROME"
+image = "/images/devlab-docs-preview.jpg"
+links = [{ label = "ROME ISO", url = "https://example.org/rome.iso" }]
+
+[[edition]]
+id = "rock"
+title = "Rock"
+
+[[edition.de]]
+id = "plasma"
+label = "Plasma"
+image = "/images/downloads/devlab-starter-preview.svg"
+links = [{ label = "Plasma ISO", url = "https://example.org/plasma.iso" }]
+
+[[edition.de]]
+id = "gnome"
+label = "GNOME"
+image = "/images/people/demo-avatar.svg"
+description = "GNOME desktop"
+
+[[edition.de.arch]]
+id = "x86_64"
+label = "x86_64"
+links = [{ label = "GNOME ISO", url = "https://example.org/gnome.iso" }]
+
+[[edition.de.arch]]
+id = "znver1"
+label = "znver1"
+description = "AMD Zen build"
+links = [{ label = "GNOME Zen ISO", url = "https://example.org/gnome-zen.iso" }]

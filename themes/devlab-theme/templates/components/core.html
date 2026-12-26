@@ -1,0 +1,62 @@
+{# Global Tera 2 components. Escape text and attributes in Markdown calls. #}
+
+{% component devlab.url(path: string, content_lang: string = "") -%}
+{%- set normalized_path = path | lower -%}
+{%- set has_external_scheme =
+  normalized_path is starting_with(pat="http://")
+  or normalized_path is starting_with(pat="https://")
+  or normalized_path is starting_with(pat="mailto:")
+  or normalized_path is starting_with(pat="tel:")
+  or normalized_path is starting_with(pat="magnet:")
+-%}
+{%- set is_browser_relative =
+  path is starting_with(pat="//")
+  or path is starting_with(pat="#")
+  or path is starting_with(pat="?")
+-%}
+{%- set path_base = path | split(pat="#") | first | split(pat="?") | first -%}
+{%- set lang_md_suffix = "." ~ content_lang ~ ".md" -%}
+{%- if has_external_scheme or is_browser_relative -%}
+{%- set resolved_url = path -%}
+{%- elif content_lang and path is starting_with(pat="@/") and path_base is ending_with(pat=lang_md_suffix) -%}
+{%- set resolved_url = get_url(path=path) -%}
+{%- elif content_lang -%}
+{%- set resolved_url = get_url(path=path, lang=content_lang) -%}
+{%- else -%}
+{%- set resolved_url = get_url(path=path) -%}
+{%- endif -%}
+{# Zola marks get_url output safe without escaping it for HTML attributes. #}
+{{- resolved_url | escape_html | safe -}}
+{%- endcomponent devlab.url %}
+
+{% component devlab.route_url(path: string, content_lang: string = "", @config, @lang = "") -%}
+{%- set effective_lang = content_lang -%}
+{%- if not effective_lang -%}{%- set effective_lang = lang | default(value="") -%}{%- endif -%}
+{%- if effective_lang and effective_lang != config.default_language and path is starting_with(pat="@/") -%}
+{%- set route_target_base = path | trim_start(pat="@/") | split(pat="#") | first | split(pat="?") | first -%}
+{%- set route_lang_suffix = "." ~ effective_lang ~ ".md" -%}
+{%- if not (route_target_base is ending_with(pat=route_lang_suffix)) -%}
+{%- if route_target_base is ending_with(pat="_index.md") -%}
+{%- set route_target = get_section(path=route_target_base, lang=effective_lang, allow_missing=true) -%}
+{%- set route_default_target = get_section(path=route_target_base, lang=config.default_language, allow_missing=true) -%}
+{%- else -%}
+{%- set route_target = get_page(path=route_target_base, lang=effective_lang, allow_missing=true) -%}
+{%- set route_default_target = get_page(path=route_target_base, lang=config.default_language, allow_missing=true) -%}
+{%- endif -%}
+{%- if not route_target and route_default_target -%}
+{%- set effective_lang = config.default_language -%}
+{%- endif -%}
+{%- endif -%}
+{%- endif -%}
+{{- <devlab.url path={path} content_lang={effective_lang} /> -}}
+{%- endcomponent devlab.route_url %}
+
+{% component devlab.svg_icon(name: string) %}{% include "partials/icon.html" %}{% endcomponent devlab.svg_icon %}
+
+{% component devlab.icon(name: string, size: string = "inline", label: string = "", extra_class: string = "") -%}
+{%- set icon_size = size -%}
+{%- if size not in ["sm", "inline", "md", "lg"] -%}
+  {%- set icon_size = "inline" -%}
+{%- endif -%}
+<span class="content-icon content-icon-{{ icon_size }}{% if extra_class %} {{ extra_class | escape }}{% endif %}" {% if label %}role="img" aria-label="{{ label | escape }}"{% else %}aria-hidden="true"{% endif %}>{{<devlab.svg_icon name={name} />}}</span>
+{%- endcomponent devlab.icon %}

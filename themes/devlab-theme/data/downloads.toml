@@ -1,0 +1,67 @@
+[[edition]]
+id = "devlab"
+tab_label = "DevLab Theme"
+title = "DevLab Theme"
+status = "planned"
+image = "/images/devlab-docs-preview.jpg"
+image_alt = "DevLab Theme preview showing documentation navigation and typography"
+description = """
+A composable Zola theme for technical documentation, project homepages, release notes, and handbook books built without a frontend JavaScript build step.
+
+Pin a release tag as a Git submodule, clone the repository, or extract a tagged source archive into your site's `themes/devlab-theme` directory.
+"""
+
+[[edition.links]]
+label = "Source archive (tar.gz)"
+variant = "tar.gz"
+version = "1.4"
+status = "planned"
+meta = "tar.gz"
+
+[[edition.links]]
+label = "Source archive (zip)"
+variant = "zip"
+version = "1.4"
+status = "planned"
+meta = "zip"
+
+[[edition.links]]
+label = "Git repository"
+url = "https://codeberg.org/RiPetitor/devlab-theme"
+meta = "Codeberg"
+
+[[edition.links]]
+label = "Installation guide"
+url = "@/docs/getting-started/installation.md"
+meta = "Docs"
+
+[[edition.links]]
+label = "Release notes"
+url = "@/blog/devlab-theme-v1-4.md"
+meta = "v1.4"
+
+[[edition]]
+id = "starter"
+tab_label = "Starter Site"
+title = "Starter Site"
+status = "ready"
+image = "/images/downloads/devlab-starter-preview.svg"
+image_alt = "DevLab Starter directory layout preview"
+description = """
+A minimal site skeleton included inside the repository with preconfigured `zola.toml`, homepage, and documentation collection defaults ready for your own content.
+"""
+
+[[edition.links]]
+label = "Quick start guide"
+url = "@/docs/getting-started/quick-start.md"
+meta = "Walkthrough"
+
+[[edition.links]]
+label = "Starter directory"
+url = "https://codeberg.org/RiPetitor/devlab-theme/src/branch/main/starter"
+meta = "starter/"
+
+[[edition.links]]
+label = "Customization overview"
+url = "@/docs/customization/_index.md"
+meta = "Templates & CSS"

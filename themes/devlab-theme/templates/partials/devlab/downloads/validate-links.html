@@ -1,0 +1,13 @@
+{# Internal DevLab validator for download link arrays. #}
+{% for link in val_links %}
+{% if not link.label | default(value="") | trim %}
+{{ throw(message="Downloads: every link needs a non-empty label.") }}
+{% endif %}
+{% set link_status = link.status | default(value="ready") %}
+{% if link_status not in ["ready", "development", "planned"] %}
+{{ throw(message="Downloads: link.status must be ready, development or planned.") }}
+{% endif %}
+{% if link.url is defined and not link.url | trim %}
+{{ throw(message="Downloads: link.url must be non-empty when supplied. Omit it for an unpublished file.") }}
+{% endif %}
+{% endfor %}

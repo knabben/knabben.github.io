@@ -1,0 +1,14 @@
+{#- Topic row on /blog/. Topics come from [[extra.topics]] in
+    content/blog/_index.md; every series is added automatically. -#}
+{% set topics = section.extra.topics | default(value=[]) %}
+{% set series = get_taxonomy(kind="series", lang=lang) %}
+<nav class="site-topics" aria-label="Topics">
+  <ul role="list">
+    {% for topic in topics %}
+    <li><a class="site-chip" href="{{ get_taxonomy_url(kind='tags', term=topic.tag, lang=lang) | safe }}">{{ topic.label }}</a></li>
+    {% endfor %}
+    {% for term in series.items %}
+    <li><a class="site-chip site-chip-series" href="{{ term.permalink | safe }}"><span class="site-chip-kind">Series</span> {{ term.name }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>

@@ -1,0 +1,9 @@
+{#- Site override of Devlab's public icon slot. Brand icons for the footer and
+    links come from Font Awesome Free 7.3.1 (official release zip), self-hosted
+    as inline SVG in templates/icons/; icons CC BY 4.0, attribution kept in each
+    SVG. Every other icon falls back to the theme's set. -#}
+{%- if name == "github" -%}{% include "icons/fa-github.html" %}
+{%- elif name == "linkedin" -%}{% include "icons/fa-linkedin.html" %}
+{%- elif name == "rss" -%}{% include "icons/fa-rss.html" %}
+{%- else -%}{% include "partials/devlab/icons.html" %}
+{%- endif -%}

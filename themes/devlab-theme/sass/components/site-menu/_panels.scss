@@ -1,0 +1,41 @@
+.site-menu [hidden] {
+  display: none;
+}
+
+.site-menu-panel {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.site-menu[aria-modal="true"] [data-site-menu-panel="docs"]:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 5rem);
+  min-height: calc(100dvh - 5rem);
+}
+
+.site-menu-nav {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.site-menu-docs-nav {
+  align-content: start;
+  flex: 1 0 auto;
+}
+
+.site-menu-link-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.site-menu .docs-sidebar-links {
+  padding: var(--space-3) 0 0;
+  margin-top: var(--space-3);
+}
+
+.site-menu .site-footer-compact {
+  margin-top: var(--space-6);
+}

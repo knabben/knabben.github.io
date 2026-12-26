@@ -1,0 +1,24 @@
+{#- One tag or series: the /blog/ cards. A series reads in order, part 1 first. -#}
+{% extends "base.html" %}
+{% block layout_context %}{% set devlab_layout = "blog" %}{% endblock layout_context %}
+{% block main_class %} site-main-blog site-main-blog-index{% endblock main_class %}
+
+{% block content %}
+{% set is_series = taxonomy.name == "series" %}
+{% if is_series %}{% set posts = term.pages | sort(attribute="date") %}{% else %}{% set posts = term.pages %}{% endif %}
+{% set count = posts | length %}
+<div class="blog-index">
+  <header class="page-header blog-index-header">
+    <p class="site-eyebrow"><a href="{{ get_url(path=taxonomy.slug ~ '/', lang=lang) | safe }}">{% if is_series %}Series{% else %}Tags{% endif %}</a></p>
+    <h1 id="taxonomy-term-title">{{ term.name }}</h1>
+    <p class="page-description">{{ count }} {% if is_series %}part{% else %}post{% endif %}{% if count != 1 %}s{% endif %}{% if is_series %}, in reading order{% endif %}</p>
+  </header>
+  <section class="blog-grid" aria-labelledby="taxonomy-term-title">
+    {% for page in posts %}
+    {% set featured_post = false %}
+    {% if is_series %}{% set card_part = loop.index %}{% else %}{% set card_part = 0 %}{% endif %}
+    {% include "partials/post-card.html" %}
+    {% endfor %}
+  </section>
+</div>
+{% endblock content %}

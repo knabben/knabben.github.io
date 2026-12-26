@@ -1,0 +1,40 @@
+{#- /series/: one card per series. /tags/: every tag as a chip with its count. -#}
+{% extends "base.html" %}
+{% block layout_context %}{% set devlab_layout = "blog" %}{% endblock layout_context %}
+{% block main_class %} site-main-blog site-main-blog-index{% endblock main_class %}
+
+{% block content %}
+{% set is_series = taxonomy.name == "series" %}
+<div class="blog-index">
+  <header class="page-header blog-index-header">
+    <h1 id="taxonomy-title">{% if is_series %}Series{% else %}Tags{% endif %}</h1>
+    <p class="page-description">{% if is_series %}Multi-part deep dives, meant to be read in order.{% else %}Every topic on the blog.{% endif %}</p>
+  </header>
+  {% if is_series %}
+  <section class="blog-grid" aria-labelledby="taxonomy-title">
+    {% for term in terms %}
+    {% set parts = term.pages | sort(attribute="date") %}
+    {% set first = parts | first %}
+    {% set last = parts | last %}
+    {% set from = first.date | date(format="%Y") %}
+    {% set to = last.date | date(format="%Y") %}
+    <article class="blog-card">
+      <div class="blog-card-body">
+        <p class="site-eyebrow">{{ parts | length }} parts · {{ from }}{% if to != from %} – {{ to }}{% endif %}</p>
+        <h2 class="blog-card-title"><a class="blog-card-link" href="{{ term.permalink | safe }}">{{ term.name }}</a></h2>
+        <p class="post-list-description">Starts with “{{ first.title }}”</p>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  {% else %}
+  <nav class="site-topics" aria-labelledby="taxonomy-title">
+    <ul role="list">
+      {% for term in terms %}
+      <li><a class="site-chip" href="{{ term.permalink | safe }}">{{ term.name }} <span class="site-chip-kind">{{ term.pages | length }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% endblock content %}

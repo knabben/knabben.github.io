@@ -1,0 +1,351 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "DevLab theme configuration",
+  "description": "Optional editor validation for appearance, shared reading options, navigation and collections in a complete Zola TOML document. Zola and site-owned settings remain allowed. Content existence and collection references are checked by Zola during the build.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "extra": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "devlab": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "appearance": { "$ref": "#/definitions/appearance" },
+            "brand": { "$ref": "#/definitions/brand" },
+            "announcement": { "$ref": "#/definitions/announcement" },
+            "footer": { "$ref": "#/definitions/footer" },
+            "i18n": { "$ref": "#/definitions/i18n" },
+            "docs": { "$ref": "#/definitions/docs" },
+            "navigation": { "$ref": "#/definitions/navigation" },
+            "collections": {
+              "type": "object",
+              "description": "Named Docs or Reader roots. Keys are collection IDs referenced by global navigation.",
+              "additionalProperties": { "$ref": "#/definitions/collection" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "nonBlankString": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "translationMap": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logo_text": { "type": "string" },
+        "logo_text_translations": { "$ref": "#/definitions/translationMap" },
+        "footer_text": { "type": "string" },
+        "footer_text_translations": { "$ref": "#/definitions/translationMap" },
+        "show_logo_mark": { "type": "boolean", "default": false },
+        "logo_mark_path": { "type": "string" }
+      }
+    },
+    "announcement": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "show": { "type": "boolean", "default": false },
+        "key": { "type": "string" },
+        "label": { "type": "string" },
+        "label_translations": { "$ref": "#/definitions/translationMap" },
+        "message": { "type": "string" },
+        "message_translations": { "$ref": "#/definitions/translationMap" },
+        "path": { "type": "string" },
+        "path_translations": { "$ref": "#/definitions/translationMap" },
+        "dismissible": { "type": "boolean", "default": true }
+      }
+    },
+    "footerLink": {
+      "type": "object",
+      "required": ["name", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/definitions/nonBlankString" },
+        "path": { "$ref": "#/definitions/nonBlankString" },
+        "icon": { "type": "string" },
+        "key": { "$ref": "#/definitions/nonBlankString" },
+        "translations": { "$ref": "#/definitions/translationMap" }
+      }
+    },
+    "footer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "show": { "type": "boolean", "default": true },
+        "note": { "type": "string" },
+        "note_translations": { "$ref": "#/definitions/translationMap" },
+        "links_label": { "type": "string" },
+        "links_label_translations": { "$ref": "#/definitions/translationMap" },
+        "show_link_names": { "type": "boolean", "default": false },
+        "links": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/footerLink" }
+        }
+      }
+    },
+    "i18n": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "show_switcher": { "type": "boolean", "default": true },
+        "rtl_languages": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/nonBlankString" }
+        },
+        "missing_nav_behavior": {
+          "type": "string",
+          "enum": ["hide", "fallback"],
+          "default": "hide"
+        },
+        "translate_url": { "type": "string" },
+        "language_names": { "$ref": "#/definitions/translationMap" },
+        "translations": {
+          "type": "object",
+          "additionalProperties": { "type": "object" }
+        }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default_mode": {
+          "type": "string",
+          "enum": ["system", "light", "dark"],
+          "default": "system",
+          "description": "Initial color mode. A visitor's saved choice takes precedence."
+        },
+        "show_toggle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the color mode control."
+        }
+      }
+    },
+    "pageActions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Page actions merge by field across shared defaults and collection overrides. Empty URLs intentionally hide links.",
+      "properties": {
+        "show_last_updated": { "type": "boolean", "default": false },
+        "show_copy_link": { "type": "boolean", "default": false },
+        "edit_url": {
+          "type": "string",
+          "description": "Repository edit-URL prefix, including the content directory and trailing slash. The source relative_path is appended."
+        },
+        "report_url": {
+          "type": "string",
+          "description": "Complete issue or feedback URL, used unchanged."
+        },
+        "translate_url": {
+          "type": "string",
+          "description": "Translation portal URL or template with optional {lang}, {path}, {source_path} and {slug} placeholders."
+        },
+        "date_format": {
+          "type": "string",
+          "default": "%Y-%m-%d",
+          "description": "Display format for the page's updated date. An empty value uses the default."
+        }
+      }
+    },
+    "docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Shared reading defaults. Register source roots under collections, not docs.section.",
+      "properties": {
+        "title": { "type": "string", "description": "Shared sidebar title; a collection can replace it." },
+        "title_translations": { "$ref": "#/definitions/translationMap" },
+        "show_breadcrumbs": { "type": "boolean", "default": true },
+        "show_toc": { "type": "boolean", "default": true },
+        "show_pagination": { "type": "boolean", "default": true },
+        "pagination_style": {
+          "type": "string",
+          "enum": ["rail", "cards"],
+          "default": "rail",
+          "description": "Previous/Next navigation style: sticky side chevron rails with compact mobile buttons (rail) or bottom text cards (cards)."
+        },
+        "chapter_numbers": { "type": "boolean", "default": true },
+        "reader_width": {
+          "type": "string",
+          "enum": ["default", "wide"],
+          "default": "default",
+          "description": "Default reading column width on Docs and Reader pages (default or wide)."
+        },
+        "show_reader_width_toggle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the interactive Normal/Wide width toggle button on Docs and Reader pages."
+        },
+        "navigation": { "$ref": "#/definitions/sectionNavigation" },
+        "reading_order": { "$ref": "#/definitions/readingOrder" },
+        "sidebar_links": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/sidebarLink" },
+          "description": "Bottom-pinned collection or page switcher links inside the desktop sidebar and mobile Docs panel."
+        },
+        "page_actions": { "$ref": "#/definitions/pageActions" }
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "links": {
+          "type": "array",
+          "description": "Header and mobile links. An empty array removes global navigation.",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/definitions/pathLink" },
+              { "$ref": "#/definitions/collectionLink" }
+            ]
+          }
+        }
+      }
+    },
+    "pathLink": {
+      "type": "object",
+      "title": "Explicit destination",
+      "required": ["name", "path"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/definitions/nonBlankString" },
+        "path": { "$ref": "#/definitions/nonBlankString" },
+        "key": { "$ref": "#/definitions/nonBlankString" },
+        "translations": { "$ref": "#/definitions/translationMap" }
+      }
+    },
+    "collectionLink": {
+      "type": "object",
+      "title": "Collection destination",
+      "required": ["collection"],
+      "additionalProperties": false,
+      "properties": {
+        "collection": { "$ref": "#/definitions/nonBlankString" },
+        "name": { "$ref": "#/definitions/nonBlankString" },
+        "key": { "$ref": "#/definitions/nonBlankString" },
+        "translations": { "$ref": "#/definitions/translationMap" }
+      }
+    },
+    "sidebarLink": {
+      "oneOf": [
+        {
+          "type": "object",
+          "title": "Sidebar explicit destination",
+          "required": ["name", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "$ref": "#/definitions/nonBlankString" },
+            "path": { "$ref": "#/definitions/nonBlankString" },
+            "key": { "$ref": "#/definitions/nonBlankString" },
+            "icon": { "type": "string" },
+            "translations": { "$ref": "#/definitions/translationMap" }
+          }
+        },
+        {
+          "type": "object",
+          "title": "Sidebar collection destination",
+          "required": ["collection"],
+          "additionalProperties": false,
+          "properties": {
+            "collection": { "$ref": "#/definitions/nonBlankString" },
+            "name": { "$ref": "#/definitions/nonBlankString" },
+            "key": { "$ref": "#/definitions/nonBlankString" },
+            "icon": { "type": "string" },
+            "translations": { "$ref": "#/definitions/translationMap" }
+          }
+        }
+      ]
+    },
+    "sectionNavigation": {
+      "type": "array",
+      "description": "Ordered top-level section source paths and localized text dividers. Empty restores automatic discovery. Zola checks section existence, ancestry and overlapping branches.",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "title": "Section destination",
+            "required": ["section"],
+            "additionalProperties": false,
+            "properties": {
+              "section": { "$ref": "#/definitions/nonBlankString" }
+            }
+          },
+          {
+            "type": "object",
+            "title": "Text divider",
+            "required": ["label"],
+            "additionalProperties": false,
+            "properties": {
+              "label": { "$ref": "#/definitions/nonBlankString" },
+              "translations": {
+                "type": "object",
+                "additionalProperties": { "type": "string" },
+                "description": "Language code to localized label."
+              }
+            }
+          }
+        ]
+      }
+    },
+    "readingOrder": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/definitions/nonBlankString" },
+      "description": "Reader chapter and section source paths, relative to content/. Empty restores automatic order. Zola checks that entries exist and belong to their collection."
+    },
+    "collection": {
+      "type": "object",
+      "required": ["section"],
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "type": "string",
+          "pattern": "\\S",
+          "description": "Root section source path relative to content/, for example manual/_index.md."
+        },
+        "title": { "type": "string", "description": "Sidebar name; defaults to the root section title." },
+        "title_translations": { "$ref": "#/definitions/translationMap" },
+        "show_breadcrumbs": { "type": "boolean", "default": true },
+        "show_toc": { "type": "boolean", "default": true },
+        "show_pagination": { "type": "boolean", "default": true },
+        "pagination_style": {
+          "type": "string",
+          "enum": ["rail", "cards"],
+          "default": "rail",
+          "description": "Previous/Next navigation style: sticky side chevron rails with compact mobile buttons (rail) or bottom text cards (cards)."
+        },
+        "chapter_numbers": { "type": "boolean", "default": true },
+        "reader_width": {
+          "type": "string",
+          "enum": ["default", "wide"],
+          "default": "default",
+          "description": "Default reading column width on Docs and Reader pages (default or wide)."
+        },
+        "show_reader_width_toggle": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the interactive Normal/Wide width toggle button on Docs and Reader pages."
+        },
+        "navigation": { "$ref": "#/definitions/sectionNavigation" },
+        "reading_order": { "$ref": "#/definitions/readingOrder" },
+        "sidebar_links": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/sidebarLink" },
+          "description": "Bottom-pinned collection or page switcher links inside the desktop sidebar and mobile Docs panel."
+        },
+        "page_actions": { "$ref": "#/definitions/pageActions" }
+      }
+    }
+  }
+}

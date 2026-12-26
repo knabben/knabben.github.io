@@ -1,0 +1,14 @@
+{# Internal DevLab partial. #}
+<div class="reader-width-toggle">
+  <button
+    class="reader-width-toggle-button"
+    type="button"
+    aria-label="{{ ui.reader_width_wide }}"
+    title="{{ ui.reader_width_wide }}"
+    aria-pressed="{% if reader_width_default == 'wide' %}true{% else %}false{% endif %}"
+    data-reader-width-toggle
+    hidden
+  >
+    {{<devlab.icon name="arrows-horizontal" size="md" />}}
+  </button>
+</div>

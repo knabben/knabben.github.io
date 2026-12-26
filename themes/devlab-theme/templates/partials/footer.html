@@ -1,0 +1,66 @@
+{% set footer_text = config.title %}
+{% set show_footer = true %}
+{% if config.extra.devlab is defined and config.extra.devlab.brand is defined %}
+{% set footer_brand = config.extra.devlab.brand %}
+{% if footer_brand.footer_text is defined %}{% set footer_text = footer_brand.footer_text %}{% endif %}
+{% set footer_text_tr = footer_brand.footer_text_translations | default(value={}) %}
+{% if ui_base_language != lang and footer_text_tr[ui_base_language] is defined %}{% set footer_text = footer_text_tr[ui_base_language] %}{% endif %}
+{% if footer_text_tr[lang] is defined %}{% set footer_text = footer_text_tr[lang] %}{% endif %}
+{% if ext_chrome is defined and ext_chrome.brand is defined and ext_chrome.brand.footer_text is defined %}{% set footer_text = ext_chrome.brand.footer_text %}{% endif %}
+{% endif %}
+{% set footer_note = "" %}
+{% set raw_footer_links = [] %}
+{% set footer_links_label = ui.footer_links %}
+{% set footer_show_link_names = false %}
+{% if config.extra.devlab is defined and config.extra.devlab.footer is defined %}
+{% set footer_cfg = config.extra.devlab.footer %}
+{% set show_footer = footer_cfg.show | default(value=true) %}
+{% set footer_note = footer_cfg.note | default(value="") %}
+{% set footer_note_tr = footer_cfg.note_translations | default(value={}) %}
+{% if ui_base_language != lang and footer_note_tr[ui_base_language] is defined %}{% set footer_note = footer_note_tr[ui_base_language] %}{% endif %}
+{% if footer_note_tr[lang] is defined %}{% set footer_note = footer_note_tr[lang] %}{% endif %}
+{% if ext_chrome is defined and ext_chrome.footer is defined and ext_chrome.footer.note is defined %}{% set footer_note = ext_chrome.footer.note %}{% endif %}
+{% set raw_footer_links = footer_cfg.links | default(value=[]) %}
+{% set footer_links_label = footer_cfg.links_label | default(value=ui.footer_links) %}
+{% set footer_links_label_tr = footer_cfg.links_label_translations | default(value={}) %}
+{% if ui_base_language != lang and footer_links_label_tr[ui_base_language] is defined %}{% set footer_links_label = footer_links_label_tr[ui_base_language] %}{% endif %}
+{% if footer_links_label_tr[lang] is defined %}{% set footer_links_label = footer_links_label_tr[lang] %}{% endif %}
+{% if ext_chrome is defined and ext_chrome.footer is defined and ext_chrome.footer.links_label is defined %}{% set footer_links_label = ext_chrome.footer.links_label %}{% endif %}
+{% set footer_show_link_names = footer_cfg.show_link_names | default(value=false) %}
+{% endif %}
+{% set_global footer_links = [] %}
+{% set ext_footer_links = {} %}
+{% if ext_chrome is defined and ext_chrome.footer is defined and ext_chrome.footer.links is defined %}{% set ext_footer_links = ext_chrome.footer.links %}{% endif %}
+{% for footer_link in raw_footer_links %}
+{% if footer_link.name is defined and footer_link.path is defined %}
+{% set fl_name = footer_link.name %}
+{% set fl_tr = footer_link.translations | default(value={}) %}
+{% if ui_base_language != lang and fl_tr[ui_base_language] is defined %}{% set fl_name = fl_tr[ui_base_language] %}{% endif %}
+{% if fl_tr[lang] is defined %}{% set fl_name = fl_tr[lang] %}{% endif %}
+{% if footer_link.key is defined and ext_footer_links[footer_link.key] is defined %}{% set fl_name = ext_footer_links[footer_link.key] %}{% endif %}
+{% set fl_lang = lang %}
+{% if lang != config.default_language and footer_link.path is starting_with(pat="@/") %}
+{% set fl_base = footer_link.path | trim_start(pat="@/") | split(pat="#") | first | split(pat="?") | first %}
+{% set fl_lang_suffix = "." ~ lang ~ ".md" %}
+{% if not (fl_base is ending_with(pat=fl_lang_suffix)) %}
+{% if fl_base is ending_with(pat="_index.md") %}{% set fl_target = get_section(path=fl_base, lang=lang, allow_missing=true) %}{% else %}{% set fl_target = get_page(path=fl_base, lang=lang, allow_missing=true) %}{% endif %}
+{% if not fl_target %}{% set fl_lang = config.default_language %}{% endif %}
+{% endif %}
+{% endif %}
+{% set_global footer_links = [...footer_links, {...footer_link, "name": fl_name, "target_lang": fl_lang}] %}
+{% endif %}
+{% endfor %}
+{% if show_footer %}
+{% set footer_year = now() | date(format="%Y") %}
+{% set footer_class = "site-footer" %}
+{% if footer_compact is defined and footer_compact %}
+{% set footer_class = footer_class ~ " site-footer-compact" %}
+{# The Docs sidebar and the mobile Docs panel show the links as icons only. #}
+{% set footer_show_link_names = false %}
+{% endif %}
+<footer class="{{ footer_class }}">
+  <div class="site-footer-inner">
+    {% include "partials/footer-content.html" %}
+  </div>
+</footer>
+{% endif %}

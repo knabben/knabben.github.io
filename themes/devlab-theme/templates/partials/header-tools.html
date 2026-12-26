@@ -1,0 +1,16 @@
+<div class="site-header-tools">
+  {% include "partials/theme-toggle.html" %}
+  {% include "partials/language-switcher.html" %}
+  {% if has_site_menu %}
+  <button
+    class="site-menu-button"
+    type="button"
+    aria-label="{{ ui.menu_open }}"
+    aria-controls="site-menu"
+    popovertarget="site-menu"
+    data-site-menu-toggle
+  >
+    <span class="site-menu-button-icon" aria-hidden="true"></span>
+  </button>
+  {% endif %}
+</div>

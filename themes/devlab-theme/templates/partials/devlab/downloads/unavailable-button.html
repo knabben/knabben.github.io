@@ -1,0 +1,7 @@
+{# Internal DevLab disabled download status button. #}
+{% set dd_status_text = labels.unavailable %}
+{% if dd_fallback_status == "planned" %}{% set dd_status_text = labels.planned %}{% elif dd_fallback_status == "development" %}{% set dd_status_text = labels.development %}{% endif %}
+{% set dd_unavailable_text = edition.unavailable_label | default(value=dd_status_text) %}
+<button class="button button-secondary dl-unavailable-button" type="button" disabled>
+  {{ dd_unavailable_text }}{% if dd_suffix %} <span class="dl-dropdown-arch-suffix">({{ dd_suffix }})</span>{% endif %}
+</button>

@@ -1,0 +1,8 @@
+{% if page.taxonomies.tags | default(value=[]) | length > 0 %}
+<footer class="blog-article-footer">
+  <details class="blog-article-topics">
+    <summary>{{ ui.post_topics }}</summary>
+    {% include "partials/post-tags.html" %}
+  </details>
+</footer>
+{% endif %}

@@ -1,0 +1,77 @@
+{# Internal DevLab build-time validator for data/downloads.toml. #}
+{% if dl.product is defined or dl.mode is defined %}
+{{ throw(message="Downloads: [[product]] and mode were replaced by [[edition]] in downloads.html.") }}
+{% endif %}
+{% if dl_editions | length == 0 %}
+{{ throw(message="Downloads: data file must define at least one [[edition]].") }}
+{% endif %}
+
+{% for ed in dl_editions %}
+{% set ed_id = ed.id | default(value="") %}
+{% if not ed_id | trim or not ed.title | default(value="") | trim %}
+{{ throw(message="Downloads: editions require non-empty id and title fields.") }}
+{% endif %}
+{% if ed_id != ed_id | trim or ed_id is containing(pat=" ") or ed_id is containing(pat="\t") %}
+{{ throw(message="Downloads: edition.id must not contain whitespace: " ~ ed_id) }}
+{% endif %}
+{% set ed_status = ed.status | default(value="ready") %}
+{% if ed_status not in ["ready", "development", "planned"] %}
+{{ throw(message="Downloads: edition.status must be ready, development or planned.") }}
+{% endif %}
+
+{% set ed_links = ed.links | default(value=[]) %}
+{% set ed_archs = ed.arch | default(value=[]) %}
+{% set ed_des = ed.de | default(value=[]) %}
+{% if (ed_links | length > 0 and ed_archs | length > 0) or (ed_links | length > 0 and ed_des | length > 0) or (ed_archs | length > 0 and ed_des | length > 0) %}
+{{ throw(message="Downloads: edition '" ~ ed_id ~ "' cannot mix direct links, [[edition.arch]], and [[edition.de]] at the same level.") }}
+{% endif %}
+
+{% set val_links = ed_links %}
+{% include "partials/devlab/downloads/validate-links.html" %}
+
+{% set val_archs = ed_archs %}
+{% set val_arch_scope = "edition '" ~ ed_id ~ "'" %}
+{% include "partials/devlab/downloads/validate-archs.html" %}
+
+{% if ed_des | length > 0 %}
+{% for de_item in ed_des %}
+{% set de_id = de_item.id | default(value="") %}
+{% if not de_id | trim or not de_item.label | default(value="") | trim %}
+{{ throw(message="Downloads: edition de entries require non-empty id and label fields.") }}
+{% endif %}
+{% if de_id != de_id | trim or de_id is containing(pat=" ") or de_id is containing(pat="\t") %}
+{{ throw(message="Downloads: de.id must not contain whitespace: " ~ de_id) }}
+{% endif %}
+{% set de_status = de_item.status | default(value="ready") %}
+{% if de_status not in ["ready", "development", "planned"] %}
+{{ throw(message="Downloads: de.status must be ready, development or planned.") }}
+{% endif %}
+
+{% set de_links = de_item.links | default(value=[]) %}
+{% set de_archs = de_item.arch | default(value=[]) %}
+{% if de_links | length > 0 and de_archs | length > 0 %}
+{{ throw(message="Downloads: edition.de '" ~ de_id ~ "' cannot mix direct links and arch entries.") }}
+{% endif %}
+
+{% set val_links = de_links %}
+{% include "partials/devlab/downloads/validate-links.html" %}
+
+{% set val_archs = de_archs %}
+{% set val_arch_scope = "edition.de '" ~ de_id ~ "'" %}
+{% include "partials/devlab/downloads/validate-archs.html" %}
+{% endfor %}
+{% set de_ids = ed_des | group_by(attribute="id") %}
+{% if de_ids | length != ed_des | length %}
+{{ throw(message="Downloads: edition de IDs must be unique within edition '" ~ ed_id ~ "'.") }}
+{% endif %}
+{% endif %}
+{% endfor %}
+
+{% set dl_edition_ids = dl_editions | group_by(attribute="id") %}
+{% if dl_edition_ids | length != dl_editions | length %}
+{{ throw(message="Downloads: edition IDs must be unique.") }}
+{% endif %}
+
+{% if dl.verification is defined %}
+{{ throw(message="Downloads: [verification] was removed from downloads.html; include checksum or signature links inside edition links instead.") }}
+{% endif %}

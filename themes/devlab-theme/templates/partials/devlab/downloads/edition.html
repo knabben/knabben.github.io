@@ -1,0 +1,196 @@
+{# Internal DevLab edition stage with under-preview DE switcher and in-dropdown architecture switcher. #}
+{% set ed_image = edition.image | default(value="") | trim %}
+{% set ed_image_dark = edition.image_dark | default(value="") | trim %}
+{% set ed_image_alt = edition.image_alt | default(value="") | trim %}
+{% set ed_description = edition.description | default(value="") | trim %}
+{% set ed_links = edition.links | default(value=[]) %}
+{% set ed_archs = edition.arch | default(value=[]) %}
+{% set ed_des = edition.de | default(value=[]) %}
+{% set ed_multi_de = ed_des | length > 1 %}
+{% set ed_de_label = edition.de_label | default(value=labels.desktop | default(value="Desktop environment")) | trim %}
+{% if not ed_de_label %}{% set ed_de_label = "Desktop environment" %}{% endif %}
+{% set ed_arch_label = edition.arch_label | default(value=labels.arch | default(value="Architecture")) | trim %}
+{% if not ed_arch_label %}{% set ed_arch_label = "Architecture" %}{% endif %}
+{% set ed_default_button = labels.download_edition | default(value="Download {title}") | replace(from="{title}", to=edition.title) %}
+{% set ed_button_label = edition.button_label | default(value=ed_default_button) | trim %}
+{% if not ed_button_label %}{% set ed_button_label = ed_default_button %}{% endif %}
+
+{% set_global ed_has_de_images = false %}
+{% set_global ed_has_notes = false %}
+{% for arch_item in ed_archs %}
+{% if arch_item.description | default(value="") | trim %}
+{% set_global ed_has_notes = true %}
+{% endif %}
+{% endfor %}
+{% for de_item in ed_des %}
+{% if de_item.image | default(value="") | trim %}
+{% set_global ed_has_de_images = true %}
+{% endif %}
+{% if de_item.description | default(value="") | trim %}
+{% set_global ed_has_notes = true %}
+{% endif %}
+{% for arch_item in de_item.arch | default(value=[]) %}
+{% if arch_item.description | default(value="") | trim %}
+{% set_global ed_has_notes = true %}
+{% endif %}
+{% endfor %}
+{% endfor %}
+
+{% set ed_has_media = ed_image != "" or ed_has_de_images %}
+
+<section
+  class="dl-edition{% if not ed_has_media %} dl-edition--no-media{% endif %}"
+  id="dl-edition-panel-{{ edition.id }}"
+  data-edition="{{ edition.id }}"
+  aria-labelledby="dl-title-{{ edition.id }}"
+>
+  <div class="dl-edition-info">
+    <h2 class="dl-edition-title" id="dl-title-{{ edition.id }}">{{ edition.title }}</h2>
+
+    {% if ed_description %}
+    <div class="content dl-edition-copy">{{ ed_description | markdown | safe }}</div>
+    {% endif %}
+
+    {% if ed_has_notes %}
+    <div class="dl-arch-notes" data-dl-arch-notes>
+      {% if ed_des | length > 0 %}
+      {% set_global seen_arch_sigs = [] %}
+      {% for de_item in ed_des %}
+      {% set first_de = loop.first %}
+      {% set de_desc = de_item.description | default(value="") | trim %}
+      {% if de_desc %}
+      <p
+        class="dl-arch-hint"
+        id="dl-de-note-{{ edition.id }}-{{ de_item.id }}"
+        data-de-note="{{ de_item.id }}"
+        {% if first_de %}data-dl-default-note{% endif %}
+      ><strong class="dl-arch-hint-label">{{ de_item.label }}:</strong> {{ de_desc }}</p>
+      {% endif %}
+      {% for arch_item in de_item.arch | default(value=[]) %}
+      {% set arch_desc = arch_item.description | default(value="") | trim %}
+      {% if arch_desc %}
+      {% set arch_sig = arch_item.label ~ "::" ~ arch_desc %}
+      <p
+        class="dl-arch-hint{% if arch_sig in seen_arch_sigs %} dl-arch-hint--dup{% endif %}"
+        id="dl-arch-note-{{ edition.id }}-{{ de_item.id }}-{{ arch_item.id }}"
+        data-de-arch-note="{{ de_item.id }}:{{ arch_item.id }}"
+        {% if first_de and loop.first %}data-dl-default-note{% endif %}
+      ><strong class="dl-arch-hint-label">{{ arch_item.label }}:</strong> {{ arch_desc }}</p>
+      {% if arch_sig not in seen_arch_sigs %}
+      {% set_global seen_arch_sigs = [...seen_arch_sigs, arch_sig] %}
+      {% endif %}
+      {% endif %}
+      {% endfor %}
+      {% endfor %}
+      {% else %}
+      {% for arch_item in ed_archs %}
+      {% set arch_desc = arch_item.description | default(value="") | trim %}
+      {% if arch_desc %}
+      <p
+        class="dl-arch-hint"
+        id="dl-arch-note-{{ edition.id }}-{{ arch_item.id }}"
+        data-arch-note="{{ arch_item.id }}"
+        {% if loop.first %}data-dl-default-note{% endif %}
+      ><strong class="dl-arch-hint-label">{{ arch_item.label }}:</strong> {{ arch_desc }}</p>
+      {% endif %}
+      {% endfor %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if ed_multi_de %}
+  <nav
+    class="dl-de-bar"
+    aria-label="{{ ed_de_label }}"
+    data-dl-de-bar
+  >
+    {% for de_item in ed_des %}
+    <a
+      class="dl-de-pill"
+      href="#dl-de-panel-{{ edition.id }}-{{ de_item.id }}"
+      id="dl-de-tab-{{ edition.id }}-{{ de_item.id }}"
+      aria-controls="dl-de-panel-{{ edition.id }}-{{ de_item.id }}"
+      data-de-tab="{{ de_item.id }}"
+    >{{ de_item.label }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  <div class="dl-edition-config">
+    {% if ed_des | length > 0 %}
+    <div class="dl-de-panels" data-dl-de-panels>
+      {% for de_item in ed_des %}
+      {% set de_desc = de_item.description | default(value="") | trim %}
+      {% set de_archs = de_item.arch | default(value=[]) %}
+      <div
+        class="dl-de-panel"
+        id="dl-de-panel-{{ edition.id }}-{{ de_item.id }}"
+        {% if ed_multi_de %}aria-labelledby="dl-de-tab-{{ edition.id }}-{{ de_item.id }}"{% endif %}
+        {% if de_desc %}aria-describedby="dl-de-note-{{ edition.id }}-{{ de_item.id }}"{% endif %}
+        data-de-panel="{{ de_item.id }}"
+      >
+        {% if de_archs | length > 0 %}
+        {% set dd_archs = de_archs %}
+        {% set dd_scope_id = edition.id ~ "-" ~ de_item.id %}
+        {% set dd_parent_de = de_item.id %}
+        {% set dd_button_label = ed_button_label %}
+        {% set dd_suffix = de_item.label %}
+        {% set dd_fallback_status = de_item.status | default(value=edition.status | default(value="planned")) %}
+        {% include "partials/devlab/downloads/arch-dropdown.html" %}
+        {% else %}
+        {% set dd_links = de_item.links | default(value=[]) %}
+        {% set dd_button_label = ed_button_label %}
+        {% set dd_suffix = de_item.label %}
+        {% set dd_fallback_status = de_item.status | default(value=edition.status | default(value="planned")) %}
+        {% include "partials/devlab/downloads/dropdown.html" %}
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% elif ed_archs | length > 0 %}
+    {% set dd_archs = ed_archs %}
+    {% set dd_scope_id = edition.id %}
+    {% set dd_parent_de = "" %}
+    {% set dd_button_label = ed_button_label %}
+    {% set dd_suffix = "" %}
+    {% set dd_fallback_status = edition.status | default(value="planned") %}
+    {% include "partials/devlab/downloads/arch-dropdown.html" %}
+    {% else %}
+    {% set dd_links = ed_links %}
+    {% set dd_button_label = ed_button_label %}
+    {% set dd_suffix = "" %}
+    {% set dd_fallback_status = edition.status | default(value="planned") %}
+    {% include "partials/devlab/downloads/dropdown.html" %}
+    {% endif %}
+  </div>
+
+  {% if ed_has_media %}
+  <div class="dl-edition-media-wrap" data-dl-media-wrap>
+    {% if ed_has_de_images %}
+    {% for de_item in ed_des %}
+    {% set de_own_image = de_item.image | default(value="") | trim %}
+    {% set fig_img = ed_image %}
+    {% set fig_dark = ed_image_dark %}
+    {% if de_own_image %}
+    {% set fig_img = de_own_image %}
+    {% set fig_dark = de_item.image_dark | default(value="") | trim %}
+    {% endif %}
+    {% set fig_alt = de_item.image_alt | default(value=ed_image_alt) | trim %}
+    {% set fig_de_id = de_item.id %}
+    {% set fig_hidden = not loop.first %}
+    {% if fig_img %}
+    {% include "partials/devlab/downloads/media-figure.html" %}
+    {% endif %}
+    {% endfor %}
+    {% else %}
+    {% set fig_img = ed_image %}
+    {% set fig_dark = ed_image_dark %}
+    {% set fig_alt = ed_image_alt %}
+    {% set fig_de_id = "" %}
+    {% set fig_hidden = false %}
+    {% include "partials/devlab/downloads/media-figure.html" %}
+    {% endif %}
+  </div>
+  {% endif %}
+</section>

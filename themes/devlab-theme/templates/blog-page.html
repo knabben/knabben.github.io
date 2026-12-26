@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block layout_context %}
+{% set devlab_layout = "article" %}
+{% set blog_toc_enabled = config.extra.devlab.blog.show_toc | default(value=true) %}
+{% set toc_items = [] %}
+{% if blog_toc_enabled %}{% set toc_items = page.toc %}{% endif %}
+{% set has_blog_toc = false %}
+{% if toc_items %}
+{% set first_toc_item = toc_items[0] %}
+{% if toc_items | length > 1 or first_toc_item.children %}
+{% set has_blog_toc = true %}
+{% endif %}
+{% endif %}
+{% endblock layout_context %}
+
+{% block main_class %} site-main-blog site-main-blog-post{% endblock main_class %}
+{% block site_footer %}{% endblock site_footer %}
+
+{% block main_layout %}
+<div class="blog-shell{% if not has_blog_toc %} blog-shell-no-toc{% endif %}">
+  {{ super() }}
+  {% if has_blog_toc %}
+  <aside class="docs-toc blog-toc" data-devlab-toc aria-labelledby="blog-toc-title">
+    <p class="docs-toc-title" id="blog-toc-title">{{ ui.toc }}</p>
+    <nav class="docs-toc-nav" aria-label="{{ ui.toc }}">
+      {{<devlab.toc items={toc_items} />}}
+    </nav>
+  </aside>
+  {% endif %}
+  <div class="blog-footer">
+    {% include "partials/footer.html" %}
+  </div>
+</div>
+{% endblock main_layout %}
+
+{% block content %}
+<article class="content blog-article"{% if has_blog_toc %} data-devlab-toc-content{% endif %}>
+  {% include "partials/blog-breadcrumbs.html" %}
+
+  {% if page.ancestors | length > 1 and config.feed_filenames %}
+  {% set post_section = get_section(path=page.ancestors | last, lang=lang, metadata_only=true, allow_missing=true) %}
+  {% if post_section and post_section.generate_feeds %}
+  {% set section_feed = post_section.permalink ~ config.feed_filenames[0] %}
+  <a class="blog-feed-link" href="{{<devlab.url path={section_feed} />}}" aria-label="RSS ({{ ui.blog_feed }})">
+    {{<devlab.icon name="rss" size="sm" />}}
+    RSS
+  </a>
+  {% endif %}
+  {% endif %}
+
+  {% set heading_header_class = "blog-article-header" %}
+  {% set hide_post_tags = true %}
+  {% include "partials/page-heading.html" %}
+
+  {% include "partials/translation-notice.html" %}
+
+  {% if has_blog_toc %}
+  <details class="blog-toc-inline" data-devlab-toc>
+    <summary class="blog-toc-inline-summary">{{ ui.toc }}</summary>
+    <nav class="docs-toc-nav" aria-label="{{ ui.toc }}">
+      {{<devlab.toc items={toc_items} />}}
+    </nav>
+  </details>
+  {% endif %}
+
+  {{ page.content | safe }}
+  {% include "partials/devlab/blog-article-footer.html" %}
+  {% include "partials/page-actions.html" %}
+</article>
+{% endblock content %}

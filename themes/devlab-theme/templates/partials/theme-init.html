@@ -1,0 +1,8 @@
+{% set theme_default = config.extra.devlab.appearance.default_mode | default(value="system") %}
+{# Run before CSS and body parsing to apply the saved color and announcement state. #}
+<script
+  src="{{ get_url(path='js/theme-init.js', cachebust=true) }}"
+  data-default-mode="{% if theme_default == "light" or theme_default == "dark" or theme_default == "system" %}{{ theme_default }}{% else %}system{% endif %}"
+  {% if devlab_layout in ["docs", "reader"] %}data-restore-docs-nav{% endif %}
+  {% if devlab_layout == "downloads" %}data-prepare-downloads{% endif %}
+></script>

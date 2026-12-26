@@ -1,0 +1,738 @@
+// Site stylesheet. Zola compiles it to /site.css; templates/base.html loads it
+// after Devlab's main.css, so plain rules here win over the theme's layered
+// rules. Never name a site file main.scss: that replaces the theme's stylesheet.
+
+// ---- Self-hosted fonts (SIL OFL 1.1, licenses in static/fonts/*/) ----
+// Latin-only woff2 subsets made with pyftsubset (variable axes and OpenType
+// features kept). Characters outside this range fall back to system fonts.
+$latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+2500-259F, U+2713, U+2717, U+276F, U+FEFF, U+FFFD;
+
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter/InterVariable-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: $latin-range;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter/InterVariable-Italic-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: $latin-range;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono/JetBrainsMono-Variable-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: $latin-range;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono/JetBrainsMono-Italic-Variable-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: $latin-range;
+}
+
+// ---- Typography tokens ----
+// Inter: body, menus, navigation and headings. Headings use Inter Display:
+// the variable font's optical-size axis (opsz 14-32) follows the font size,
+// so large titles get the tighter display cut automatically.
+// JetBrains Mono: code, plus small labels (dates, reading time, series tags).
+:root {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+  --font-heading: var(--font-sans);
+}
+
+// ---- Dark-only palette ----
+// The site is dark only (zola.toml: default_mode = "dark", no toggle). These
+// tokens are pinned for every theme state, so a light system setting or an old
+// saved "light" preference still gets the dark site. Neutral greys, one
+// restrained accent.
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #09090b;
+  --color-surface: #111113;
+  --color-surface-raised: #111113;
+  --color-surface-subtle: #111113;
+  --color-surface-strong: #18181b;
+  --color-fg: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-border: #232327;
+  --color-accent: #a5b4fc;
+  --color-accent-contrast: #09090b;
+  --shadow-color: 0 0 0;
+
+  --color-code-bg: #18181b;
+  --color-code-fg: #e4e4e7;
+  --color-pre-bg: #121212;
+  --color-pre-fg: #dbd7ca;
+  --color-pre-scheme: dark;
+
+  --color-callout-info-bg: #0f1520;
+  --color-callout-info-border: #3b5b8c;
+  --color-callout-info-fg: #d4dcf0;
+  --color-callout-warning-bg: #1a1508;
+  --color-callout-warning-border: #8a6d1f;
+  --color-callout-warning-fg: #f0e2b8;
+  --color-callout-error-bg: #1c0d0e;
+  --color-callout-error-border: #8c2f33;
+  --color-callout-error-fg: #f3c9cb;
+  --color-callout-tip-bg: #0c1810;
+  --color-callout-tip-border: #2f7a45;
+  --color-callout-tip-fg: #c8ecd2;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-optical-sizing: auto;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+// Display sizes: tighter tracking, like a display cut is set
+h1 {
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+h2 {
+  letter-spacing: -0.02em;
+}
+
+// Small monospace labels
+.post-meta,
+.post-meta-item,
+.site-series-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.site-series-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+// ---- Blog post layout fixes ----
+// The small RSS link above the post title: dropped. The feed stays reachable
+// from the footer and from <link rel="alternate"> in the page head.
+.blog-feed-link {
+  display: none;
+}
+
+.blog-article .breadcrumbs:has(+ .blog-feed-link) {
+  margin-bottom: var(--space-8);
+}
+
+// Tags are shown under the title (templates/partials/page-heading-extra.html),
+// so the theme's collapsed "Article topics" footer would only repeat them.
+.blog-article-footer {
+  display: none;
+}
+
+// ---- Series box ----
+.site-series {
+  margin-block-start: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.site-series-title {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+
+  a {
+    color: inherit;
+  }
+}
+
+.site-series-count {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.site-series-list {
+  margin: 0;
+  padding-inline-start: var(--space-6);
+
+  li + li {
+    margin-block-start: var(--space-1);
+  }
+
+  [aria-current="page"] {
+    font-weight: 600;
+  }
+}
+
+// ---- /blog/ listing ----
+// Step 1: no coloured borders. Each card is a slightly lighter dark surface
+// that lifts a little on hover or keyboard focus.
+.blog-card,
+.blog-card-featured {
+  border: 0;
+  background: #141417;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 4%);
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.blog-card:is(:hover, :focus-within) {
+  border-color: transparent;
+  background: #19191d;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 7%), 0 12px 32px -12px rgb(0 0 0 / 70%);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-card,
+  .blog-card-featured {
+    transition: none;
+  }
+
+  .blog-card:is(:hover, :focus-within) {
+    transform: none;
+  }
+}
+
+// ---- Home page ----
+// Hero: no boxed panel; big centred type on the page itself, with one soft
+// neutral glow behind it.
+.hero-wide {
+  overflow: visible;
+  padding-block: clamp(5rem, 12vw, 9rem) clamp(4rem, 8vw, 6rem);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.hero-wide::before {
+  inset-block-start: -6rem;
+  inset-inline: 0;
+  width: min(48rem, 90%);
+  margin-inline: auto;
+  background: radial-gradient(closest-side, rgb(165 180 252 / 60%), rgb(255 255 255 / 0%));
+  filter: blur(6rem);
+  opacity: 0.18;
+}
+
+.hero-title {
+  max-width: 18ch;
+  font-size: clamp(2.75rem, 7vw, 5.25rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.hero-description {
+  max-width: 54ch;
+  margin-block: var(--space-6) var(--space-8);
+  color: var(--color-muted);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.hero-actions {
+  gap: var(--space-3);
+}
+
+.hero-actions .button {
+  min-width: 8.5rem;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.hero-actions .button-primary {
+  background: var(--color-fg);
+  color: var(--color-bg);
+
+  &:hover {
+    background: #ffffff;
+  }
+}
+
+.hero-actions .button-secondary {
+  border-color: rgb(255 255 255 / 14%);
+  background: transparent;
+
+  &:hover {
+    border-color: rgb(255 255 255 / 30%);
+  }
+}
+
+// Section heading used by custom home blocks
+.site-section-head {
+  margin-block-end: var(--space-8);
+}
+
+.site-eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.site-section-title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: -0.03em;
+}
+
+// Work: a quiet timeline, period in mono on the left, hairline dividers
+.site-work {
+  width: min(100% - var(--wide-gutter), 56rem);
+  margin-inline: auto;
+  padding-block: var(--space-8) clamp(4rem, 8vw, 6rem);
+}
+
+.site-work-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-work-item {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-6);
+  padding-block: var(--space-6);
+  border-block-start: 1px solid var(--color-border);
+
+  &:last-child {
+    border-block-end: 1px solid var(--color-border);
+  }
+}
+
+.site-work-period {
+  margin: 0.3rem 0 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.site-work-org {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: -0.015em;
+}
+
+.site-work-role {
+  margin: var(--space-1) 0 0;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.site-work-summary {
+  margin: var(--space-3) 0 0;
+  max-width: 62ch;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .site-work-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}
+
+// ---- Footer ----
+// No visible "Footer links" heading above the links; the <nav> keeps its
+// aria-label for screen readers.
+.site-footer-links-title {
+  display: none;
+}
+
+// ---- /blog/ listing, step 2 ----
+// The title is the star; date and reading time sit small, grey and mono above
+// it; one line of summary below, cut with an ellipsis.
+.blog-card-body {
+  gap: var(--space-3);
+}
+
+.blog-card .post-meta,
+.blog-card .post-meta-item {
+  color: var(--color-muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+}
+
+.blog-card-title {
+  font-size: clamp(1.35rem, 2vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+
+.blog-card-featured .blog-card-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.blog-card-link {
+  color: var(--color-fg);
+}
+
+.blog-card .post-list-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.blog-card-featured .post-list-description {
+  max-inline-size: 70ch;
+  font-size: var(--text-base);
+}
+
+// ---- Home page, decluttered ----
+// Hero: headline, one line, two buttons, lots of air.
+.hero-wide {
+  display: grid;
+  place-items: center;
+  min-block-size: min(72vh, 46rem);
+  padding-block: clamp(6rem, 14vw, 11rem) clamp(5rem, 10vw, 8rem);
+}
+
+.hero-description {
+  max-width: 46ch;
+}
+
+// Featured: at most three cards in one row
+.site-featured {
+  width: min(100% - var(--wide-gutter), var(--wide-width));
+  margin-inline: auto;
+  padding-block: 0 clamp(5rem, 10vw, 8rem);
+}
+
+.site-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-5);
+}
+
+.site-featured-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: #141417;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 4%);
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+
+  &:is(:hover, :focus-within) {
+    background: #19191d;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 7%), 0 12px 32px -12px rgb(0 0 0 / 70%);
+    transform: translateY(-2px);
+  }
+}
+
+.site-featured-date {
+  margin: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.site-featured-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+
+  a {
+    color: var(--color-fg);
+    text-decoration: none;
+
+    // whole card is the link
+    &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      content: "";
+    }
+  }
+
+  a:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.site-featured-summary {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-featured-card {
+    transition: none;
+
+    &:is(:hover, :focus-within) {
+      transform: none;
+    }
+  }
+}
+
+// ---- About page ----
+.site-about-intro {
+  max-width: 60ch;
+  color: var(--color-muted);
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  line-height: 1.65;
+}
+
+.site-about .site-work {
+  width: auto;
+  margin-inline: 0;
+  padding-block: clamp(3rem, 6vw, 5rem) 0;
+}
+
+// Hero subtitle reads like a profile bio: one calm line on desktop
+.hero-description {
+  max-width: min(104ch, 100%);
+  font-size: clamp(0.95rem, 1.3vw, 1.125rem);
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+}
+
+// ---- /blog/ listing, step 3: tags as quiet pills (also on posts) ----
+.post-tags {
+  gap: var(--space-2);
+}
+
+.post-tags a {
+  min-height: 1.625rem;
+  padding-inline: 0.65rem;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 5%);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+
+  &:hover {
+    background: rgb(255 255 255 / 10%);
+    color: var(--color-fg);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+// Pinned to the bottom of the card, and above the card-wide title link
+.site-card-tags {
+  margin-block-start: auto;
+  padding-block-start: var(--space-4);
+
+  a {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+// ---- Step 4: lead post, then a two-column grid ----
+.blog-card-featured {
+  background: radial-gradient(ellipse 70% 120% at 100% 0%, #1d1d25, #141417 70%);
+
+  .blog-card-body {
+    justify-content: center;
+    gap: var(--space-5);
+    min-block-size: clamp(20rem, 32vw, 26rem);
+    padding: clamp(var(--space-6), 5vw, 4rem);
+  }
+
+  .blog-card-title {
+    max-inline-size: 22ch;
+  }
+
+  .site-eyebrow {
+    margin: 0;
+  }
+
+  .site-card-tags {
+    margin-block-start: 0;
+  }
+}
+
+// A card left alone on the last row takes the full width
+@media (min-width: 761px) {
+  .blog-grid > .blog-card:last-child:nth-child(odd):not(.blog-card-featured),
+  .blog-grid:has(> .blog-card-featured) > .blog-card:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+
+  .blog-grid:has(> .blog-card-featured) > .blog-card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+
+// ---- Step 5: topic chips ----
+.site-topics {
+  margin-block-start: clamp(var(--space-6), 3vw, var(--space-10));
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.site-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  padding-inline: 1.1rem;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+  color: var(--color-fg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+
+  &:hover {
+    background: rgb(255 255 255 / 7%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 22%);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.site-chip-kind {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+// ---- Step 6: generous spacing ----
+.site-main-blog-index {
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+
+.blog-grid {
+  gap: clamp(var(--space-5), 2.5vw, var(--space-8));
+  margin-block-start: clamp(var(--space-10), 5vw, var(--space-16));
+}
+
+.blog-card:not(.blog-card-featured) .blog-card-body {
+  gap: var(--space-4);
+  min-block-size: clamp(14rem, 19vw, 17rem);
+  padding: clamp(var(--space-6), 3vw, var(--space-10));
+}
+
+.blog-index .pagination {
+  margin-block-start: clamp(var(--space-10), 6vw, var(--space-16));
+}
+
+// ---- Post media: figures, inline images and video ----
+.site-figure picture {
+  display: block;
+}
+
+.content .site-figure img {
+  inline-size: auto;
+  max-inline-size: 100%;
+  margin-inline: auto;
+}
+
+.site-figure figcaption {
+  text-align: center;
+}
+
+.site-video {
+  margin-block: var(--space-6);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  background: #141417;
+
+  iframe {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+}
+
+// ---- Tag and series pages ----
+.blog-index .site-eyebrow {
+  margin: 0;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-fg);
+    }
+  }
+}

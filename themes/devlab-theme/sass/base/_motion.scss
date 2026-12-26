@@ -1,0 +1,34 @@
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-link,
+  .site-announcement-dismiss,
+  .button,
+  .content .card,
+  .person-link,
+  .theme-toggle,
+  .language-switcher-chevron,
+  .site-search-input,
+  .site-menu,
+  .docs-nav-group-indicator,
+  .docs-nav-link,
+  .docs-toc-group-indicator,
+  .details-indicator,
+  .content-tab,
+  .file-tree-indicator,
+  .code-copy-button,
+  .content-diagram[data-diagram-state="loading"] .diagram-stage::after,
+  .docs-overview-card,
+  .docs-copy-link-button,
+  .reader-width-toggle-button,
+  .docs-page-discussion,
+  .docs-prev-next-link,
+  .post-list-copy h2 a,
+  .post-list + .pagination .pagination-link,
+  .dl-dropdown-chevron,
+  .dl-edition-media,
+  .dl-edition-tab,
+  .dl-de-pill,
+  .dl-dropdown-arch-tab {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block layout_context %}{% set devlab_layout = "blog" %}{% endblock layout_context %}
+
+{% block main_class %} site-main-blog site-main-blog-index{% endblock main_class %}
+
+{% block content %}
+<div class="blog-index">
+  <div class="blog-index-lead{% if section.content %} blog-index-lead-with-intro{% endif %}">
+    {% set heading_header_class = "blog-index-header" %}
+    {% set heading_id = "blog-index-title" %}
+    {% include "partials/page-heading.html" %}
+
+    {% if section.content %}
+    <div class="content blog-index-intro">
+      {{ section.content | safe }}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if paginator is defined %}
+  {% set post_pages = paginator.pages %}
+  {% set is_first_page = paginator.current_index == 1 %}
+  {% else %}
+  {% set post_pages = section.pages %}
+  {% set is_first_page = true %}
+  {% endif %}
+
+  {% if post_pages %}
+  <section class="blog-grid" aria-labelledby="blog-index-title">
+    {% for page in post_pages %}
+    {% set featured_post = is_first_page and loop.first %}
+    {% set cover = page.extra.cover | default(value="") | trim %}
+    <article class="blog-card{% if featured_post %} blog-card-featured{% endif %}{% if cover %} blog-card-with-cover{% endif %}">
+      {% if cover %}
+      <img class="blog-card-cover" src="{{<devlab.url path={cover} />}}" alt=""{% if not featured_post %} loading="lazy"{% endif %} decoding="async">
+      {% endif %}
+      <div class="blog-card-body">
+        {% set compact_post_meta = true %}
+        {% include "partials/post-meta.html" %}
+        <h2 class="blog-card-title">
+          <a class="blog-card-link" href="{{ page.permalink }}">{{ page.title }}</a>
+        </h2>
+        {% include "partials/devlab/post-description.html" %}
+        {% if page.taxonomies.authors | default(value=[]) %}
+        <div class="blog-card-byline">
+          {% include "partials/post-byline.html" %}
+        </div>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% include "partials/pagination.html" %}
+</div>
+{% endblock content %}

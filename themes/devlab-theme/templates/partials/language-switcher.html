@@ -1,0 +1,17 @@
+{% if has_language_switcher %}
+{% set language_names = config.extra.devlab.i18n.language_names | default(value={}) %}
+{% set current_code = lang | upper %}
+<details class="language-switcher">
+  <summary class="language-switcher-trigger" aria-label="{{ ui.language_switcher }}: {{ current_code }}">
+    {{ current_code }}
+    {{<devlab.icon name="chevron-right" extra_class="language-switcher-chevron" />}}
+  </summary>
+  <nav class="language-switcher-dropdown" aria-label="{{ ui.language_switcher }}">
+    {% for translation in context_item.translations %}
+    {% set translation_lang = translation.lang | default(value=config.default_language) %}
+    {% set language_name = language_names[translation_lang] | default(value=translation_lang | upper) %}
+    <a class="language-switcher-link" href="{{ translation.permalink }}" lang="{{ translation_lang }}" hreflang="{{ translation_lang }}" dir="auto"{% if translation_lang == lang %} aria-current="page"{% endif %}>{{ language_name }}</a>
+    {% endfor %}
+  </nav>
+</details>
+{% endif %}

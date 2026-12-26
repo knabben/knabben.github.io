@@ -1,0 +1,24 @@
+{% set author_keys = page.taxonomies.authors | default(value=[]) %}
+<span class="post-byline">
+  {% for author_key in author_keys %}
+  {% if not loop.first %}<span class="post-byline-separator" aria-hidden="true">·</span>{% endif %}
+  {% set author_profile = false %}
+  {% if author_registry is defined and author_registry[author_key] is defined %}
+  {% set author_profile = author_registry[author_key] %}
+  {% endif %}
+  {% set author_name = author_key %}
+  {% if author_profile %}{% set author_name = author_profile.name | default(value=author_key) | trim %}{% endif %}
+  {% set author_href = get_taxonomy_url(kind="authors", term=author_key, lang=lang) %}
+  {% if author_profile and author_profile.path is defined and author_profile.path %}
+  {% set author_href = author_profile.path %}
+  {% endif %}
+  {% set author_avatar = "" %}
+  {% if author_profile %}{% set author_avatar = author_profile.avatar | default(value="") %}{% endif %}
+  <a class="post-byline-author" href="{{<devlab.route_url path={author_href} content_lang={lang} />}}">
+    <span class="post-byline-avatar" aria-hidden="true">
+      {% if author_avatar %}<img src="{{<devlab.url path={author_avatar} />}}" alt="" width="24" height="24" loading="lazy" decoding="async">{% else %}<span class="post-byline-initials" dir="auto">{{ author_name | trim | truncate(length=1, end="") | upper }}</span>{% endif %}
+    </span>
+    <span class="post-byline-name" dir="auto">{{ author_name }}</span>
+  </a>
+  {% endfor %}
+</span>

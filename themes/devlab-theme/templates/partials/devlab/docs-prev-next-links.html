@@ -1,0 +1,76 @@
+{# Internal DevLab partial. #}
+{% set docs_previous_page = none %}
+{% set docs_next_page = none %}
+{% if docs_previous_path %}
+{% if devlab_layout == "reader" and docs_previous_path is starting_with(pat="s:") %}
+{% set docs_previous_page = get_section(path=docs_previous_path | trim_start(pat="s:"), lang=lang, allow_missing=true) %}
+{% else %}{% set docs_previous_page = get_page(path=docs_previous_path | trim_start(pat="p:"), lang=lang, allow_missing=true) %}{% endif %}
+{% endif %}
+{% if docs_next_path %}
+{% if devlab_layout == "reader" and docs_next_path is starting_with(pat="s:") %}
+{% set docs_next_page = get_section(path=docs_next_path | trim_start(pat="s:"), lang=lang, allow_missing=true) %}
+{% else %}{% set docs_next_page = get_page(path=docs_next_path | trim_start(pat="p:"), lang=lang, allow_missing=true) %}{% endif %}
+{% endif %}
+
+{% if docs_previous_page or docs_next_page %}
+{% set effective_pagination_style = pagination_style | default(value="rail") %}
+{% if effective_pagination_style == "rail" %}
+<nav
+  class="docs-prev-next docs-prev-next-rail"
+  aria-label="{{ ui.docs_pagination }}"
+>
+  {% if docs_previous_page %}
+  {% set prev_link_label = previous_label ~ ": " ~ docs_previous_page.title %}
+  <a
+    class="docs-prev-next-link docs-prev-next-link-previous"
+    href="{{ docs_previous_page.permalink }}"
+    rel="prev"
+    aria-label="{{ prev_link_label }}"
+    title="{{ prev_link_label }}"
+  >
+    {{<devlab.icon name="chevron-left" size="md" extra_class="docs-prev-next-chevron" />}}
+  </a>
+  {% endif %}
+
+  {% if docs_next_page %}
+  {% set next_link_label = next_label ~ ": " ~ docs_next_page.title %}
+  <a
+    class="docs-prev-next-link docs-prev-next-link-next"
+    href="{{ docs_next_page.permalink }}"
+    rel="next"
+    aria-label="{{ next_link_label }}"
+    title="{{ next_link_label }}"
+  >
+    {{<devlab.icon name="chevron-right" size="md" extra_class="docs-prev-next-chevron" />}}
+  </a>
+  {% endif %}
+</nav>
+{% else %}
+<nav
+  class="docs-prev-next"
+  aria-label="{{ ui.docs_pagination }}"
+>
+  {% if docs_previous_page %}
+  <a
+    class="docs-prev-next-link docs-prev-next-link-previous"
+    href="{{ docs_previous_page.permalink }}"
+    rel="prev"
+  >
+    <span class="docs-prev-next-label">{{ previous_label }}</span>
+    <span class="docs-prev-next-title">{{ docs_previous_page.title }}</span>
+  </a>
+  {% endif %}
+
+  {% if docs_next_page %}
+  <a
+    class="docs-prev-next-link docs-prev-next-link-next"
+    href="{{ docs_next_page.permalink }}"
+    rel="next"
+  >
+    <span class="docs-prev-next-label">{{ next_label }}</span>
+    <span class="docs-prev-next-title">{{ docs_next_page.title }}</span>
+  </a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endif %}

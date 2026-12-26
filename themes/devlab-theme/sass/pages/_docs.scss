@@ -1,0 +1,36 @@
+@import "docs/shell";
+@import "docs/sidebar";
+@import "docs/content";
+@import "docs/page-actions";
+@import "docs/prev-next";
+@import "docs/overview";
+@import "docs/toc";
+@import "docs/responsive";
+
+.docs-overview-card,
+.docs-page-discussion,
+.docs-prev-next:not(.docs-prev-next-rail) .docs-prev-next-link {
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+
+  &:is(:hover, :focus-visible) {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-md);
+    text-decoration: none;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.docs-sidebar .docs-nav-link.is-active,
+.site-menu .docs-nav-link.is-active,
+.docs-toc-nav .toc-link.is-active {
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface-raised));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  color: var(--color-fg);
+  font-weight: 700;
+}

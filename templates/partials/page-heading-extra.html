@@ -1,0 +1,30 @@
+{#- Site override of Devlab's public page-heading-extra slot (empty in the theme).
+    On blog posts: shows the tags under the title (the theme's collapsed
+    "Article topics" footer is hidden in sass/site.scss) and, for posts in a
+    `series` taxonomy term, a box listing every part in date order. -#}
+{% if devlab_layout == "article" and context_item.taxonomies is defined %}
+{% set post_tags = context_item.taxonomies.tags | default(value=[]) %}
+{% if post_tags | length > 0 %}
+<ul class="post-tags site-post-tags" aria-label="{{ ui.post_tags }}" role="list">
+  {% for tag in post_tags %}
+  <li><a href="{{ get_taxonomy_url(kind='tags', term=tag, lang=lang) | escape_html | safe }}" rel="tag">{{ tag }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% for series_name in context_item.taxonomies.series | default(value=[]) %}
+{% set term = get_taxonomy_term(kind="series", term=series_name, lang=lang) %}
+{% set parts = term.pages | sort(attribute="date") %}
+<nav class="site-series" aria-label="Series: {{ series_name }}">
+  {% for part in parts %}{% if part.permalink == context_item.permalink %}{% set_global part_index = loop.index %}{% endif %}{% endfor %}
+  <p class="site-series-title">
+    <a href="{{ term.permalink | safe }}">{{ series_name }}</a>
+    <span class="site-series-count">· part {{ part_index }} of {{ parts | length }}</span>
+  </p>
+  <ol class="site-series-list">
+    {% for part in parts %}
+    <li>{% if part.permalink == context_item.permalink %}<span aria-current="page">{{ part.title }}</span>{% else %}<a href="{{ part.permalink | safe }}">{{ part.title }}</a>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endfor %}
+{% endif %}

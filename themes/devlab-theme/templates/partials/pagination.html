@@ -1,0 +1,30 @@
+{% if paginator is defined and paginator.number_pagers > 1 %}
+{% set icon_buttons = devlab_layout == "blog" %}
+<nav class="pagination{% if icon_buttons %} pagination-icon-buttons{% endif %}" aria-label="{{ ui.pagination }}">
+  {% if paginator.previous %}
+  <a class="pagination-link pagination-previous{% if icon_buttons %} button button-secondary{% endif %}"
+     href="{{ paginator.previous }}"{% if icon_buttons %} aria-label="{{ ui.previous }}"{% endif %}>
+    {% if icon_buttons %}
+    {{<devlab.icon name="arrow-left" extra_class="pagination-arrow" />}}
+    {% else %}
+    <span class="pagination-arrow" aria-hidden="true">&larr;</span> {{ ui.previous }}
+    {% endif %}
+  </a>
+  {% endif %}
+
+  <span class="pagination-status" aria-current="page">
+    {{ ui.page_count | replace(from="{current}", to=paginator.current_index | str) | replace(from="{total}", to=paginator.number_pagers | str) }}
+  </span>
+
+  {% if paginator.next %}
+  <a class="pagination-link pagination-next{% if icon_buttons %} button button-secondary{% endif %}"
+     href="{{ paginator.next }}"{% if icon_buttons %} aria-label="{{ ui.next }}"{% endif %}>
+    {% if icon_buttons %}
+    {{<devlab.icon name="arrow-right" extra_class="pagination-arrow" />}}
+    {% else %}
+    {{ ui.next }} <span class="pagination-arrow" aria-hidden="true">&rarr;</span>
+    {% endif %}
+  </a>
+  {% endif %}
+</nav>
+{% endif %}

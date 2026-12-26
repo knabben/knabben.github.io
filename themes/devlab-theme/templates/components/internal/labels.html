@@ -1,0 +1,29 @@
+{# Internal escaped-text resolver. Callers output captured results with safe to avoid double escaping. #}
+{% component devlab.component_label(key: string, content_lang: string = "", @config, @lang = "") -%}
+{%- set catalogs = config.extra.devlab.i18n.translations | default(value={}) -%}
+{%- set defaults = catalogs -%}
+{%- set local_theme = load_data(path="theme.toml", required=false) -%}
+{%- if local_theme and local_theme.extra is defined and local_theme.extra.devlab is defined and local_theme.extra.devlab.i18n is defined and local_theme.extra.devlab.i18n.translations is defined -%}
+{%- set defaults = local_theme.extra.devlab.i18n.translations -%}
+{%- endif -%}
+{%- set label_language = content_lang -%}
+{%- if not label_language -%}{%- set label_language = lang | default(value=config.default_language) -%}{%- endif -%}
+{%- if not label_language -%}{%- set label_language = config.default_language -%}{%- endif -%}
+{%- set ext_en = load_data(path="data/i18n/en.toml", required=false) -%}
+{%- if not ext_en -%}{%- set ext_en = {} -%}{%- endif -%}
+{%- set labels = {...defaults.en, ...catalogs.en | default(value={}), ...ext_en} -%}
+{%- set base_language = label_language | lower | split(pat="-") | first -%}
+{%- if base_language != label_language -%}
+{%- if defaults[base_language] is defined -%}{%- set labels = {...labels, ...defaults[base_language]} -%}{%- endif -%}
+{%- if catalogs[base_language] is defined -%}{%- set labels = {...labels, ...catalogs[base_language]} -%}{%- endif -%}
+{%- set ext_base = load_data(path="data/i18n/" ~ base_language ~ ".toml", required=false) -%}
+{%- if not ext_base -%}{%- set ext_base = {} -%}{%- endif -%}
+{%- set labels = {...labels, ...ext_base} -%}
+{%- endif -%}
+{%- if defaults[label_language] is defined -%}{%- set labels = {...labels, ...defaults[label_language]} -%}{%- endif -%}
+{%- if catalogs[label_language] is defined -%}{%- set labels = {...labels, ...catalogs[label_language]} -%}{%- endif -%}
+{%- set ext_lang = load_data(path="data/i18n/" ~ label_language ~ ".toml", required=false) -%}
+{%- if not ext_lang -%}{%- set ext_lang = {} -%}{%- endif -%}
+{%- set labels = {...labels, ...ext_lang} -%}
+{{- labels[key] | escape -}}
+{%- endcomponent devlab.component_label %}

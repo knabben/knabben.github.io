@@ -1,0 +1,34 @@
+{# Keep image URLs inert until their edition and desktop are selected. #}
+<figure class="dl-edition-media"{% if fig_de_id %} data-de-media="{{ fig_de_id }}"{% endif %}{% if fig_hidden %} hidden{% endif %}>
+  {% for container in ["template", "noscript"] %}
+  <{{ container }}{% if container == "template" %} data-dl-preview{% endif %}>
+  {% set images = [{"path": fig_img, "variant": ""}] %}
+  {% if fig_dark %}
+  {% set images = [{"path": fig_img, "variant": "light"}, {"path": fig_dark, "variant": "dark"}] %}
+  {% endif %}
+  {% for image in images %}
+  {% set image_url = <devlab.url path={image.path} /> %}
+  {% set image_path = image.path | split(pat="#") | first | split(pat="?") | first %}
+  {% set image_format = image_path | split(pat=".") | last | lower %}
+  {% set image_metadata = none %}
+  {% if image_format in ["jpeg", "jpg", "png", "webp"] and not (image_path is containing(pat=":")) and not (image_path is starting_with(pat="//")) %}
+  {% set image_metadata = get_image_metadata(path=image_path, allow_missing=true) %}
+  {% endif %}
+  {% set resized_format = "auto" %}
+  {% if image_format == "webp" %}{% set resized_format = "webp" %}{% endif %}
+  <img
+    class="dl-edition-img{% if image.variant %} dl-edition-img--{{ image.variant }}{% endif %}"
+    src="{{ image_url }}"
+    {% if image_metadata %}width="{{ image_metadata.width }}" height="{{ image_metadata.height }}"{% endif %}
+    {% if image_metadata and image_metadata.width > 480 %}
+    srcset="{% for size in [480, 800] %}{% if size < image_metadata.width %}{% set resized = resize_image(path=image_path, width=size, op="fit_width", format=resized_format, quality=78) %}{{ resized.url }} {{ size }}w, {% endif %}{% endfor %}{{ image_url }} {{ image_metadata.width }}w"
+    sizes="auto, (max-width: 900px) min(90vw, 38rem), min(52vw, 45rem)"
+    {% endif %}
+    alt="{{ fig_alt }}"
+    loading="lazy"
+    decoding="async"
+  >
+  {% endfor %}
+  </{{ container }}>
+  {% endfor %}
+</figure>

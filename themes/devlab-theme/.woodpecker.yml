@@ -1,0 +1,192 @@
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      partial: false
+      depth: 0
+      tags: true
+steps:
+  - name: validate-release-tag
+    image: alpine:3.24
+    commands:
+      - |
+        theme_version="$(sed -n '/^\[/q; s/^version = "\([^"]*\)"$/\1/p' theme.toml)"
+        if [ -z "$theme_version" ]; then
+          echo "Could not read the theme version from theme.toml."
+          exit 1
+        fi
+        expected_tag="v$theme_version"
+        if [ "$CI_COMMIT_TAG" != "$expected_tag" ]; then
+          echo "Tag $CI_COMMIT_TAG does not match theme.toml version $theme_version (expected $expected_tag)."
+          exit 1
+        fi
+    when:
+      - event: tag
+  - name: build
+    image: debian:bookworm-slim
+    commands:
+      - apt-get update
+      - apt-get install -y --no-install-recommends ca-certificates curl git tar python3 python3-venv nodejs
+      - curl -fsSL https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-gnu.tar.gz -o /tmp/zola.tar.gz
+      - echo "8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4  /tmp/zola.tar.gz" | sha256sum -c -
+      - tar -xzf /tmp/zola.tar.gz -C /usr/local/bin
+      - chmod +x /usr/local/bin/zola
+      - test "$(zola --version)" = "zola 0.23.6"
+      - node --version && NODE_BINARY=node python3 tests/test_theme.py
+      - python3 tests/test_starter.py
+      - python3 tests/test_component_labels.py
+      - python3 tests/test_i18n_v12.py
+      - NODE_BINARY=node python3 tests/test_regional_locales.py
+      - python3 tests/test_scroll_regions.py
+      - python3 -m venv /tmp/devlab-schema-venv
+      - /tmp/devlab-schema-venv/bin/pip install -r tests/requirements.txt
+      - /tmp/devlab-schema-venv/bin/python tests/test_config_schema.py
+      - zola check --skip-external-links
+      - |
+        python3 - <<'PY'
+        import os
+        import re
+        import subprocess
+        import tomllib
+        from pathlib import Path
+        from urllib.request import Request, urlopen
+
+        version = tomllib.loads(Path('theme.toml').read_text())['version']
+        upstream = 'https://codeberg.org/RiPetitor/devlab-theme'
+        tag = 'refs/tags/v' + version
+        urls = {variant: f'{upstream}/archive/v{version}.{variant}' for variant in ('tar.gz', 'zip')}
+        remote = subprocess.run(
+            ['git', 'ls-remote', '--exit-code', '--tags', upstream + '.git', tag, tag + '^{}'],
+            capture_output=True, text=True, timeout=60)
+        if remote.returncode != 2:
+            remote.check_returncode()
+        elif os.environ.get('CI_PIPELINE_EVENT') == 'tag':
+            raise RuntimeError(f'{tag} is not visible on Codeberg. Retry after it appears.')
+        published = remote.returncode == 0
+        if published:
+            refs = dict(line.split()[::-1] for line in remote.stdout.splitlines())
+            local = subprocess.check_output(['git', 'rev-parse', tag + '^{commit}'], text=True).strip()
+            if refs.get(tag + '^{}', refs.get(tag)) != local:
+                raise RuntimeError('Published release tag differs from the local tag')
+            subprocess.run(['git', 'merge-base', '--is-ancestor', tag, 'HEAD'], check=True)
+
+            for url in urls.values():
+                with urlopen(Request(url, method='HEAD'), timeout=30) as response:
+                    if response.status != 200 or 'text/html' in response.headers.get('Content-Type', ''):
+                        raise RuntimeError('Release archive is not available: ' + url)
+
+        manifests = {
+            Path('data/downloads.toml'): ['tar.gz', 'zip'],
+        }
+        outputs = {}
+        for path, variants in manifests.items():
+            blocks = re.split(r'(?m)(?=^\[)', path.read_text())
+            edition = None
+            found = []
+            for index, block in enumerate(blocks):
+                if block.startswith('[[edition]]'):
+                    edition = tomllib.loads(block)['edition'][0]['id']
+                elif block.startswith('[[edition.links]]') and edition == 'devlab':
+                    link = tomllib.loads(block)['edition']['links'][0]
+                    if (link.get('version') != version
+                            or link.get('variant') not in urls or link.get('demo')):
+                        continue
+                    variant = link['variant']
+                    found.append(variant)
+                    if not published:
+                        if 'url' in link or link.get('status') != 'planned':
+                            raise RuntimeError(f'Unpublished archive for {version} must be planned with no URL in {path}')
+                        continue
+                    url = urls[variant]
+                    if 'url' in link and link['url'] != url:
+                        raise RuntimeError('Refusing to replace a custom archive URL')
+                    if 'url' not in link:
+                        block = block.rstrip() + f'\nurl = "{url}"\n\n'
+                    if 'status' in link:
+                        block = re.sub(r'(?m)^status = "[^"]*"$', 'status = "ready"', block)
+                    else:
+                        block = block.rstrip() + '\nstatus = "ready"\n\n'
+                    blocks[index] = block
+            if sorted(found) != variants:
+                raise RuntimeError(f'Expected one DevLab release link for each of {variants} at {version} in {path}')
+            if not published:
+                continue
+            text = ''.join(blocks)
+            tomllib.loads(text)
+            outputs[path] = text
+        for path, text in outputs.items():
+            path.write_text(text)
+        Path('.demo-release-refs').write_text(tag + '\n' + remote.stdout)
+        if published:
+            print(f'Enabled demo archives for the verified published tag v{version}.')
+        else:
+            print('Release tag is not published. Demo archives remain unavailable.')
+        PY
+      - zola build --base-url "https://ripetitor.codeberg.page/devlab-theme/"
+    when:
+      - event: push
+      - event: pull_request
+      - event: tag
+  - name: browser-tests
+    image: mcr.microsoft.com/playwright:v1.64.1-noble
+    commands:
+      - apt-get update
+      - apt-get install -y --no-install-recommends ca-certificates curl python3 poppler-utils
+      - curl -fsSL https://github.com/getzola/zola/releases/download/v0.23.6/zola-v0.23.6-x86_64-unknown-linux-gnu.tar.gz -o /tmp/zola.tar.gz
+      - echo "8f5132b3522412d04e395e0b25f6d68613ad272a873e54a2b3ebf664873024a4  /tmp/zola.tar.gz" | sha256sum -c -
+      - tar -xzf /tmp/zola.tar.gz -C /usr/local/bin
+      - |
+        cd tests/browser
+        npm ci
+        npm test
+    when:
+      - event: push
+      - event: pull_request
+      - event: tag
+  - name: deploy
+    image: alpine:3.24
+    environment:
+      CB_TOKEN:
+        from_secret: codeberg_token
+    commands:
+      - apk add --no-cache git
+      - git config --global user.name "Woodpecker CI"
+      - git config --global user.email "ci@woodpecker"
+      - |
+        repository="https://codeberg.org/$CI_REPO.git"
+        source_sha="$(git rev-parse HEAD)"
+        if git ls-remote --exit-code "$repository" refs/heads/pages >/dev/null; then
+          git clone --branch pages --depth 1 "$repository" _pages
+        else
+          status=$?
+          test "$status" -eq 2
+          git init -b pages _pages
+        fi
+        git -C _pages rm -rf --ignore-unmatch .
+        cp -ar public/. _pages/
+        git -C _pages add -A
+        if git -C _pages diff --cached --quiet; then
+          exit 0
+        fi
+
+        # Recheck after cloning pages so an older run cannot overwrite a newer deployment.
+        main_ref="$(git ls-remote --exit-code "$repository" refs/heads/main)"
+        main_sha="$(printf '%s\n' "$main_ref" | cut -f1)"
+        if [ "$main_sha" != "$source_sha" ]; then
+          echo "$source_sha is no longer the tip of main. Skipping demo deployment."
+          exit 0
+        fi
+
+        tag="$(head -n 1 .demo-release-refs)"
+        built_refs="$(tail -n +2 .demo-release-refs)"
+        current_refs="$(git ls-remote --tags "$repository" "$tag" "$tag^{}")"
+        if [ "$current_refs" != "$built_refs" ]; then
+          echo "Release tag changed during the build. Retry the pipeline to rebuild the downloads page."
+          exit 1
+        fi
+
+        git -C _pages commit -m "ci(pages): deploy $source_sha"
+        git -C _pages push "https://RiPetitor:$CB_TOKEN@codeberg.org/$CI_REPO.git" pages
+    when:
+      - event: push
+        branch: main

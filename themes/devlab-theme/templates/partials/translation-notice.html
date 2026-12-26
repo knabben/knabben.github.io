@@ -1,0 +1,26 @@
+{# Public translation notice slot. Displays when exact status marks a translation behind the original. #}
+{% if translation_notice_show %}
+<aside class="translation-notice" role="note" aria-label="{{ ui.translation_notice }}">
+  <div class="translation-notice-head">
+    <span class="translation-notice-icon" aria-hidden="true">{{<devlab.icon name="warning" size="sm" />}}</span>
+    <p class="translation-notice-title">{{ ui.translation_outdated_title }}</p>
+  </div>
+  <p class="translation-notice-body">{{ ui.translation_outdated_body | replace(from="{source_language}", to=translation_source_lang_name) }}</p>
+  {% if translation_fuzzy_count > 0 or translation_untranslated_count > 0 %}
+  <p class="translation-notice-meta">{{ ui.translation_outdated_stats | replace(from="{fuzzy}", to=translation_fuzzy_count | str) | replace(from="{untranslated}", to=translation_untranslated_count | str) }}</p>
+  {% endif %}
+  {% if translation_source_commit and translation_translated_commit and translation_source_commit != translation_translated_commit %}
+  <p class="translation-notice-meta">{{ ui.translation_outdated_commits | replace(from="{translated_commit}", to=translation_translated_commit) | replace(from="{source_commit}", to=translation_source_commit) }}</p>
+  {% endif %}
+  {% if translation_source_url or translation_update_url %}
+  <div class="translation-notice-actions">
+    {% if translation_source_url %}
+    <a class="translation-notice-link" href="{{ translation_source_url }}" lang="{{ config.default_language }}" hreflang="{{ config.default_language }}">{{ ui.translation_view_original | replace(from="{source_language}", to=translation_source_lang_name) }}</a>
+    {% endif %}
+    {% if translation_update_url %}
+    <a class="translation-notice-link translation-notice-link-update" href="{{<devlab.url path={translation_update_url} />}}">{{ ui.translation_update }}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</aside>
+{% endif %}

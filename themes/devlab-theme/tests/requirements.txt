@@ -1,0 +1,2 @@
+# Development-only schema tests; ordinary Zola builds do not use Python packages.
+jsonschema==4.26.0

@@ -1,0 +1,94 @@
+{# Native depth-first order: introduction, direct pages, then subsections. #}
+{% component devlab.reader_paths(section_path: string, content_lang: string) -%}
+{%- set root = get_section(path=section_path, lang=content_lang) -%}
+{%- if not root.transparent -%}s:{{ root.relative_path }}:::{%- endif -%}
+{%- for child in root.pages -%}
+{%- if child.ancestors | last == root.relative_path -%}p:{{ child.relative_path }}:::{%- endif -%}
+{%- endfor -%}
+{%- for source in root.subsections -%}{{- <devlab.reader_paths section_path={source} content_lang={content_lang} /> -}}{%- endfor -%}
+{%- endcomponent devlab.reader_paths %}
+
+{% component devlab.reader_order(section_path: string, content_lang: string, reading_order: array = [], primary_language: string = "en") -%}
+{%- if not reading_order -%}{{- <devlab.reader_paths section_path={section_path} content_lang={content_lang} /> -}}{%- else -%}
+{%- set root = get_section(path=section_path, lang=content_lang) -%}
+{%- if reading_order | unique | length != reading_order | length -%}{{ throw(message="reading_order entries must be unique.") }}{%- endif -%}
+{%- for source in reading_order -%}
+{%- set kind = "p" -%}
+{%- set filename = source | split(pat="/") | last -%}
+{%- if filename is starting_with(pat="_index.") -%}
+{%- set kind = "s" -%}{%- set item = get_section(path=source, lang=content_lang, allow_missing=content_lang != primary_language) -%}
+{%- else -%}{%- set item = get_page(path=source, lang=content_lang, allow_missing=content_lang != primary_language) -%}{%- endif -%}
+{%- if item -%}
+{%- if item.relative_path != root.relative_path and root.relative_path not in item.ancestors -%}{{ throw(message="reading_order entries must belong to their collection: " ~ source) }}{%- endif -%}
+{{ kind }}:{{ item.relative_path }}:::
+{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
+{%- endcomponent devlab.reader_order %}
+
+{% component devlab.reader_effective_parent(item: map, entries: array, root_relative_path: string, root_prefix: string) -%}
+{%- set_global _reader_eff_parent = "" -%}
+{%- if item.relative_path != root_relative_path -%}
+{%- for anc in item.ancestors -%}
+{%- if anc != root_relative_path and anc is starting_with(pat=root_prefix) -%}
+{%- set candidate = "s:" ~ anc -%}
+{%- if candidate in entries -%}{%- set_global _reader_eff_parent = candidate -%}{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- endif -%}
+{{- _reader_eff_parent -}}
+{%- endcomponent devlab.reader_effective_parent %}
+
+{% component devlab.reader_has_children(entries: array, parent_entry: string, root_relative_path: string, root_prefix: string, content_lang: string) -%}
+{%- set_global _reader_child_found = false -%}
+{%- for entry in entries -%}
+{%- if entry and not _reader_child_found -%}
+{%- if entry is starting_with(pat="s:") -%}{%- set item = get_section(path=entry | trim_start(pat="s:"), lang=content_lang) -%}
+{%- else -%}{%- set item = get_page(path=entry | trim_start(pat="p:"), lang=content_lang) -%}{%- endif -%}
+{%- set eff_parent = <devlab.reader_effective_parent item={item} entries={entries} root_relative_path={root_relative_path} root_prefix={root_prefix} /> | trim -%}
+{%- if eff_parent == parent_entry -%}{%- set_global _reader_child_found = true -%}{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if _reader_child_found -%}1{%- endif -%}
+{%- endcomponent devlab.reader_has_children %}
+
+{% component devlab.reader_nav_list(entries: array, parent_entry: string, root_relative_path: string, root_prefix: string, active_path: string, active_sources: array, content_lang: string, number_prefix: string = "", show_numbers: bool = true, is_nested: bool = false) -%}
+{%- set_global _reader_nodes = [] -%}
+{%- set_global _reader_idx = 0 -%}
+{%- for entry in entries -%}
+{%- if entry -%}
+{%- if entry is starting_with(pat="s:") -%}{%- set chapter = get_section(path=entry | trim_start(pat="s:"), lang=content_lang) -%}
+{%- else -%}{%- set chapter = get_page(path=entry | trim_start(pat="p:"), lang=content_lang) -%}{%- endif -%}
+{%- set eff_parent = <devlab.reader_effective_parent item={chapter} entries={entries} root_relative_path={root_relative_path} root_prefix={root_prefix} /> | trim -%}
+{%- if eff_parent == parent_entry -%}
+{%- set is_intro = chapter.relative_path == root_relative_path -%}
+{%- set item_number = "" -%}
+{%- if not is_intro -%}
+{%- set_global _reader_idx = _reader_idx + 1 -%}
+{%- set item_number = number_prefix ~ (_reader_idx | str) ~ "." -%}
+{%- endif -%}
+{%- set has_children = false -%}
+{%- if entry is starting_with(pat="s:") and not is_intro -%}
+{%- set child_probe = <devlab.reader_has_children entries={entries} parent_entry={entry} root_relative_path={root_relative_path} root_prefix={root_prefix} content_lang={content_lang} /> | trim -%}
+{%- if child_probe == "1" -%}{%- set has_children = true -%}{%- endif -%}
+{%- endif -%}
+{%- set_global _reader_nodes = [..._reader_nodes, {"entry": entry, "title": chapter.title, "path": chapter.path, "permalink": chapter.permalink, "relative_path": chapter.relative_path, "is_intro": is_intro, "number": item_number, "has_children": has_children}] -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- set nodes = _reader_nodes -%}
+{%- if nodes -%}
+<ol class="docs-nav-list {% if is_nested %}docs-nav-group-links reader-subchapters{% else %}reader-chapters{% endif %}">
+{%- for node in nodes %}
+{%- set is_active = active_path == node.path -%}
+{%- set is_active_branch = node.relative_path in active_sources -%}
+<li class="docs-nav-item {% if node.is_intro %}reader-intro-item{% else %}reader-chapter-item{% endif %}{% if node.has_children %} reader-chapter-group{% endif %}{% if is_active_branch %} is-active-branch{% endif %}">
+<a class="docs-nav-link{% if node.has_children %} docs-nav-section-link{% endif %}{% if is_active %} is-active{% endif %}" href="{{ node.permalink }}"{% if is_active %} aria-current="page"{% endif %}>{% if show_numbers and node.number %}<span class="reader-chapter-number" aria-hidden="true">{{ node.number }}</span>{% endif %}<span class="reader-chapter-title">{{ node.title }}</span></a>
+{%- if node.has_children -%}
+{{<devlab.reader_nav_list entries={entries} parent_entry={node.entry} root_relative_path={root_relative_path} root_prefix={root_prefix} active_path={active_path} active_sources={active_sources} content_lang={content_lang} number_prefix={node.number} show_numbers={show_numbers} is_nested={true} />}}
+{%- endif -%}
+</li>
+{%- endfor %}
+</ol>
+{%- endif -%}
+{%- endcomponent devlab.reader_nav_list %}

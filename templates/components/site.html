@@ -1,0 +1,45 @@
+{#- Site components (Zola 0.23 components replace shortcodes). Use in Markdown:
+
+    {{ <site.figure src="images/x.png" alt="What it shows" caption="Optional" /> }}
+    {{ <site.image src="images/x.png" alt="What it shows" width={230} /> }}
+    {{ <site.youtube id="VIDEO_ID" title="What the video is" /> }}
+
+    Callouts come from the theme:
+    {% <devlab.callout type="tip" title="Optional"> %} ... {% </devlab.callout> %}
+    (type: info, tip, warning or error) -#}
+
+{#- Image stored next to the post. Makes WebP copies at build time, lets the
+    browser pick a size, and keeps the original as the fallback. GIFs are served
+    as they are, because resizing would drop the animation. -#}
+{% component site.image(src: string, alt: string = "", width: integer = 0, @page) -%}
+{%- set file = page.colocated_path ~ src -%}
+{%- set meta = get_image_metadata(path=file) -%}
+{%- set original = page.permalink ~ src -%}
+{%- set shown = width -%}
+{%- if shown == 0 or shown > meta.width -%}{%- set shown = meta.width -%}{%- endif -%}
+{%- if src | lower is ending_with(pat=".gif") -%}
+<img src="{{ original | safe }}" alt="{{ alt | escape }}" width="{{ shown }}" height="{{ (meta.height * shown / meta.width) | round }}" loading="lazy" decoding="async">
+{%- else -%}
+{%- set srcset = [] -%}
+{%- for w in [480, 960, 1600] -%}
+{%- if w < meta.width -%}
+{%- set webp = resize_image(path=file, width=w, op="fit_width", format="webp", quality=85) -%}
+{%- set_global srcset = [...srcset, webp.url ~ " " ~ w ~ "w"] -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if meta.width <= 1600 -%}
+{%- set webp = resize_image(path=file, width=meta.width, op="fit_width", format="webp", quality=85) -%}
+{%- set srcset = [...srcset, webp.url ~ " " ~ meta.width ~ "w"] -%}
+{%- endif -%}
+<picture><source type="image/webp" srcset="{{ srcset | join(sep=", ") | safe }}" sizes="min({{ shown }}px, 860px, 100vw - 2rem)"><img src="{{ original | safe }}" alt="{{ alt | escape }}" width="{{ shown }}" height="{{ (meta.height * shown / meta.width) | round }}" loading="lazy" decoding="async"></picture>
+{%- endif -%}
+{%- endcomponent site.image %}
+
+{% component site.figure(src: string, alt: string = "", caption: string = "", width: integer = 0, @page) -%}
+<figure class="site-figure">{{ <site.image src={src} alt={alt} width={width} /> }}{% if caption %}<figcaption>{{ caption | escape }}</figcaption>{% endif %}</figure>
+{%- endcomponent site.figure %}
+
+{#- Privacy-enhanced YouTube player; loads only when scrolled near. -#}
+{% component site.youtube(id: string, title: string) -%}
+<div class="site-video"><iframe src="https://www.youtube-nocookie.com/embed/{{ id | urlencode }}" title="{{ title | escape }}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+{%- endcomponent site.youtube %}

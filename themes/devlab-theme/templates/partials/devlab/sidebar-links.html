@@ -1,0 +1,13 @@
+{# Internal DevLab partial. #}
+{% if resolved_sidebar_links is defined and resolved_sidebar_links %}
+<div class="docs-sidebar-links">
+  {% for sidebar_link in resolved_sidebar_links %}
+  <a class="docs-sidebar-switch" href="{{<devlab.route_url path={sidebar_link.path} content_lang={lang} />}}">
+    {% if sidebar_link.icon is defined and sidebar_link.icon %}
+    <span class="docs-sidebar-switch-icon" aria-hidden="true">{{<devlab.svg_icon name={sidebar_link.icon} />}}</span>
+    {% endif %}
+    <span class="docs-sidebar-switch-label">{{ sidebar_link.name }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
