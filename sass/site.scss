@@ -3,8 +3,8 @@
 // rules. Never name a site file main.scss: that replaces the theme's stylesheet.
 
 // ---- Self-hosted fonts (SIL OFL 1.1, licenses in static/fonts/*/) ----
-// Latin-only woff2 subsets made with pyftsubset (variable axes and OpenType
-// features kept). Characters outside this range fall back to system fonts.
+// Latin-only woff2 subsets made with pyftsubset (OpenType features kept, and
+// the variable axes of Inter and JetBrains Mono). Characters outside this range fall back to system fonts.
 $latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215, U+2500-259F, U+2713, U+2717, U+276F, U+FEFF, U+FFFD;
 
 @font-face {
@@ -43,15 +43,25 @@ $latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+0
   unicode-range: $latin-range;
 }
 
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist/Geist-ExtraLight-latin.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: $latin-range;
+}
+
 // ---- Typography tokens ----
-// Inter: body, menus, navigation and headings. Headings use Inter Display:
-// the variable font's optical-size axis (opsz 14-32) follows the font size,
-// so large titles get the tighter display cut automatically.
+// Geist ExtraLight (200): headings only. The file holds just this weight, so
+// headings must not ask for another one.
+// Inter: body, menus and navigation.
 // JetBrains Mono: code, plus small labels (dates, reading time, series tags).
 :root {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
-  --font-heading: var(--font-sans);
+  --font-heading: "Geist", var(--font-sans);
+  --site-heading-weight: 200;
 }
 
 // ---- Dark-only palette ----
@@ -109,14 +119,19 @@ h4,
 h5,
 h6 {
   font-family: var(--font-heading);
-  font-optical-sizing: auto;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: var(--site-heading-weight);
+  font-synthesis: none;
+  letter-spacing: -0.012em;
+
+  strong,
+  b {
+    font-weight: inherit;
+  }
 }
 
 // Display sizes: tighter tracking, like a display cut is set
 h1 {
-  font-weight: 750;
+  font-weight: var(--site-heading-weight);
   letter-spacing: -0.03em;
   line-height: 1.05;
 }
@@ -309,7 +324,7 @@ h2 {
 .hero-title {
   max-width: 18ch;
   font-size: clamp(2.75rem, 7vw, 5.25rem);
-  font-weight: 750;
+  font-weight: var(--site-heading-weight);
   letter-spacing: -0.04em;
   line-height: 1.02;
 }
@@ -455,7 +470,7 @@ h2 {
 
 .blog-card-title {
   font-size: clamp(1.35rem, 2vw, 1.6rem);
-  font-weight: 700;
+  font-weight: var(--site-heading-weight);
   letter-spacing: -0.022em;
   line-height: 1.2;
   overflow-wrap: normal;
@@ -464,7 +479,7 @@ h2 {
 
 .blog-card-featured .blog-card-title {
   font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 750;
+  font-weight: var(--site-heading-weight);
   letter-spacing: -0.035em;
   line-height: 1.08;
 }
