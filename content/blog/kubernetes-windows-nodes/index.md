@@ -92,7 +92,7 @@ According to the [official documentation](https://kubernetes.io/docs/concepts/ar
 
 {{ <site.figure src="images/architecture.png" alt="Diagram of the kubelet, the CRI plugin, containerd and CNI" caption="From the kubelet to the containers, through the CRI plugin and containerd" light={true} /> }}
 
-The Kubernetes API has two services: RuntimeService and ImageService. To set the communication socket, the kubelet uses two flags: `--container-runtime-endpoint` and `--image-service-endpoint`. The RuntimeService has an interface for exec, attach and port-forward requests. It also provides interfaces for managing the lifecycle of a pod and providing statistics. The ImageService provides Remote Procedure Calls (RPCs) to pull an image from a repository, inspect it, and remove it.
+The CRI API has two services: RuntimeService and ImageService. To set the communication socket, the kubelet uses two flags: `--container-runtime-endpoint` and `--image-service-endpoint`. The RuntimeService has an interface for exec, attach and port-forward requests. It also provides interfaces for managing the lifecycle of a pod and providing statistics. The ImageService provides Remote Procedure Calls (RPCs) to pull an image from a repository, inspect it, and remove it.
 
 ```go
 // Runtime service defines the public APIs for remote container runtimes
@@ -425,7 +425,7 @@ func (c *criService) toCRIContainerStats(...) {
 }
 ```
 
-If we jump into `getUsageNanoCore`, there seems to be an error in the calculation of the `newUsageNanoCores` variable. This was migrated from the kubelet, and it is expected that `currentUsageCoreNanoSeconds` will be lower than `oldStats.UsageCoreNanoSeconds`. However, when multiple operations are updating the `containerStore` cache concurrently, this may not be the case.
+If we jump into `getUsageNanoCore`, there seems to be an error in the calculation of the `newUsageNanoCores` variable. This was migrated from the kubelet, and it is expected that `currentUsageCoreNanoSeconds` will be higher than `oldStats.UsageCoreNanoSeconds`. However, when multiple operations are updating the `containerStore` cache concurrently, this may not be the case.
 
 The inconsistent behavior during testing may be caused by the kubelet or containerd calling the CRI API every 10 seconds.
 

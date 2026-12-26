@@ -215,7 +215,7 @@ kind-worker2         Ready    <none>          7m41s   v1.24.0   172.18.0.2    <n
 kind-worker3         Ready    <none>          7m41s   v1.24.0   172.18.0.4    <none>        Ubuntu 21.10   5.10.102.1-microsoft-standard-WSL2   containerd://1.6.4
 ```
 
-If we get the status of the node `kind-worker`, 172.18.0.3, we can see the neighbors. Listing the routes, we get 10.244.82.0/16 via 172.18.0.5, which is the control plane host. The tunl0 interface is used, meaning the traffic is being encapsulated; with l2bridge active, it would go via eth0, the physical interface. The same is true for the other ranges.
+If we get the status of the node `kind-worker`, 172.18.0.3, we can see the neighbors. Listing the routes, we get 10.244.82.0/26 via 172.18.0.5, which is the control plane host. The tunl0 interface is used, meaning the traffic is being encapsulated; with l2bridge active, it would go via eth0, the physical interface. The same is true for the other ranges.
 
 ```text
 root@kind-worker:/# calicoctl node status

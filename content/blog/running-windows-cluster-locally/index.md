@@ -194,7 +194,7 @@ Finally, install the kube-proxy DaemonSet:
 curl -L  https://raw.githubusercontent.com/kubernetes-sigs/sig-windows-tools/master/hostprocess/calico/kube-proxy/kube-proxy.yml | sed "s/KUBE_PROXY_VERSION/v1.27.3/g" | kubectl apply -f -
 ```
 
-The last step is to append `kind-control-plane 192.168.122.1` to `c:\Windows\System32\drivers\etc\hosts`:
+The last step is to append `192.168.122.1 kind-control-plane` to `c:\Windows\System32\drivers\etc\hosts`:
 
 ```bash
 kubeadm join kind-control-plane:6443 --token ejej6v... \
