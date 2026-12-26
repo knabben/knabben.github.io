@@ -498,34 +498,6 @@ h2 {
   padding-block: clamp(3.5rem, 7vw, 6rem) clamp(3.5rem, 6vw, 5rem);
 }
 
-// The photo comes after the bio in the HTML; it shows right below the name
-.hero-copy:has(.site-hero-photo) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  .hero-title {
-    order: -2;
-  }
-
-  .site-hero-photo {
-    order: -1;
-  }
-}
-
-.site-hero-photo {
-  margin-block-start: var(--space-8);
-
-  img {
-    display: block;
-    inline-size: clamp(7.5rem, 12vw, 9rem);
-    block-size: auto;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 18%);
-  }
-}
-
 .site-hero-summary {
   max-inline-size: 56ch;
   margin: 0 auto var(--space-8);

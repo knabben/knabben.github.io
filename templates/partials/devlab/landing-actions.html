@@ -1,15 +1,6 @@
 {#- Site override: an action with `icon` renders as a plain icon link, with the
     label as its accessible name; without one it stays the theme's button. Also
-    prints a block's optional `summary` line above the actions, and a hero's optional
-    `photo` (a file in static/), which site.scss moves up below the name. -#}
-{% if block.photo | default(value="") %}
-{%- set photo_file = "static/" ~ block.photo -%}
-{%- set photo_small = resize_image(path=photo_file, width=288, height=288, op="fill", format="webp", quality=88) -%}
-<picture class="site-hero-photo">
-  <source type="image/webp" srcset="{{ photo_small.url }}">
-  <img src="{{ get_url(path=block.photo) }}" alt="{{ block.photo_alt | default(value="") }}" width="144" height="144" decoding="async" fetchpriority="high">
-</picture>
-{% endif %}
+    prints a block's optional `summary` line above the actions. -#}
 {% if block.summary | default(value="") %}<p class="site-hero-summary">{{ block.summary }}</p>{% endif %}
 {% if actions %}<div class="hero-actions">
 {% for action in actions %}
