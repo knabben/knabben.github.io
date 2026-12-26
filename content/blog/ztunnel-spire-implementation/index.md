@@ -14,11 +14,11 @@ migrated_from = "https://knabben.github.io/old-site/2023/0721/"
 +++
 ## Introduction
 
-The PKI/xDS workload integration and certificate generation can be complex, this is executed since forever from the Envoy and pilot-agent, Istio CA offers the SVID x509 certificates for workload identification. For this sidecar version, the pilot-agent (that bootstrap the sidecar) sends the Kubernetes API token and a CSR, istiod validates the token and on success signs the certifcate returning the response, the agent uses SDS to configure the envoy, for more details see Appendix C from [Istio In Action](https://www.amazon.com/Istio-Action-Christian-Posta/dp/1617295825).
+The PKI/xDS workload integration and certificate generation can be complex. Envoy and the pilot-agent have always handled this: the Istio CA offers the SVID X.509 certificates for workload identification. In the sidecar version, the pilot-agent (which bootstraps the sidecar) sends the Kubernetes API token and a CSR. istiod validates the token and, on success, signs the certificate and returns the response. The agent then uses SDS to configure Envoy. For more details, see Appendix C of [Istio in Action](https://www.amazon.com/Istio-Action-Christian-Posta/dp/1617295825).
 
 ### Ztunnel connection
 
-The ztunnel config_dump can be achieved by curl on *http://localhost:15000/config_dump*, on this example the default ca_address is istiod service on `15012` port
+You can get the ztunnel config_dump with curl on *http://localhost:15000/config_dump*. In this example, the default ca_address is the istiod service on port `15012`:
 
 ```json
 {
@@ -59,7 +59,7 @@ The ztunnel config_dump can be achieved by curl on *http://localhost:15000/confi
 }
 ```
 
-The first interesting to see is the CA root-cert.pem used by the XDS root cert and CA root cert. This is mounted from the root CA exitent on `istio-ca-root-cert`
+The first interesting thing to see is the CA root-cert.pem, used as the XDS root cert and the CA root cert. It is mounted from the root CA that exists in `istio-ca-root-cert`:
 
 ```bash
 Certificate:
@@ -86,13 +86,13 @@ Certificate:
                 15:1A:E1:99:22:D3:4E:CB:19:C6:ED:77:34:95:3E:B9:C0:78:4A:32
 ```
 
-The second part where the certificates exists, they are the SVID from the workload API, executing the following command from a ztunnel can print the actual certificate value:
+The second part is where the certificates are: the SVIDs from the workload API. Running the following command from a ztunnel prints the actual certificate value:
 
 ```bash
 kubectl -n istio-system exec -it ztunnel-5f4qm -- curl localhost:15000/config_dump | jq -r .certificates\[0\].ca_cert\[0\].pem | openssl x509 -text
 ```
 
-As you can note the `SPIFFEID` is `spiffe://cluster.local/ns/istio-system/sa/default` used for the default service account this is set on Subject Alternative Name property of the cert.
+As you can see, the `SPIFFEID` is `spiffe://cluster.local/ns/istio-system/sa/default`, used for the default service account. It is set in the Subject Alternative Name property of the cert.
 
 ```bash
 Certificate:
@@ -130,7 +130,7 @@ Certificate:
                 URI:spiffe://cluster.local/ns/istio-system/sa/default
 ```
 
-For the configuration file setting the default istiod service for Ztunnel on port `15012` when its in-cluster
+In the configuration file, the default istiod service is set for the ztunnel on port `15012` when it’s in-cluster:
 
 ```rust
 let default_istiod_address = if std::env::var(KUBERNETES_SERVICE_HOST).is_ok() {
@@ -148,7 +148,7 @@ let xds_address = validate_uri(empty_to_none(
 
 #### Finding the workloads
 
-A WorkloadStore encapsulates all information about workloads in the mesh.
+A WorkloadStore encapsulates all the information about workloads in the mesh.
 
 ```rust
 #[derive(serde::Serialize, Default, Debug)]
@@ -164,11 +164,11 @@ pub struct WorkloadStore {
 }
 ```
 
-A handler for the protobuf XdsWorkload dispatches the insert_workload on update.
+A handler for the protobuf XdsWorkload dispatches insert_workload on update.
 
-The `ProxyStateUpdater` updates the ProxyState from XDS events, and not only dispatch a prefetch_cert as we are going to see next, as it saves the workload in the data structure.
+The `ProxyStateUpdater` updates the ProxyState from XDS events. It not only dispatches a prefetch_cert, as we are going to see next, but also saves the workload in the data structure.
 
-The main thread dispatches a `build_with_cert` starting the `ProxyStateManager` triggering the XDS request.
+The main thread calls `build_with_cert`, which starts the `ProxyStateManager` and triggers the XDS request.
 
 ```rust
 impl Handler<XdsWorkload> for ProxyStateUpdater {
@@ -207,7 +207,7 @@ impl ProxyStateUpdater {
 
 #### Fetching the CA certificate
 
-The call to the `SecretManager` asynchronously is made to prefetch it from istiod CA passing the identity, the SecretMaanger is a wrapper around CaClient.
+The call to the `SecretManager` is made asynchronously to prefetch the certificate from the istiod CA, passing the identity. The SecretManager is a wrapper around CaClient.
 
 ```rust
 impl CertFetcher for CertFetcherImpl {
@@ -232,7 +232,7 @@ impl Workload {
 }
 ```
 
-The `cert_manager(SecretManager).fetch_certificate_pri` trigger the start_fetch when instantiated, to actually post the request.
+`cert_manager(SecretManager).fetch_certificate_pri` triggers start_fetch when instantiated, which actually posts the request.
 
 ```rust
 impl CertFetcherImpl {
@@ -264,7 +264,7 @@ impl CertFetcherImpl {
 }
 ```
 
-The loop on Worker on `manager.rs` manages the certificate updates in the list.
+The Worker loop in `manager.rs` manages the certificate updates in the list.
 
 ## Istiod
 
@@ -274,11 +274,11 @@ The control plane provides a pilot-discovery interface called Controlz.
 istioctl dashboard controlz deployment/istiod.istio-system
 ```
 
-It’s possible to analyze the number of calls and metrics for citadel
+It’s possible to analyze the number of calls and the metrics for Citadel:
 
 {{ <site.figure src="images/admin.png" alt="admin" /> }}
 
-If you want to go deeper on Istiod (out of our scope here), starting by the metrics can be a good call
+If you want to go deeper into istiod (out of our scope here), the metrics are a good place to start:
 
 ```go
 // CreateCertificate handles an incoming certificate signing request (CSR). It does

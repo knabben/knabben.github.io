@@ -14,11 +14,11 @@ featured = true   # shown on the home page
 +++
 ## Introduction
 
-On this post I will bring a few details around Kube-proxy codebase and, how the rules are setup under the `--mode=iptables` and a few debugging commands to illustrate all the packet paths and endpoints. There’s a simple cluster with 3 nodes on v1.21.1 created with Kind and kindnet as CNI.
+In this post I will go through a few details of the Kube-proxy codebase, how the rules are set up under `--mode=iptables`, and a few debugging commands that illustrate the packet paths and endpoints. The environment is a simple 3-node cluster on v1.21.1, created with Kind and with kindnet as the CNI.
 
 ## Setup
 
-These are the following ips:
+These are the IPs:
 
 ```bash
 $ kubectl get nodes -A -o wide                                                                                                                                                                   [21:42:09]
@@ -29,7 +29,7 @@ cluster-worker          Ready    <none>                 26h   v1.21.1   172.18.0
 cluster-worker2         Ready    <none>                 26h   v1.21.1   172.18.0.3    <none>        Ubuntu 21.04   5.8.0-55-generic   containerd://1.5.2
 ```
 
-Setting up the pods, a client one and a nginx server:
+Set up the pods, a client and an nginx server:
 
 ```bash
 $ kubectl run client --image=busybox --restart=Never -- sleep 1d
@@ -46,9 +46,9 @@ NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
 nginx        ClusterIP   10.96.34.82     <none>        80/TCP    26h
 ```
 
-So we have Pod client on `10.244.1.3`, and nginx on `10.244.2.2` and the service running on ClusterIP `10.96.34.82` this is a virtual IP address, and as we can see will be used to load balance the traffic between the pods behind the service.
+So we have the client Pod on `10.244.1.3`, nginx on `10.244.2.2`, and the service running on ClusterIP `10.96.34.82`. This is a virtual IP address and, as we will see, it is used to load balance the traffic between the pods behind the service.
 
-Lets take a look in the Endpoint object, as we can see the service is:
+Let’s take a look at the Endpoint object for the service:
 
 ```bash
 $ kubectl get endpoints nginx
@@ -58,7 +58,7 @@ nginx   10.244.2.2:80   2d1h
 
 ## Connection tests
 
-From the `10.244.1.3` our client gonna hit on nginx on `10.244.2.2`, via the service virtual IP (`10.96.34.82`).
+From `10.244.1.3`, our client will reach nginx on `10.244.2.2` via the service virtual IP (`10.96.34.82`).
 
 ```bash
 $ host nginx
@@ -68,7 +68,7 @@ Connecting to nginx (10.96.34.82:80)
 ...
 ```
 
-Running tcpdump in the the server, we can see the correct handshake.
+Running tcpdump on the server, we can see the correct handshake.
 
 ```bash
 10.244.1.3.37328 > 10.244.2.2.80: Flags [S], cksum 0x191b (incorrect -> 0x1060), seq 1038765636, win 64240, options [mss 1460,sackOK,TS val 3348512221 ecr 0,nop,wscale 7], length 0
@@ -79,7 +79,7 @@ Running tcpdump in the the server, we can see the correct handshake.
 
 ## Kube-Proxy rules and chains
 
-The mode is iptables, accordingly to the documentation:
+The mode is iptables. According to the documentation:
 
 ```text
 In this mode, kube-proxy watches the Kubernetes control plane for the addition and removal of Service and Endpoint 
@@ -88,7 +88,7 @@ and redirect that traffic to one of the Service's backend sets. For each Endpoin
 it installs iptables rules which select a backend Pod.
 ```
 
-OK, lets check the rules created by `iptables-save` in the worker, there’re some interesting rules created regarding our service and other paths, a nice diagram around from StackRox \[1\], shows the proper flow in the chains
+OK, let’s check the rules created on the worker with `iptables-save`. There are some interesting rules for our service and other paths. A nice diagram from StackRox \[1\] shows the proper flow through the chains:
 
 ![screen1](https://res.cloudinary.com/stackrox/v1578619751/kube-networking-5_zswvwp.svg)
 
@@ -101,7 +101,7 @@ OK, lets check the rules created by `iptables-save` in the worker, there’re so
 ...
 ```
 
-Important things to notice here, the first chain on NAT PREROUTING move packets to the KUBE-SERVICE chain.
+The important thing to notice here is that the first chain, on NAT PREROUTING, moves packets to the KUBE-SERVICE chain.
 
 ```bash
 -A KUBE-MARK-DROP -j MARK --set-xmark 0x8000/0x8000
@@ -111,7 +111,7 @@ Important things to notice here, the first chain on NAT PREROUTING move packets 
 -A KUBE-POSTROUTING -m comment --comment "kubernetes service traffic requiring SNAT" -j MASQUERADE --random-fully
 ```
 
-These rules are grant on `syncProxyRules:871`, before each synchronization:
+These rules are ensured by `syncProxyRules:871`, before each synchronization:
 
 [https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L953](https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L953)
 
@@ -173,9 +173,9 @@ func (proxier *Proxier) syncProxyRules() {
 ...
 ```
 
-This part is important the packet can be marked as `KUBE-MARK-MASQ` or `KUBE-MARK-DROP`, a SOURCE NAT Masquerade can happen in the `KUBE-POSTROUTING` IF the packet comes from outside the cluster (not from a Pod), meaning the IP source is going to be the Node ip instead.
+This part is important: the packet can be marked as `KUBE-MARK-MASQ` or `KUBE-MARK-DROP`. A source NAT masquerade can happen in `KUBE-POSTROUTING` if the packet comes from outside the cluster (not from a Pod), meaning the source IP is going to be the Node IP instead.
 
-Checking the KUBE-SERVICE chain. There’s a Target on the `KUBE-SVC-2CMXP7HKUVJN7L6M` chain when the destination is for IP address of the service (from any source) on TCP 80.
+Next, the KUBE-SERVICE chain. It jumps to the `KUBE-SVC-2CMXP7HKUVJN7L6M` chain when the destination is the IP address of the service (from any source) on TCP 80.
 
 ```bash
 $ iptables -v --numeric --table nat --list KUBE-SERVICES
@@ -184,7 +184,7 @@ Chain KUBE-SERVICES (2 references)
     0     0 KUBE-SVC-2CMXP7HKUVJN7L6M  tcp  --  *      *       0.0.0.0/0            10.96.34.82          /* default/nginx cluster IP */ tcp dpt:80
 ```
 
-These services rule for ClusterIP starts to be created in this mais loop
+These service rules for ClusterIP are created in this main loop:
 
 [https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1015](https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1015)
 
@@ -202,7 +202,7 @@ These services rule for ClusterIP starts to be created in this mais loop
 	}
 ```
 
-Checking this Chain in particular a few things to consider, 1) the KUBE-MARK-MASQ tag (External SNAT applied) when the traffic comes from outside the cluster, 2) another JUMP to `KUBE-SEP-HUXRPHBUO34UVPEF`
+There are a few things to consider in this chain: 1) the KUBE-MARK-MASQ tag (external SNAT applied) when the traffic comes from outside the cluster, and 2) another jump, to `KUBE-SEP-HUXRPHBUO34UVPEF`.
 
 ```text
 $ iptables -v --numeric --table nat --list KUBE-SVC-2CMXP7HKUVJN7L6M 
@@ -212,7 +212,7 @@ Chain KUBE-SVC-2CMXP7HKUVJN7L6M (1 references)
     0     0 KUBE-SEP-HUXRPHBUO34UVPEF   all  --  *      *       0.0.0.0/0            0.0.0.0/0            /* default/nginx */
 ```
 
-This iteration inside the service loop, brings the creation of new chains for final DNAT and the jump between them as seen in the last rule:
+This iteration inside the service loop creates the new chains for the final DNAT and the jump between them, as seen in the last rule:
 
 [https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1407](https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1407)
 
@@ -241,7 +241,7 @@ for i, endpointChain := range endpointChains {
 // -A KUBE-SVC-2CMXP7HKUVJN7L6M -m comment --comment default/nginx -j KUBE-SEP-HUXRPHBUO34UVPEF
 ```
 
-Finally, the KUBE-SEP chain finalized with 1) Ensure the SNAT happens, 2) Finally a DNAT is created, translating the CluserIP address to the final POD IP address, iptables will ensure a load balancing with probabilities if multiple pod exists under this service.
+Finally, the KUBE-SEP chain 1) ensures the SNAT happens, and 2) creates a DNAT, translating the ClusterIP address to the final Pod IP address. If multiple pods exist under this service, iptables load balances between them using probabilities.
 
 ```text
 $ iptables -v --numeric --table nat --list KUBE-SEP-HUXRPHBUO34UVPEF
@@ -251,7 +251,7 @@ pkts bytes target       prot opt in     out     source               destination
 0     0    DNAT            tcp  --  *      *       0.0.0.0/0            0.0.0.0/0            /* default/nginx */ tcp to:10.244.2.2:80
 ```
 
-Yet, for each service the DNAT is made with the proper probability and service port endpoint translation:
+For each service, the DNAT is made with the proper probability and service port endpoint translation:
 
 [https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1444](https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1444)
 

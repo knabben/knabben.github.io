@@ -13,7 +13,7 @@ migrated_from = "https://knabben.github.io/old-site/2023/0702/"
 +++
 ## Introduction
 
-[The waypoint proxy](https://www.solo.io/resources/ebook/istio-ambient-mesh-explained/) is a L7 proxy that implements application traffic management on this layer. This data plane fully parses the connection into requests and can apply policies based on properties like headers and credentials found in the request. The functionalities include HTTP/1/2/3, request routing, advanced LB, mirroring, fault injection, retries and gRPC treatment.
+[The waypoint proxy](https://www.solo.io/resources/ebook/istio-ambient-mesh-explained/) is an L7 proxy that implements traffic management at the application layer. This data plane fully parses the connection into requests and can apply policies based on properties like headers and credentials found in the request. Its functionality includes HTTP/1/2/3, request routing, advanced load balancing, mirroring, fault injection, retries and gRPC support.
 
 ```bash
 istioctl x -n default waypoint apply --service-account appb
@@ -23,11 +23,11 @@ appb-istio-waypoint-6f8dfd8d4-dh4g7   1/1     Running   0          9h    10.244.
 
 In ambient, all policies are enforced by the destination waypoint. In many ways, the waypoint acts as a gateway into the namespace (default scope) or service account. Istio enforces that all traffic coming into the namespace goes through the waypoint, which then enforces all policies for that namespace. Because of this, each waypoint only needs to know about configuration for its own namespace.
 
-A change in the shift of source proxy configuration to the destination proxy allowed the scaling and easy debugging besides the correct ownership and boundaries trust compared to the old model.
+Shifting the configuration from the source proxy to the destination proxy allows for scaling and easier debugging, with clearer ownership and trust boundaries compared to the old model.
 
 ### Waypoint on Ambient
 
-Creating a new waypoint for a specific service is made with the command above, this proxy is used for specific SA `appb`, it’s possible to use one for the entire namespacea as well, the other interesting usage is the listener on port 15008 of type mesh.
+A new waypoint for a specific service account is created with the command above. This proxy is used for the service account `appb`; it’s possible to use one for the entire namespace as well. The other interesting part is the listener on port 15008, named mesh.
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1beta1
@@ -44,7 +44,7 @@ spec:
     protocol: HBONE
 ```
 
-As seen in the ztunnel configuration of the last post the field `{"waypointAddresses": ["10.244.2.11"]}` is present and all incoming requests must go through the waypoint. When the request is made from the `outbound` connection the request type `ToServerWaypoint` is used, other options as as follow in the connection state:
+As seen in the ztunnel configuration of the last post, the field `{"waypointAddresses": ["10.244.2.11"]}` is present and all incoming requests must go through the waypoint. When the request is made from the `outbound` connection, the request type `ToServerWaypoint` is used. The options for the connection state are as follows:
 
 ```rust
 enum RequestType {
@@ -59,13 +59,13 @@ enum RequestType {
 }
 ```
 
-This will force the traffic through the waypoint before being forwarded to the ztunnel and streamer back to the requester.
+This will force the traffic through the waypoint before it is forwarded to the ztunnel and streamed back to the requester.
 
 ### Envoy
 
-Besides another name and a different bootstrap envoy is still used for the L7 capability in the mesh. Hardly recomment the [Hoot series](https://www.youtube.com/watch?v=KsO4pw4tEGA) on Envoy to learn more.
+Behind another name and a different bootstrap, Envoy is still used for the L7 capability in the mesh. I highly recommend the [Hoot series](https://www.youtube.com/watch?v=KsO4pw4tEGA) on Envoy to learn more.
 
-An important concept are the xDS APIs that discovers its various dynamic resources via the filesystem or by querying one or more management servers. The most used here are:
+An important concept is the xDS APIs, through which Envoy discovers its various dynamic resources, via the filesystem or by querying one or more management servers. The most used here are:
 
 - Listener: Listener Discovery Service (LDS)
 - RouteConfiguration: Route Discovery Service (RDS)
@@ -73,7 +73,7 @@ An important concept are the xDS APIs that discovers its various dynamic resourc
 - ClusterLoadAssignment: Endpoint Discovery Service (EDS)
 - Secret: Secret Discovery Service (SDS)
 
-Some interesting settings were created in the waypoint Pod by istiod, when parsing the Gateway object.
+Some interesting settings are created in the waypoint Pod by istiod when it parses the Gateway object.
 
 ```bash
   istio-proxy:
@@ -118,7 +118,7 @@ Some interesting settings were created in the waypoint Pod by istiod, when parsi
 
 #### Istio-agent
 
-The first intresting part of the waypoint bootstrap is the `istio-agent`, responsible to start a SDS server for Secret management and be a proxy for Istio CA.
+The first interesting part of the waypoint bootstrap is the `istio-agent`, which is responsible for starting an SDS server for Secret management and acting as a proxy for the Istio CA.
 
 ```bash
 $ /usr/local/bin/pilot-agent proxy waypoint --domain default.svc.cluster.local \
@@ -137,7 +137,7 @@ $ /usr/local/bin/envoy -c etc/istio/proxy/envoy-rev.json --drain-time-s 45 \
     --concurrency 2
 ```
 
-It will start envoy and generate the bootstrap configuration on `/etc/istio/proxy/envoy-rev.json` (This file has 551 lines and 15KB) that contains all the xDS settings. As static resources we have by default clusters and listeners:
+It starts Envoy and generates the bootstrap configuration in `/etc/istio/proxy/envoy-rev.json` (this file has 551 lines and 15KB), which contains all the xDS settings. As static resources, we have clusters and listeners by default:
 
 Clusters:
 
@@ -165,11 +165,11 @@ Listeners:
 }
 ```
 
-As stated on this [Istio post](https://istio.io/latest/blog/2023/waypoint-proxy-made-simple/)
+This is also described in this [Istio post](https://istio.io/latest/blog/2023/waypoint-proxy-made-simple/).
 
-At this point Istiod has the waypoint registered and starts to send push, the best resource to read about the specs are the [offical docs](https://www.envoyproxy.io/docs/envoy/latest/intro/intro) its a has very rich documentation about the proxy. Envoy by default presents an eventual consistency model with xDS, ADS allows one or more APIs and their resources to be delivered on a single, bidirectional gRPC stream by the management server.
+At this point, istiod has the waypoint registered and starts to push configuration. The best resource to read about the specs is the [official docs](https://www.envoyproxy.io/docs/envoy/latest/intro/intro), which are very rich. By default, Envoy has an eventual consistency model with xDS. ADS allows one or more APIs and their resources to be delivered on a single, bidirectional gRPC stream by the management server.
 
-There’s another concept of delta updates where only resources changed are being updated instead o the full state.
+There’s also the concept of delta updates, where only the resources that changed are updated instead of the full state.
 
 ```bash
 # istiod logs
@@ -183,11 +183,11 @@ There’s another concept of delta updates where only resources changed are bein
 2023-07-02T02:50:54.538540Z     info    delta   WDS: PUSH for node:appb-istio-waypoint-6f8dfd8d4-dh4g7.default resources:17 removed:0 size:2.6kB
 ```
 
-When the waypoint is up, it’s possible to access the admin dashboard on 15000 localhost, to see things like metrics, configuration settings, etc.
+When the waypoint is up, it’s possible to access the admin dashboard on localhost port 15000 to see things like metrics, configuration settings, etc.
 
 {{ <site.figure src="images/admin.png" alt="admin" /> }}
 
-For comparision lets see whats the config looks like after the waypoint is inside the mesh `http://localhost:15000/config_dump` (with 4017 lines and 12KB), the interesting part are the new dynamic_resources loaded here:
+For comparison, let’s see what the config looks like after the waypoint is inside the mesh, at `http://localhost:15000/config_dump` (with 4017 lines and 12KB). The interesting part is the new dynamic_resources loaded here:
 
 ```bash
 {
@@ -217,11 +217,11 @@ For comparision lets see whats the config looks like after the waypoint is insid
 }
 ```
 
-It’s now using the socket xds-grpc proxied by the agent to receive push configuration from Istiod.
+It’s now using the xds-grpc socket, proxied by the agent, to receive push configuration from istiod.
 
 ### Metrics
 
-After doing requests from server `appa` its possible to see the metrics, there’s a Gateway API exposed as well in the host `appb.example.com.br`:
+After making requests from `appa`, it’s possible to see the metrics. There’s a Gateway API exposed as well, on the host `appb.example.com.br`:
 
 ```bash
 # TYPE istio_requests_total counter
@@ -280,9 +280,9 @@ istio_requests_total{reporter="destination"
 
 #### Checking xDS configuration
 
-To start debugging, right now lets investigate the istioctl commands on our example cluster with the app topology created, istioctl offers a better tool to visualize your proxy config instead of the config_dump endpoint.
+To start debugging, let’s look at the istioctl commands on our example cluster with the app topology we created. istioctl offers a better way to visualize your proxy config than the config_dump endpoint.
 
-Checking the `clusters` created in this waypoint, we are NOT checking the Gateway API:
+Check the `clusters` created in this waypoint. We are NOT checking the Gateway API:
 
 ```text
 $ istioctl pc cluster deploy/appb-istio-waypoint
@@ -307,7 +307,7 @@ unix://./etc/istio/proxy/XDS                            HEALTHY     OK          
 unix://./var/run/secrets/workload-spiffe-uds/socket     HEALTHY     OK                sds-grpc
 ```
 
-There’re 2 upstream endpoints in the cluster from xDS API (Enpoint Discovery Service) config_dump:
+There are 2 upstream endpoints in the cluster, from the xDS API (Endpoint Discovery Service) config_dump:
 
 ```json
 {
@@ -345,9 +345,9 @@ There’re 2 upstream endpoints in the cluster from xDS API (Enpoint Discovery S
 }
 ```
 
-It’s possible to perceive the signature for this upstream service “inbound-vip|8000|http|appb.default.svc.cluster.local”. Now check the listeners available, For requests arriving the HBONE port, waypoint forwards the request to `main_internal` this way it enforces the workload policies (i.e. AuthorizationPolicy).
+Notice the signature for this upstream service: “inbound-vip|8000|http|appb.default.svc.cluster.local”. Now check the available listeners. For requests arriving on the HBONE port, the waypoint forwards the request to `main_internal`; this way it enforces the workload policies (i.e. AuthorizationPolicy).
 
-As a last step check the listeners and routes for each one. `10.95.15.53` is the Service VIP, the direct-http/tcp on `10.244.1.4` points to the actual pod for HTTP/1.1 proto and h2c:
+As a last step, check the listeners and the routes for each one. `10.95.15.53` is the Service VIP, and the direct-http/tcp on `10.244.1.4` points to the actual pod for the HTTP/1.1 protocol and h2c:
 
 ```bash
 $ istioctl pc listener deploy/appb-istio-waypoint --waypoint

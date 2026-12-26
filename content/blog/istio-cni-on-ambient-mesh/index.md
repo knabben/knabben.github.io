@@ -13,13 +13,13 @@ migrated_from = "https://knabben.github.io/old-site/2023/0628/"
 +++
 ## Introduction
 
-From [Istio Ambient Explained](https://www.solo.io/resources/ebook/istio-ambient-mesh-explained/) - Istio CNI handles traffic redirection for sidecars. Istio ambient extends this CNI plug-in for scenarios where there is no sidecar and the mTLS running on the node needs to handle the traffic (both incoming and outgoing). In Istio ambient, the Istio CNI plug-in installs redirection rules (based on iptables/ebpf are a WIP still) that captures traffic for workloads considered part of the ambient mesh, and redirects to the ztunnel running on the node.
+From [Istio Ambient Explained](https://www.solo.io/resources/ebook/istio-ambient-mesh-explained/): Istio CNI handles traffic redirection for sidecars. Istio ambient extends this CNI plug-in for scenarios where there is no sidecar and the mTLS running on the node needs to handle the traffic (both incoming and outgoing). In Istio ambient, the Istio CNI plug-in installs redirection rules (based on iptables; eBPF is still a WIP) that capture traffic for workloads considered part of the ambient mesh, and redirects it to the ztunnel running on the node.
 
-For the version on Ambient the `istio-cni` installed on `/opt/cni/bin/` is installed on each node and will setup the networking rules, instead of being injected as `initContainers` as in the old approach. This is required for communication encryption and interception in the mesh.
+In the ambient version, `istio-cni` is installed in `/opt/cni/bin/` on each node and sets up the networking rules, instead of being injected as `initContainers` as in the old approach. This is required for communication encryption and interception in the mesh.
 
 ### Architecture
 
-The following diagrams presents the sequence of events inside the `install-cni` container that comes up when `istioctl` is used. As pods are added or removed the plug-in will dynamically update the redirection rules.
+The following diagram presents the sequence of events inside the `install-cni` container that comes up when `istioctl` is used. As pods are added or removed, the plug-in dynamically updates the redirection rules.
 
 {% <devlab.diagram id="istio-cni-on-ambient-mesh-diagram-1" label="What the ambient CNI server starts" description="NewServer sets up the handlers, the config updates and the server. ReconcileZtunnel cleans up the node and creates the redirection rules, on the node and in the node proxy's network namespace."> %}
 graph TD
@@ -37,7 +37,7 @@ graph TD
     ReconcileZtunnel --> CreateRulesWithinNodeProxyNS
 {% </devlab.diagram> %}
 
-`NewServer` when ambient is enabled a new CNI ambient server is started. `setupHandlers` will start the informers for pod and namespace where ambient is enabled, on this case only `default` is:
+When ambient is enabled, `NewServer` starts a new CNI ambient server. `setupHandlers` starts the informers for the pods and namespaces where ambient is enabled, in this case only `default`:
 
 ```bash
 2023-06-28T00:00:12.005195Z	info	ambient	HostIP=10.244.1.1
@@ -59,7 +59,7 @@ graph TD
 2023-06-28T00:00:12.106414Z	info	repair	Start CNI race condition repair.
 ```
 
-Event handlers for pod in the node will be enqueued on a new Ambient queue, and parsed by the `Reconcile` method of the server.
+Events for the pods on the node are enqueued on a new Ambient queue, and processed by the `Reconcile` method of the server.
 
 ```go
 	// We only need to handle pods on our node
@@ -72,15 +72,15 @@ Event handlers for pod in the node will be enqueued on a new Ambient queue, and 
 
 ### Ztunnel
 
-- `install-cni` daemoset in `ambient` mode.
+- `install-cni` DaemonSet in `ambient` mode
   - copies `istio-cni` to `/opt/cni/bin`
-    - `istio-cni` when called via CmdAdd add himself to the `ipset` list
-    - add routes to communicate with the ztunnel pod
+    - `istio-cni`, when called via CmdAdd, adds the pod to the `ipset` list
+    - adds routes to communicate with the ztunnel pod
   - creates kubeconfig for the service account the pod runs under (ZZZ-istio-cni-kubeconfig)
   - injects the CNI plugin config to the CNI config file
   - creates iptables rules to forward traffic from the `ipset` to the ztunnel
 
-Each pod in the node will generate an event and the Ztunnels one have a special treatment, the first event will be an `type=add`, to collect debugging logs edit the daemonset of istio-cni-node and add `--log_output_level=all:debug`.
+Each pod on the node generates an event, and the ztunnel ones get special treatment. The first event will be a `type=add`. To collect debugging logs, edit the istio-cni-node DaemonSet and add `--log_output_level=all:debug`.
 
 ```bash
 2023-06-28T00:00:12.106559Z	debug	controllers	handling update: istio-system/istio-cni-node-972h9	controller=ambient
@@ -102,7 +102,7 @@ Each pod in the node will generate an event and the Ztunnels one have a special 
 2023-06-28T18:31:26.291056Z	debug	ambient	Command error output: 
 ```
 
-If the pod is ztunnel (has a label app=ztunnel), there will a path in the ReconcileZtunnel, different from the other pods.
+If the pod is a ztunnel (it has the label app=ztunnel), it takes its own path in ReconcileZtunnel, different from the other pods.
 
 ```go
 	if ztunnelPod(pod) {
@@ -110,7 +110,7 @@ If the pod is ztunnel (has a label app=ztunnel), there will a path in the Reconc
 	}
 ```
 
-If you check the rules created in the node with `iptables-save`, you will see something like:
+If you check the rules created on the node with `iptables-save`, you will see something like:
 
 ```bash
 :ztunnel-FORWARD - [0:0]
@@ -151,7 +151,7 @@ If you check the rules created in the node with `iptables-save`, you will see so
 -A ztunnel-PREROUTING -m mark --mark 0x100/0x100 -j ACCEPT
 ```
 
-The first `cleanupNode` will fail because there will be no rules created, the commands can be seen bellow. `CreateRulesOnNode` initializes the routing, firewall and ipset rules on the node, this ipset is used to save a list of IPs of pods in the node and in the ambient mesh.
+The first `cleanupNode` will fail because no rules have been created yet; the commands can be seen below. `CreateRulesOnNode` initializes the routing, firewall and ipset rules on the node. This ipset is used to save a list of IPs of the pods that are on the node and in the ambient mesh.
 
 ```bash
 Try `ipset help' for more information.
@@ -167,9 +167,9 @@ Members:
 10.244.1.7
 ```
 
-As stated in the list the match-set mark the packets as 0x100. It creates a Geneve tunnel from the node to the the ztunnel pod, and the requiring table and routes. The table 101 for example foward all the traffic to 192.168.127.2 (the geneve endpoint of the ztunnel) and rules 101 do for all the packets marked as 0x100 (all the pods in the mesh).
+As stated in the list, the match-set marks the packets as 0x100. It creates a Geneve tunnel from the node to the ztunnel pod, and the required tables and routes. Table 101, for example, forwards all the traffic to 192.168.127.2 (the Geneve endpoint of the ztunnel), and rule 101 does so for all the packets marked as 0x100 (all the pods in the mesh).
 
-This flow is well explained on [this](https://www.youtube.com/watch?v=WOq4pxEHkwg) video series.
+This flow is well explained in [this](https://www.youtube.com/watch?v=WOq4pxEHkwg) video series.
 
 ```bash
 2023-06-28T20:44:57.644303Z     debug   ambient CreateRulesOnNode: ztunnelVeth=veth87a7244e, ztunnelIP=10.244.1.5
@@ -187,7 +187,7 @@ This flow is well explained on [this](https://www.youtube.com/watch?v=WOq4pxEHkw
 2023-06-28T20:44:57.687604Z     debug   ambient Running command: ip rule add priority 103 table 100
 ```
 
-Check the Node ip address with `ip addr`:
+Check the node IP address with `ip addr`:
 
 ```bash
 # ip addr
@@ -204,7 +204,7 @@ Check the Node ip address with `ip addr`:
 192.168.127.0/30 dev istioout proto kernel scope link src 192.168.127.1
 ```
 
-In the ztunnel pod check the `ip addr` command:
+In the ztunnel pod, run the `ip addr` command:
 
 ```bash
 2: eth0@if27: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
@@ -215,7 +215,7 @@ In the ztunnel pod check the `ip addr` command:
     inet 192.168.127.2/30 brd 192.168.127.3 scope global pistioout
 ```
 
-The last step is the `CreateRulesWithinNodeProxyNS` new rules are created in the network namespace of the ztunnel Pod, this will close the Geneve connection back.
+The last step is `CreateRulesWithinNodeProxyNS`: new rules are created in the network namespace of the ztunnel Pod, which closes the Geneve connection back.
 
 ```bash
 # crictl ps | grep ztu
@@ -253,7 +253,7 @@ Following the logs:
 2023-06-28T20:44:57.790956Z     debug   ambient Adding iptables rules
 ```
 
-When the ztunnel pod is delete all rules are cleaned up.
+When the ztunnel pod is deleted, all rules are cleaned up.
 
 ```bash
 2023-06-28T20:32:06.780693Z	debug	ambient	Running command: iptables-nft -t nat -F ztunnel-PREROUTING
@@ -269,7 +269,7 @@ When the ztunnel pod is delete all rules are cleaned up.
 
 ### Installing istio-cni
 
-Each node will have a `/opt/cni/bin/istio-cni` plugin and on this case `/etc/cni/net.d/10-kindnet.conflist` is saved with the CNI config, the `ZZZ-istio-cni-kubeconfig` contains access to the cluster.
+Each node will have a `/opt/cni/bin/istio-cni` plugin. In this case, `/etc/cni/net.d/10-kindnet.conflist` is saved with the CNI config, and `ZZZ-istio-cni-kubeconfig` contains the access to the cluster.
 
 ```bash
 2023-06-28T19:20:26.487861Z	info	install	Detect changes to the CNI configuration and binaries, attempt reinstalling...
@@ -297,7 +297,7 @@ Each node will have a `/opt/cni/bin/istio-cni` plugin and on this case `/etc/cni
 
 ### istio-cni
 
-The CNI plugin installed will be called on `CmdAdd` via containerd when a new pod is created, this will set routing and adding the pod ip to the ipset.
+The installed CNI plugin is called on `CmdAdd` via containerd when a new pod is created. It sets up the routing and adds the pod IP to the ipset.
 
 ```bash
 2023-06-28T23:06:29.902002Z	debug	cni	istio-cni CmdAdd previous result: &{CNIVersion:1.0.0 Interfaces:[{Name:vethd8146a12 Mac:4a:a4:fa:12:37:59 Sandbox:} {Name:eth0 Mac:42:ba:6a:f7:fb:43 Sandbox:/var/run/netns/cni-97d1463e-b8a8-ed68-0e53-5d739167b6a8}] IPs:[{Interface:0xc0004742b0 Address:{IP:10.244.2.19 Mask:ffffff00} Gateway:10.244.2.1}] Routes:[{Dst:{IP:0.0.0.0 Mask:00000000} GW:<nil>}] DNS:{Nameservers:[] Domain: Search:[] Options:[]}}
@@ -314,7 +314,7 @@ Geneve works by creating Layer 2 logical networks that are encapsulated in UDP p
 
 {{ <site.figure src="images/geneve.png" alt="geneve" /> }}
 
-On this example `appa` on 10.244.2.14 on ambient-worker is on `appb` 10.244.1.7 and ambient-worker2, in case of pods in different nodes this tunnel is used, when passing through ztunnel. The 10.96.28.140 is the service IP.
+In this example, `appa` is 10.244.2.14 on ambient-worker, and `appb` is 10.244.1.7 on ambient-worker2. This tunnel is used for pods on different nodes, when the traffic passes through ztunnel. 10.96.28.140 is the service IP.
 
 ```bash
 root@ambient-worker:/# tcpdump -i istioout -vvv 
@@ -328,7 +328,7 @@ tcpdump: listening on istioin, link-type EN10MB (Ethernet), snapshot length 2621
     10.244.2.14.59385 > 10.244.1.7.15008: Flags [S], cksum 0x192b (incorrect -> 0x7ab6), seq 1258817029, win 64240, options [mss 1460,sackOK,TS val 190200415 ecr 0,nop,wscale 7], length 0
 ```
 
-Checking the ztunnel logs will confirm the traffic is passing through the pod and rules are working, at this point the VIP is already translated to the pod endpoint and the HBONE connection setup on ztunnel.
+The ztunnel logs confirm that the traffic is passing through the pod and that the rules are working. At this point, the VIP is already translated to the pod endpoint and the HBONE connection is set up on the ztunnel.
 
 ```bash
 #ambient-worker:

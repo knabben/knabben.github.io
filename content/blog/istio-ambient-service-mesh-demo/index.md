@@ -15,13 +15,13 @@ featured = true   # shown on the home page
 +++
 ## Introduction
 
-In this post I will discourse about the new Istio Service Mesh architecture, without sidecar, the problem is solved with a very interesting approach a deep diving in these pieces can help out understand the underlying connections and design of each component and inner workings.
+In this post I will discuss the new Istio service mesh architecture, which works without sidecars. It solves the problem with a very interesting approach, and a deep dive into its pieces helps to understand the underlying connections, the design of each component and how they work inside.
 
-All the code is stored [here](https://github.com/knabben/tutorial-istio-sec/tree/main/3-istio-gw) as magefile target, PR are welcomed.
+All the code is stored [here](https://github.com/knabben/tutorial-istio-sec/tree/main/3-istio-gw) as magefile targets. PRs are welcome.
 
-The following architecture defines this example, having 2 services, `appA` and `appB`, where `appB` will be accessed from both the Gateway API and from `appA`. A Waypoint is added with `appB` service account, and `ztunnel` is reponsible to handle all the Layer 4 traffic.
+The following architecture defines this example, with 2 services, `appA` and `appB`, where `appB` will be accessed from both the Gateway API and `appA`. A Waypoint is added with the `appB` service account, and `ztunnel` is responsible for handling all the Layer 4 traffic.
 
-Istio-CNI component (daemonset) running on each Kubernetes worker node is responsible for redirecting application traffic to the zero-trust tunnel (ztunnel).
+The Istio-CNI component (a DaemonSet), running on each Kubernetes worker node, is responsible for redirecting application traffic to the zero-trust tunnel (ztunnel).
 
 {% <devlab.diagram id="istio-ambient-service-mesh-demo-diagram-1" label="How requests reach App B" description="The gateway and App A both go through the waypoint proxy, then through the ztunnel and istio-cni on App B's node. Dashed lines are the connections to istiod."> %}
 graph TD
@@ -49,13 +49,13 @@ graph TD
 
 ### Installing
 
-The first step is to install Kind and Istio on it, targets install the available addons as well (prometheus, grafana, jaeger, kiali). It’s required to increase fs.inotify parameters in the kernel on Kind, otherwise the waypoint wont come up. The steps are documented as follows:
+The first step is to install Kind and Istio on it. The targets install the available addons as well (Prometheus, Grafana, Jaeger, Kiali). You need to increase the fs.inotify parameters in the kernel for Kind, otherwise the waypoint won’t come up. The steps are documented as follows:
 
 ```bash
 $ INSTALL_KIND=y mage sm:install
 ```
 
-The following steps are codified automatically in the `sm:install` target, and work for documentation propose.
+The following steps are automated in the `sm:install` target, and are listed here for documentation purposes.
 
 ```bash
 $ kind create cluster --name ambient --config tutorial-istio-sec/3-istio-gw/specs/kind.yaml
@@ -68,7 +68,7 @@ $ docker exec ambient-worker sysctl -w fs.inotify.max_user_instances=1024
 $ docker exec ambient-worker sysctl -w fs.inotify.max_user_watches=1048576
 ```
 
-The target install MetalLB for Gateway API access.
+The target installs MetalLB for Gateway API access.
 
 ```bash
 $ kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.13.10/config/manifests/metallb-native.yaml
@@ -77,7 +77,7 @@ ipaddresspool.metallb.io/docker created
 l2advertisement.metallb.io/empty created
 ```
 
-Install Gateway API CRDs:
+Install the Gateway API CRDs:
 
 ```bash
 $ kubectl kustomize github.com/kubernetes-sigs/gateway-api/config/crd?ref=v0.6.2 -o /tmp/kustomized
@@ -87,7 +87,7 @@ customresourcedefinition.apiextensions.k8s.io/gateways.gateway.networking.k8s.io
 customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.io created
 ```
 
-Finally setup Istio ambient mode with debug flag enabled
+Finally, set up Istio in ambient mode with the debug flag enabled:
 
 ```bash
 $ istioctl install -y --set values.global.proxy.logLevel=debug -f tutorial-istio-sec/3-istio-gw/specs/istio.yaml
@@ -95,7 +95,7 @@ $ kubectl label namespace default istio.io/dataplane-mode=ambient
 namespace/default labeled
 ```
 
-As a last step install the otel addons
+As a last step, install the OTel addons:
 
 ```bash
 $ kubectl apply -f tutorial-istio-sec/3-istio-gw/specs/otel
@@ -103,7 +103,7 @@ $ kubectl apply -f tutorial-istio-sec/3-istio-gw/specs/otel
 
 ### The application
 
-The application with `appA` and `appB` are common `httpbin` Dockerfile.
+The `appA` and `appB` applications use a common `httpbin` Dockerfile.
 
 {{ <site.figure src="images/snap.png" alt="snap" /> }}
 
@@ -117,7 +117,7 @@ service/appb created
 deployment.apps/appb created
 ```
 
-Create a new global Gateway API and HTTP Route:
+Create a new global Gateway API and HTTPRoute:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1beta1
@@ -155,13 +155,13 @@ spec:
       port: 8000
 ```
 
-Apply the waypoint configuration only for the `appB` service account.
+Apply the waypoint configuration only for the `appB` service account:
 
 ```bash
 $ istioctl x -n default waypoint apply --service-account appb
 ```
 
-Test the proxy-config listener configuration for and route.
+Test the proxy-config listener and route configuration:
 
 ```bash
 $ istioctl proxy-config listener deploy/gateway-istio
@@ -178,13 +178,13 @@ http.80     appb.apifloripa.com.br:80     appb.opssec.in             /*         
             backend                       *                          /healthz/ready*
 ```
 
-Looking on Kiali IstioConfig it will be possible to see a few objects, converted as VirtualService and Istio Gateway autogenerated. The other option is to remove the Gateway from ambient and point to services inside of it.
+In the Kiali Istio Config view you can see a few objects, converted into autogenerated VirtualService and Istio Gateway resources. The other option is to remove the Gateway from ambient and point it to the services inside the mesh.
 
 {{ <site.figure src="images/gw.png" alt="gw" /> }}
 
 ### VirtualService and traffic control
 
-Create a new VirtualService adding a delay of 2s for .5 percent in the traffic.
+Create a new VirtualService that adds a delay of 2s to 50 percent of the traffic.
 
 ```text
 apiVersion: networking.istio.io/v1beta1
@@ -211,7 +211,7 @@ spec:
         host: appb
 ```
 
-Start requesting appb from `appA` and observe the latency introduced on half of the requests.
+Start requesting `appB` from `appA` and observe the latency introduced on half of the requests.
 
 ```bash
 $ while true; do curl http://appb:8000/headers -s -o /dev/null -w "%{http_code}\n"; date; done
@@ -233,7 +233,7 @@ $ while true; do curl http://appb:8000/headers -s -o /dev/null -w "%{http_code}\
 
 ### Authorization L7
 
-As a last exercise create a AuthorizationPolicy for the `appB` allowing only `appA` and the `gateway-istio` service account, perceive this is being binded in the waypoint proxy.
+As a last exercise, create an AuthorizationPolicy for `appB` allowing only `appA` and the `gateway-istio` service account. Notice that it is bound to the waypoint proxy.
 
 ```yaml
 apiVersion: security.istio.io/v1beta1
@@ -258,18 +258,18 @@ spec:
           - GET
 ```
 
-To test the authorization change remove SPIFFE ID `cluster.local/ns/default/sa/appa`
+To test the authorization change, remove the SPIFFE ID `cluster.local/ns/default/sa/appa`.
 
-Observe the graph for east-west traffic on Kiali, filtering by TCP is possible to see throughput of L4 requests and L7 metrics with HTTP status 403 in red the connection.
+Observe the graph for east-west traffic on Kiali. By filtering on TCP, you can see the throughput of the L4 requests and the L7 metrics, with HTTP status 403 shown in red on the connection.
 
 {{ <site.figure src="images/req.png" alt="req" /> }}
 
 ### Conclusion
 
 {% <devlab.callout type="warning"> %}
-Ambient mesh is still in ALPHA, so breaking changes are expected. Gateway API API is v1beta1. Kiali dashboard support is still WIP.
+Ambient mesh is still in alpha, so breaking changes are expected. The Gateway API is v1beta1. Kiali dashboard support is still a work in progress.
 {% </devlab.callout> %}
 
-The fact ztunnel with a decoupled proxy for Layer 7 is introduced on Ambient provide a service mesh setup with a much cleaner interface and components, giving less resource consumption and stable rules, excited to follow in the next steps and integrations provided by this procedure.
+With ztunnel and a decoupled Layer 7 proxy, Ambient provides a service mesh setup with a much cleaner interface and components, lower resource consumption and stable rules. I’m excited to follow the next steps and the integrations this approach makes possible.
 
-One of the great work being done is the replacement of iptables istio-cni rules to [eBFP upstream](https://www.solo.io/blog/ebpf-for-service-mesh/) what can definitely close this story with a golden key, and bump up this architecture to another level, maybe with 1.19?
+One piece of great work in progress is the replacement of the istio-cni iptables rules with [eBPF upstream](https://www.solo.io/blog/ebpf-for-service-mesh/). That would round off this story nicely and take the architecture to another level, maybe with 1.19?

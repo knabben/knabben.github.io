@@ -13,9 +13,9 @@ migrated_from = "https://knabben.github.io/old-site/2023/0630/"
 +++
 ## Introduction
 
-There was rewrite of the Layer 4 processing of Istio in [rust](https://istio.io/latest/blog/2023/rust-based-ztunnel/) This simplification in conjuntion with `Waypoint` Layer 7 made possible to decouple both capabilities allowing a more robust and straightfoward and faster implementation of a reverse proxy for sidecar removal, it is called ztunnel, and that’s the proxy, that offer a basic authorization layer 4 based on SPIFFE ID peer/service identification and encryption transparently.
+The Layer 4 processing of Istio was rewritten in [Rust](https://istio.io/latest/blog/2023/rust-based-ztunnel/). This simplification, in conjunction with the Layer 7 `Waypoint`, made it possible to decouple both capabilities, allowing a more robust, straightforward and faster reverse proxy that removes the need for sidecars. It is called ztunnel, and it transparently offers encryption and basic Layer 4 authorization, based on SPIFFE ID peer/service identification.
 
-After setting the ambient label in the default and listing the workloads:
+After setting the ambient label on the default namespace, list the workloads:
 
 ```bash
 $ kubectl label ns default istio.io/dataplane-mode=ambient
@@ -41,15 +41,15 @@ flowchart TD
     z15001a -->|HBONE mTLS| istioin
 {% </devlab.diagram> %}
 
-This is the flow when the `appa` sends a request to `appb`.
+This is the flow when `appa` sends a request to `appb`.
 
-Both IP addresses are part of the `ztunnel-pods-ips`, the packets from them are mark as `0x100/0x100` and as seen the traffic is sent via Geneve tunnel to `192.168.127.2` via `101` table, the TPROXY rules captures everything on this interface of the ztunnel and TPROXY (keeping the source IP) directly to localhost TCP `15001` where the ztunnel is listenning.
+Both IP addresses are part of `ztunnel-pods-ips`, and the packets from them are marked as `0x100/0x100`. As we have seen, the traffic is sent via the Geneve tunnel to `192.168.127.2` through table `101`. The TPROXY rules capture everything on this interface of the ztunnel and redirect it (keeping the source IP) directly to localhost TCP `15001`, where the ztunnel is listening.
 
-The destination is in another host where it receives the HBONE encapsuled packet on 15008 (pistioin), with the actual destination still being the pod in the mesh (`appb`). To read more about the [HBONE](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/http/upgrades#tunneling-tcp-over-http) tunnel.
+The destination is on another host, which receives the HBONE encapsulated packet on 15008 (pistioin), with the actual destination still being the pod in the mesh (`appb`). You can read more about the HBONE tunnel [here](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/http/upgrades#tunneling-tcp-over-http).
 
 A good overview of the flow is described [here](https://www.solo.io/blog/traffic-ambient-mesh-ztunnel-ebpf-waypoint/).
 
-For same node, we just access it directly rather than making a full network connection. We *could* apply this to all traffic, rather than just for destinations that are “captured” However, we would then get inconsistent behavior where only node-local pods have RBAC enforced.
+For the same node, we just access it directly rather than making a full network connection. We *could* apply this to all traffic, rather than just for destinations that are “captured”. However, we would then get inconsistent behavior where only node-local pods have RBAC enforced.
 
 ```rust
   if req.request_type == RequestType::DirectLocal && can_fastpath {
@@ -57,15 +57,15 @@ For same node, we just access it directly rather than making a full network conn
 
 ### xDS configuration
 
-Envoy discovery services and their corresponding APIs are referred to as xDS. Every configuration resource in the xDS API has a type associated with it. This information is transported over the xDS transport API, but uses a custom ambient-specific type.
+Envoy discovery services and their corresponding APIs are referred to as xDS. Every configuration resource in the xDS API has a type associated with it. The ztunnel configuration is transported over the xDS transport API, but uses a custom ambient-specific type.
 
-Can be fetched as:
+It can be fetched with:
 
 ```bash
 $ kubectl -n istio-system exec -it ztunnel-nnd8m -- curl http://localhost:15000/config_dump | jq .workloads
 ```
 
-`ambient-worker` and `appa`
+`ambient-worker` and `appa`:
 
 ```json
 {
@@ -91,7 +91,7 @@ $ kubectl -n istio-system exec -it ztunnel-nnd8m -- curl http://localhost:15000/
 }
 ```
 
-`ambient-worker2` and `appb` with an waypoint L7 gateway on xDS:
+`ambient-worker2` and `appb` with a waypoint L7 gateway on xDS:
 
 ```json
 {
@@ -121,7 +121,7 @@ $ kubectl -n istio-system exec -it ztunnel-nnd8m -- curl http://localhost:15000/
 
 ### Testing locally
 
-It’s possible to mock the xDS and start the ztunnel locally. After compiled, set the following parameters:
+It’s possible to mock the xDS and start the ztunnel locally. After compiling it, set the following parameters:
 
 ```bash
 source ./scripts/local.sh
@@ -136,7 +136,7 @@ Redirecting calls from UID 1001 to 15001
 Try: sudo -u iptables1 curl
 ```
 
-This will setup rules locally to redirect all traffic from the user `iptables1` to 15001 TCP, the outbound port from ztunnel, start the ztunnel using these parameters:
+This will set up rules locally to redirect all traffic from the user `iptables1` to TCP 15001, the outbound port of the ztunnel. Start the ztunnel using these parameters:
 
 ```text
  RUST_LOG=trace XDS_ADDRESS="" FAKE_CA="true" LOCAL_XDS_PATH=./examples/localhost.yaml  ./out/rust/debug/ztunnel
@@ -146,11 +146,11 @@ connection_window_size: 4194304
 frame_size: 1048576
 ```
 
-When the pod is on a different node a HBONE HTTP Connect overlay pool is created between both nodes. With the destination being the istionin port of the destination node:
+When the pod is on a different node, an HBONE HTTP CONNECT overlay pool is created between both nodes, with the pistioin port of the destination node as the destination:
 
 {{ <site.figure src="images/outbound.png" alt="outbound" /> }}
 
-The following piece of code illustrate this request via tunnel on `src/outbound.rs`:
+The following piece of code, from `src/outbound.rs`, illustrates this request via the tunnel:
 
 ```rust
     let mut connection = self.pi.pool.connect(pool_key.clone(), connect).await?;
@@ -189,11 +189,11 @@ The following piece of code illustrate this request via tunnel on `src/outbound.
     .await
 ```
 
-The other side receives the tunneled connection and forward to the actual pod:
+The other side receives the tunneled connection and forwards it to the actual pod:
 
 {{ <site.figure src="images/inbound.png" alt="inbound" /> }}
 
-For inbound (15008) the request is handled via `serve_connect [src/proxy/inbound.rs:249]` on each new connection on this port, it filters the Method:CONNECT (HBONE), fetch the workload with XDS, and apply any RBAC on L4 in the connection, if everything is ok `handle_inbound [src/proxy/inbound.rs:160]` starts a stream with `freebind_connection` and the actual destination, the stream/response is finally forwarded back through the tunnel and the caller.
+For inbound (15008), each new connection on this port is handled via `serve_connect [src/proxy/inbound.rs:249]`. It filters for Method:CONNECT (HBONE), fetches the workload with xDS, and applies any L4 RBAC to the connection. If everything is OK, `handle_inbound [src/proxy/inbound.rs:160]` starts a stream with `freebind_connection` and the actual destination. The stream/response is finally forwarded back through the tunnel to the caller.
 
 ```rust
    // inbound.rs : 195
@@ -220,7 +220,7 @@ For inbound (15008) the request is handled via `serve_connect [src/proxy/inbound
 
 ### Logging and metrics
 
-`ambient-worker` metrics scrapping from source `appa`:
+`ambient-worker` metrics scraped from the source `appa`:
 
 ```bash
 root@ztunnel-hq9lr:/# curl http://localhost:15020/metrics
@@ -280,7 +280,7 @@ istio_tcp_received_bytes_total{
     connection_security_policy="mutual_tls"} 2320
 ```
 
-Executing curl `http://appb:8000` passing traffic through the waypoint 10.244.1.10:
+Running curl on `http://appb:8000`, with the traffic passing through the waypoint 10.244.1.10:
 
 ```bash
 INFO outbound{id=c03cd45569f64624051f3ce1229fe0e4}: ztunnel::proxy::outbound: proxy to 10.96.101.203:8000 using HBONE via 10.244.1.10:15008 type ToServerWaypoint
@@ -297,7 +297,7 @@ INFO outbound{id=94b826c34ce67957114b48cd54eb231d}: ztunnel::proxy::outbound: pr
 INFO outbound{id=94b826c34ce67957114b48cd54eb231d}: ztunnel::proxy::outbound: complete dur=46.497344ms
 ```
 
-`ambient-worker-2` metrics receiving the requeset on `appb`:
+`ambient-worker-2` metrics when receiving the request on `appb`:
 
 ```bash
 # HELP istio_tcp_connections_opened The total number of TCP connections opened.
@@ -353,7 +353,7 @@ istio_tcp_connections_opened_total{
     connection_security_policy="mutual_tls"} 4
 ```
 
-Receiving from waypoint and forward to the pod IP:port
+Receiving from the waypoint and forwarding to the pod IP:port:
 
 ```bash
 INFO inbound{peer_ip=10.244.1.10 peer_id=spiffe://cluster.local/ns/default/sa/appb-istio-waypoint}: ztunnel::proxy::inbound: got CONNECT request to 10.244.2.4:80
