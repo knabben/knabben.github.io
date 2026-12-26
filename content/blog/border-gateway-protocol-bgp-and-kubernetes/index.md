@@ -9,7 +9,6 @@ tags = ["kubernetes", "networking", "bgp"]
 series = ["Kubernetes networking"]
 
 [extra]
-series_order = 2
 migrated_from = "https://knabben.github.io/old-site/2022/0610/"
 +++
 ## Introduction

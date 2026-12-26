@@ -9,7 +9,6 @@ tags = ["kubernetes", "windows"]
 series = ["Windows on Kubernetes"]
 
 [extra]
-series_order = 2
 migrated_from = "https://knabben.github.io/old-site/2024/0104/"
 featured = true   # shown on the home page
 +++

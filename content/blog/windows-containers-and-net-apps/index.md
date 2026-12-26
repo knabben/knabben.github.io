@@ -9,7 +9,6 @@ tags = ["kubernetes", "windows", "dotnet"]
 series = ["Windows on Kubernetes"]
 
 [extra]
-series_order = 3
 migrated_from = "https://knabben.github.io/old-site/2023/0330/"
 +++
 ## Introduction

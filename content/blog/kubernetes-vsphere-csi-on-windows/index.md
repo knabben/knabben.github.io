@@ -9,7 +9,6 @@ tags = ["kubernetes", "windows", "vsphere", "storage"]
 series = ["Windows on Kubernetes"]
 
 [extra]
-series_order = 4
 migrated_from = "https://knabben.github.io/old-site/2024/0201/"
 +++
 {{ <site.image src="images/sea-sea5.png" alt="tainha" width={230} /> }}

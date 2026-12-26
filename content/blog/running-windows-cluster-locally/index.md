@@ -9,7 +9,6 @@ tags = ["kubernetes", "windows"]
 series = ["Windows on Kubernetes"]
 
 [extra]
-series_order = 1
 migrated_from = "https://knabben.github.io/old-site/2023/1230/"
 +++
 {{ <site.image src="images/sea-sea6.png" alt="tainha" width={230} /> }}

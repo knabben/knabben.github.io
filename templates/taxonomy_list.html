@@ -12,14 +12,16 @@
   </header>
   {% if is_series %}
   <section class="blog-grid" aria-labelledby="taxonomy-title">
-    {% for term in terms %}
+    {#- Series in order of their first post, oldest first (Zola sorts terms by name). -#}
+    {% set by_date = [] %}
+    {% for term in terms %}{% set opener = term.pages | sort(attribute="date") | first %}{% set_global by_date = [...by_date, {"date": opener.date, "term": term}] %}{% endfor %}
+    {% for entry in by_date | sort(attribute="date") %}
+    {% set term = entry.term %}
     {% set parts = term.pages | sort(attribute="date") %}
-    {% set oldest = parts | first %}
-    {% set newest = parts | last %}
-    {% set from = oldest.date | date(format="%Y") %}
-    {% set to = newest.date | date(format="%Y") %}
-    {% if oldest.extra.series_order is defined %}{% set parts = parts | sort(attribute="extra.series_order") %}{% endif %}
     {% set first = parts | first %}
+    {% set last = parts | last %}
+    {% set from = first.date | date(format="%Y") %}
+    {% set to = last.date | date(format="%Y") %}
     <article class="blog-card">
       <div class="blog-card-body">
         <p class="site-eyebrow">{{ parts | length }} parts · {{ from }}{% if to != from %} – {{ to }}{% endif %}</p>

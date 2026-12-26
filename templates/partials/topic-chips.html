@@ -7,7 +7,11 @@
     {% for topic in topics %}
     <li><a class="site-chip" href="{{ get_taxonomy_url(kind='tags', term=topic.tag, lang=lang) | safe }}">{{ topic.label }}</a></li>
     {% endfor %}
-    {% for term in series.items %}
+    {#- Series in order of their first post, oldest first (Zola sorts terms by name). -#}
+    {% set by_date = [] %}
+    {% for term in series.items %}{% set opener = term.pages | sort(attribute="date") | first %}{% set_global by_date = [...by_date, {"date": opener.date, "term": term}] %}{% endfor %}
+    {% for entry in by_date | sort(attribute="date") %}
+    {% set term = entry.term %}
     <li><a class="site-chip site-chip-series" href="{{ term.permalink | safe }}"><span class="site-chip-kind">Series</span> {{ term.name }}</a></li>
     {% endfor %}
   </ul>
