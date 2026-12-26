@@ -1,5 +1,7 @@
 {#- Site override: an action with `icon` renders as a plain icon link, with the
-    label as its accessible name; without one it stays the theme's button. -#}
+    label as its accessible name; without one it stays the theme's button. Also
+    prints a block's optional `summary` line above the actions. -#}
+{% if block.summary | default(value="") %}<p class="site-hero-summary">{{ block.summary }}</p>{% endif %}
 {% if actions %}<div class="hero-actions">
 {% for action in actions %}
 {% if not action.path | default(value="") or not action.label | default(value="") %}{{ throw(message="Landing actions require label and path.") }}{% endif %}

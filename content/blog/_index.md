@@ -1,6 +1,6 @@
 +++
 title = "Blog"
-description = "Notes on Kubernetes and AI."
+description = "Deep dives on Kubernetes networking, OCI containers, service mesh, distributed systems and AI."
 sort_by = "date"
 paginate_by = 7   # one lead post + three rows of two
 generate_feeds = true

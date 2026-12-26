@@ -2,7 +2,7 @@
 base_url = "https://knabben.github.io"
 title = "Hydrated"
 author = "Amim Knabben"   # named as the author in the feeds
-description = "Notes on Kubernetes and AI."
+description = "Deep dives on Kubernetes networking, OCI containers, service mesh, distributed systems and AI."
 default_language = "en"
 theme = "devlab-theme"
 

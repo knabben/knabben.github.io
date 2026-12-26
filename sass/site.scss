@@ -307,8 +307,8 @@ h2 {
 
 .site-section-title {
   margin: 0;
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  letter-spacing: -0.03em;
+  font-size: clamp(1.625rem, 2.6vw, 2rem);
+  letter-spacing: -0.025em;
 }
 
 // Work: a quiet timeline, period in mono on the left, hairline dividers
@@ -430,12 +430,29 @@ h2 {
 }
 
 // ---- Home page, decluttered ----
-// Hero: headline, one line, two buttons, lots of air.
+// Hero: name, bio line, what the blog covers, and a way in. Short enough that
+// the featured cards show on the first screen.
 .hero-wide {
   display: grid;
   place-items: center;
-  min-block-size: min(72vh, 46rem);
-  padding-block: clamp(6rem, 14vw, 11rem) clamp(5rem, 10vw, 8rem);
+  padding-block: clamp(3.5rem, 7vw, 6rem) clamp(3.5rem, 6vw, 5rem);
+}
+
+.site-hero-summary {
+  max-inline-size: 56ch;
+  margin: 0 auto var(--space-8);
+  color: var(--color-fg);
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+@media (min-width: 761px) {
+  .hero-actions .button {
+    margin-inline-end: var(--space-3);
+  }
 }
 
 .hero-description {
