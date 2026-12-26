@@ -13,15 +13,15 @@ migrated_from = "https://knabben.github.io/old-site/2021/1017/"
 +++
 ## Introduction
 
-This post will introduce and detail the windows userspace mode on kube-proxy, the code walkthrough provided here has the goal to clarify the event based architecture of kube-proxy, and bring attention to how this component watches and reacts for events happening on Services and Endpoints API objects. This component goal is to proxy and load-balance the traffic to a binded IP/PORT pair across different backend services. Read more about Kube-Proxy in the official docs \[1\].
+This post introduces and details the Windows userspace mode of kube-proxy. The code walkthrough aims to clarify the event-based architecture of kube-proxy, and to show how this component watches and reacts to events on the Services and Endpoints API objects. The goal of this component is to proxy and load-balance the traffic sent to a bound IP/PORT pair across different backend services. Read more about kube-proxy in the official docs \[1\].
 
 ### Windows Isolation Modes
 
-Windows offer two distinct modes of runtime isolation: processes and hyper-v. We are using `process` since Kubernetes currently does not support running Windows containers with Hyper-V isolation. \[2\]
+Windows offers two distinct modes of runtime isolation: process and Hyper-V. We are using `process`, since Kubernetes currently does not support running Windows containers with Hyper-V isolation. \[2\]
 
-According \[3\], this is the default isolation mode provided for containers on Windows and the architecture of process isolation is similar to what you have when running containers on Linux os. All containers use the same shared kernel. The process isolation providers a lightweight runtime for containers (compared to hyper-v isolation) and offers a great density of deployment, better performance and lower spin-up time.
+According to \[3\], this is the default isolation mode for containers on Windows, and the architecture of process isolation is similar to what you have when running containers on Linux. All containers use the same shared kernel. Process isolation provides a lightweight runtime for containers (compared to Hyper-V isolation) and offers greater deployment density, better performance and lower spin-up time.
 
-The setup is using the `sig-windows-dev-tools` with the `Antrea CNI on 1.3.0`
+The setup uses `sig-windows-dev-tools` with the `Antrea CNI on 1.3.0`.
 
 ### Kube-proxy and Networking model
 
@@ -32,38 +32,38 @@ In short, networking in Kubernetes has the following challenges to overcome:
 - Pod-to-Service and External-to-Service communication: Handled by Service API objects, communication is dependent on the underlying network implementation. We will cover this later in this section.
 - Automation of networking setup by kubelet when a new Pod is created: Handled by Container Network Interface (CNI) plugins. We will cover this in the next section.
 
-Kube-proxy handles the pod and external to service requests part.
+Kube-proxy handles the pod-to-service and external-to-service part.
 
 ## Kube-Proxy Windows Modes
 
-For Windows, two modes are supported, winuserspace, used by CNIs like Antrea, and deprecated, since it’s the most simple, this will be the initial one and will give the not familiar reader a better overview of the kube-proxy model.
+For Windows, two modes are supported. The first is winuserspace, which is deprecated and used by CNIs like Antrea. Since it’s the simplest, we start with it, to give readers who are not familiar with kube-proxy a better overview of the model.
 
-The second mode is the Windows kernel mode, used by Project Calico, this is more complex, and uses the Golang SHIM for HCN (Host Compute Network) service API, and is the recommended mode for Windows. This indeed is the coolest part and it’s coming next, stay tuned.
+The second is the Windows kernel mode, used by Project Calico. It is more complex, uses the Go shim for the HCN (Host Compute Network) service API, and is the recommended mode for Windows. This is the coolest part and it’s coming next, stay tuned.
 
 ## Kubernetes and Kube-proxy
 
 {{ <site.figure src="images/bootstrap.jpg" alt="bootstrap" /> }}
 
-This initial workflow introduces the initial path of Event handler registering and Service/Endpoint listeners and watchers, the black box shows the binary called. The initial `cli.Run` is the beginning of `spf13/cobra` command integration with Kube-proxy, the function `NewProxyCommand` returns the base `cobra.Command` and the `Options` object is used to:
+This workflow shows the initial path of registering event handlers and the Service/Endpoint listeners and watchers; the black box shows the binary called. The initial `cli.Run` is the beginning of the `spf13/cobra` command integration with kube-proxy. The function `NewProxyCommand` returns the base `cobra.Command`, and the `Options` object is used to:
 
-1. Complete() - Load the configuration from the file if it exists and set all default parameters.
-2. Validate() - Validate the field values based on pre-defined API logic.
+1. Complete() - Load the configuration from the file, if it exists, and set all default parameters.
+2. Validate() - Validate the field values based on predefined API logic.
 3. Run() - Real deal.
 
-Initially the `NewProxyServer` call returns a `proxyServer` object based in the operating system and parameters passed via args, this will allow the user get the correct mode settings, for Linux, userspace, ipvs and iptables are available. For Windows as already said, it exists userspace and kernelspace.
+Initially, the `NewProxyServer` call returns a `proxyServer` object based on the operating system and the parameters passed via args. This gives the user the correct mode settings: for Linux, userspace, ipvs and iptables are available; for Windows, as already said, there are userspace and kernelspace.
 
-This is set at compilation time using the `_windows` prefix compiling our files selected for this OS. The core and central object here is the `proxyServer.proxier` one, it is fetch as an instance from `winuserspace.Proxier` and filtered on `server_windows.go:winuserspace.NewProxier(...)`, in our case.
+This is set at compilation time, using the `_windows` prefix to select the files compiled for this OS. The core object here is `proxyServer.proxier`. In our case, it is created as an instance of `winuserspace.Proxier` in `server_windows.go:winuserspace.NewProxier(...)`.
 
-This main loop on `runLoop` only run the `ProxyServer.Run()` in a goroutine and listen for an errorChannel to finalize the infinite loop of the main goroutine.
+The main loop, in `runLoop`, only runs `ProxyServer.Run()` in a goroutine and listens on an errorChannel to end the infinite loop of the main goroutine.
 
-This bootstrap process is similar to all different services and operating systems. And the `ProxyServer` run do a few interesting things:
+This bootstrap process is similar across all the different services and operating systems. When it runs, the `ProxyServer` does a few interesting things:
 
 - Starts the oomAdjuster
-- serveHealthz and serveMetrics
-- conntracker (nil for windows)
-- Create configs (watchers for services and endpoints/endpointslices)
+- Starts serveHealthz and serveMetrics
+- Sets up the conntracker (nil for Windows)
+- Creates the configs (watchers for services and endpoints/endpointslices)
 
-This is a very important part, since at this point we are going to start the register of the internal proxies service/endpoint handling functions to Kubernetes objects events. More details in the next section.
+This is a very important part, since at this point we start registering the internal proxy’s service/endpoint handling functions for Kubernetes object events. More details in the next section.
 
 ```go
 	serviceConfig := config.NewServiceConfig(informerFactory.Core().V1().Services(), s.ConfigSyncPeriod)
@@ -77,13 +77,13 @@ This is a very important part, since at this point we are going to start the reg
 	} 
 ```
 
-Finally, it starts the SyncLoop of the Proxier in the end of the function:
+Finally, it starts the SyncLoop of the Proxier at the end of the function:
 
 ```go
 	go s.Proxier.SyncLoop()
 ```
 
-The `SyncLoop` method, it’s normally heavily used on other modes, but winuserspace, it’s only used to clean stale affinity sessions, the ones not used by the TTL setting.
+The `SyncLoop` method is normally used heavily in other modes. In winuserspace, it’s only used to clean up stale affinity sessions, the ones past the TTL setting.
 
 ```go
 	if int(time.Since(affinity.lastUsed).Seconds()) >= state.affinity.ttlSeconds {
@@ -91,7 +91,7 @@ The `SyncLoop` method, it’s normally heavily used on other modes, but winusers
 
 ### Services and Endpoints informers
 
-To understand what the functionality is being implemented here. This was extracted from the official docs \[4\]:
+To understand what is being implemented here, this was extracted from the official docs \[4\]:
 
 In this (legacy) mode, kube-proxy watches the Kubernetes control plane for the addition and removal of Service and Endpoint objects. For each Service it opens a port (randomly chosen) on the local node. Any connections to this “proxy port” are proxied to one of the Service’s backend Pods (as reported via Endpoints). kube-proxy takes the SessionAffinity setting of the Service into account when deciding which backend Pod to use.
 
@@ -101,11 +101,11 @@ By default, kube-proxy in userspace mode chooses a backend via a round-robin alg
 
 {{ <site.figure src="images/listener.png" alt="list" /> }}
 
-Starting the fun. From the green boxes, we can see the `proxier` is registered on both `serviceConfig` and `endpointsConfig`, providing an informer on `Add`, `Update`, `Delete` for both objects. The further connection starts on the pink boxes with `On*Add/Update/Delete`.
+Now the fun starts. From the green boxes, we can see the `proxier` is registered on both `serviceConfig` and `endpointsConfig`, providing an informer on `Add`, `Update`, `Delete` for both objects. The rest of the flow starts in the pink boxes with `On*Add/Update/Delete`.
 
 #### Services
 
-The more important methods here are the `mergeService` and `unmergeService`, basically they are responsible to start and remove the listeners and bind/forward the connections to the backends in a round-robin fashion.
+The most important methods here are `mergeService` and `unmergeService`. Basically, they are responsible for starting and removing the listeners, and for forwarding the connections to the backends in a round-robin fashion.
 
 ```go
 // OnServiceAdd is called whenever creation of new service object
@@ -128,7 +128,7 @@ func (proxier *Proxier) OnServiceDelete(service *v1.Service) {
 }
 ```
 
-The concept here is the `ServicePortPortalName`, when a new service is added the `proxier.addServicePortPortal` is called, starting the listener for the new service using the `netsh` tools:
+The concept here is the `ServicePortPortalName`. When a new service is added, `proxier.addServicePortPortal` is called, starting the listener for the new service using the `netsh` tools:
 
 ```go
 	args := proxier.netshIPv4AddressAddArgs(serviceIP)
@@ -139,17 +139,17 @@ The concept here is the `ServicePortPortalName`, when a new service is added the
 	}
 ```
 
-A new `ProxySocket` listens the proto/port and waits in a `ProxyLoop`, the `tcp.Accept()` blocks until an incoming connections comes, the `tryConnect` finds the `loadbalancer.NextEndpoint` available in the round-robin and bumps the index for the next in the list, this method is still reponsible to handle the affinity logic if this is set. a `net.DialTimeout` is executed in the endpoint returning the connection object. In the final step, bytes are copied across both connections.
+A new `ProxySocket` listens on the proto/port and waits in a `ProxyLoop`. `tcp.Accept()` blocks until an incoming connection arrives, then `tryConnect` finds the `loadbalancer.NextEndpoint` available in the round-robin and bumps the index for the next in the list. This method is also responsible for handling the affinity logic, if it is set. A `net.DialTimeout` is executed on the endpoint, returning the connection object. In the final step, bytes are copied across both connections.
 
 ```go
 go proxyTCP(inConn.(*net.TCPConn), outConn.(*net.TCPConn))
 ```
 
-`UnmergeServices` does the opposite and calls `closeServicePortPortal`, stopping the connections and cleaning up the interfaces with `netsh` commands.
+`UnmergeServices` does the opposite: it calls `closeServicePortPortal`, stopping the connections and cleaning up the interfaces with `netsh` commands.
 
 #### Endpoints
 
-There’s no `Endpointslices` for this mode, so the logic is kind of simple here An internal list of endpoints/services are kept on Kube-proxy, they are used when a service connection is made, and merged on changes in the endpoint slice. A `balancerState` struct is kept internally for each service.
+There’s no `Endpointslices` support in this mode, so the logic is fairly simple here. Kube-proxy keeps an internal list of endpoints/services, which is used when a service connection is made, and merged when the endpoints change. A `balancerState` struct is kept internally for each service.
 
 ```go
 // LoadBalancerRR is a round-robin load balancer.
@@ -165,18 +165,18 @@ type balancerState struct {
 }
 ```
 
-Adding a new endpoint updates the internal affinity mapping and saves the new endpoints in the correct balancer states, shuffling the list of endpoints and resetting the index, for update the logic is similar and guarantee the merge.
+Adding a new endpoint updates the internal affinity mapping and saves the new endpoints in the correct balancer state, shuffling the list of endpoints and resetting the index. The logic for updates is similar and guarantees the merge.
 
 ```go
 	state.endpoints = util.ShuffleStrings(newEndpoints)
 	state.index = 0
 ```
 
-To delete this list of endpoints the service balancer endpoints list is emptied.
+To delete this list of endpoints, the service balancer’s endpoint list is emptied.
 
 ## Conclusion
 
-These two flows allow Kube-Proxy on Windows to work and thus live up to it’s proxy terminology. More advanced, reliable and faster techniques are implemented outside the userland, so when using this keep in mind the userspace are deprecated and their use still happens in very specific occasions.
+These two flows allow kube-proxy to work on Windows and live up to its proxy name. More advanced, reliable and faster techniques are implemented outside userland, so keep in mind that the userspace mode is deprecated and is only used in very specific cases.
 
 ## References
 

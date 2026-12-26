@@ -15,21 +15,21 @@ first_published = "https://www.linkedin.com/pulse/distributed-transactions-amim-
 
 We have reviewed how a transaction is treated on a single-node setup. Now, what happens when a transaction spans multiple nodes? Imagine a transaction that needs to update several shards in a distributed database, or a global secondary index where the index entry might reside on a different node than the primary data. This scenario is known as a **distributed transaction**, and ensuring *atomicity* across nodes introduces an entirely new set of challenges.
 
-On a single node, atomicity is typically handled by the storage engine. Atomicity hinges on a single durable event: the commit record being appended to the write-ahead log. Once that record is fsync'd, the transaction is committed. This order ensures that either all changes appear or none do, preserving the *all-or-nothing* guarantee. In a distributed transaction, however, determining whether a transaction has truly committed is far less straightforward. Simply sending a commit request to each node and letting them commit independently is not enough. Some nodes might successfully commit while others might fail, leading to an inconsistent state.
+On a single node, atomicity is typically handled by the storage engine. It hinges on a single durable event: the commit record being appended to the write-ahead log. Once that record is fsync'd, the transaction is committed. This order ensures that either all changes appear or none do, preserving the *all-or-nothing* guarantee. In a distributed transaction, however, determining whether a transaction has truly committed is far less straightforward. Simply sending a commit request to each node and letting them commit independently is not enough. Some nodes might successfully commit while others might fail, leading to an inconsistent state.
 
-Parallel and distributed databases both rely on multiple nodes, each of which can fail independently. However, a key difference is that distributed databases typically incur much higher remote-access latency and lower bandwidth than parallel databases, where all nodes reside within the same data center. While issues like network partitions and message delays are less common within a single data center, they are still possible, especially across geographically dispersed sites. Regardless, transaction processing must handle these failures correctly whenever they arise.
+Parallel and distributed databases both rely on multiple nodes, each of which can fail independently. A key difference is that distributed databases typically incur much higher remote-access latency and lower bandwidth than parallel databases, where all nodes reside within the same data center. Network partitions and message delays are less common within a single data center than across geographically dispersed sites, but they are still possible. Regardless, transaction processing must handle these failures correctly whenever they arise.
 
-A better approach for this scenario is to ensure that the nodes involved in a transaction either all commit or all abort and to prevent a mixture of the two. Achieving this is known as the atomic commitment problem, and mechanisms have been implemented to address it.
+A better approach is to ensure that the nodes involved in a transaction either all commit or all abort, never a mixture of the two. Achieving this is known as the atomic commitment problem, and several mechanisms address it.
 
 ## Two-Phase Commits
 
 To ensure atomicity, all nodes on which a transaction T is executed must agree on the final outcome. T must either commit at all nodes or abort at all nodes.
 
-To ensure this property, T's transaction coordinator must execute a commit protocol. Among the simplest and most widely used commit protocols is the two-phase commit protocol (2PC), an algorithm for achieving atomic transaction commit across multiple nodes. It is a classic algorithm in distributed databases. Some databases use 2PC internally, while applications can access it through XA transactions, such as those supported by the Java Transaction API, or via WS-AtomicTransaction for SOAP-based web services.
+To ensure this property, T's transaction coordinator must execute a commit protocol. Among the simplest and most widely used is the two-phase commit protocol (2PC), a classic algorithm in distributed databases for achieving atomic transaction commit across multiple nodes. Some databases use 2PC internally, while applications can access it through XA transactions, such as those supported by the Java Transaction API, or via WS-AtomicTransaction for SOAP-based web services.
 
 2PC introduces a new component absent from single-node transactions: the **coordinator** (or transaction manager), which oversees the distributed transaction alongside the participants. The coordinator is often implemented as a library within the same application that requests the transaction, but it can also be a separate process or service, or a built-in system within the database.
 
-2PC (Two-Phase Commit) is necessary because of **sharding**: data is split across multiple nodes; row A might live on node 1, row B on node 2, each holding part of the dataset. When a transaction spans both, it needs an atomic commit across all involved nodes. This creates the unanimity problem: every participant must agree to commit, or the transaction is aborted. That’s what 2PC solves.
+2PC is necessary because of **sharding**: data is split across multiple nodes; row A might live on node 1, row B on node 2, each holding part of the dataset. When a transaction spans both, it needs an atomic commit across all involved nodes. This creates the unanimity problem: every participant must agree to commit, or the transaction is aborted. That’s what 2PC solves.
 
 {{ <site.figure src="images/two-phase-commit.gif" alt="Sequence diagram: the coordinator sends prepare T to nodes N1 and N2, both answer ready T, then the coordinator sends commit T and both nodes commit" caption="Two-Phase Commit workflow" /> }}
 
@@ -73,7 +73,7 @@ COMMIT; // 2PC a
 SET tracing = off;
 ```
 
-Check the tracing related to the 2PC and sharding procedure; select the tracing:
+Check the traces related to the 2PC and sharding procedure by selecting from the trace:
 
 ```sql
 > SELECT age, operation, message
@@ -87,9 +87,9 @@ WHERE message NOT ILIKE '%SHOW %'                 -- SHOW database / SYNTAX / ST
 ORDER BY age;
 ```
 
-Table **104** = accounts, primary index **1** and ids **1-r85**, **2-r83**, **3-r84** and keys /Table/104/1/{1,2,3}/0.
+Table **104** = accounts, primary index **1**, with ids **1-r85**, **2-r83**, **3-r84** and keys /Table/104/1/{1,2,3}/0.
 
-Repeats identically for id=1 (range r85), id=2 (range r83), id=3 (range r84).
+This repeats identically for id=1 (range r85), id=2 (range r83), id=3 (range r84).
 
 ```text
 1) Three UPDATEs: locking READ + BUFFERED write (NO consensus yet)
@@ -117,7 +117,7 @@ For id=1
 -- the write is NOT sent to KV. It sits in the gateway write buffer. Nothing is replicated. No transaction record exists yet.
 ```
 
-Commit Phase in one batched flush, parallel commit with consensus:
+The commit phase in one batched flush, a parallel commit with consensus:
 
 ```text
 2.1) txn coordinator send | flushing 3 buffered requests in batch: Put [/Table/104/1/1/0], Put [/Table/104/1/2/0], Put [/Table/104/1/3/0], EndTxn(commit) [/Min], [txn: e146239f]
@@ -146,11 +146,11 @@ One round of consensus, then return. Everything after is off the critical path.
 
 ## The need for 2PC and Consensus
 
-A widely recognized issue with two-phase commit is that it **blocks**. After all participants have voted to commit, but before the coordinator announces the decision, the system enters a delicate state. If the coordinator crashes during this window, the outcome of the transaction becomes unknowable for the other nodes, so they can’t commit or abort. This stalls the transaction and any others that conflict with it; a stuck participant can hold its hold indefinitely, stalling a pileup.
+A widely recognized issue with two-phase commit is that it **blocks**. After all participants have voted to commit, but before the coordinator announces the decision, the system enters a delicate state. If the coordinator crashes during this window, the outcome of the transaction becomes unknowable for the other nodes, so they can’t commit or abort. This stalls the transaction and any others that conflict with it; a stuck participant can hold its locks indefinitely, causing a pileup.
 
-Databases like CockroachDB layer 2PC atop a **consensus** protocol, making transaction state and write intents just as resilient and highly available as the rest of the system. In CockroachDB, both the transaction record and write intents are replicated, ensuring durability even in the event of failures. It works because 2PC and consensus are solving two different agreement problems with bars for success:
+Databases like CockroachDB layer 2PC atop a **consensus** protocol, making transaction state and write intents just as resilient and highly available as the rest of the system. In CockroachDB, both the transaction record and write intents are replicated, ensuring durability even in the event of failures. It works because 2PC and consensus are solving two different agreement problems, with different bars for success:
 
-- **Sharding / 2PC**: participants hold *different* data; each is **essential** and requires **ALL** and unanimity. One participant unable to commit = whole transaction aborts. This only applies when the transaction goes multi-range.
+- **Sharding / 2PC**: participants hold *different* data; each is **essential**, so **ALL** must agree. One participant unable to commit = the whole transaction aborts. This only applies when the transaction goes multi-range.
 - **Replication / Raft**: participants hold *copies of the same* data; each copy is redundant; only a **majority** is needed to form a quorum. A minority failing is fine; the majority still holds the data.
 
 So CockroachDB runs both at once: 2PC *across* the ranges, Raft *within* each range. Different data needs everyone; copies of the same data need only a majority.

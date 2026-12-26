@@ -14,7 +14,7 @@ migrated_from = "https://knabben.github.io/old-site/2022/0712/"
 +++
 ## Introduction
 
-This post will be quick one to show how build a hybrid cluster using ClusterClass.
+This will be a quick post to show how to build a hybrid cluster using ClusterClass.
 
 The idea behind ClusterClass is simple: define the shape of your cluster once, and reuse it many times, abstracting the complexities and the internals of a Kubernetes cluster [away](https://kubernetes.io/blog/2021/10/08/capi-clusterclass-and-managed-topologies/).
 
@@ -24,35 +24,35 @@ From the original CAEP: Cluster API does not expose a native way to provision mu
 
 ### Regular CAPI spec
 
-In the normal spec you define a Cluster and AWSCluster objects.
+In the normal spec, you define Cluster and AWSCluster objects.
 
 {{ <site.figure src="images/reg-cluster.png" alt="reg cluster" /> }}
 
-The KCP points to the infrastructure being it an AWSMachineTemplate and definitions of the join.
+The KCP points to the infrastructure, in this case an AWSMachineTemplate, and holds the join definitions.
 
 {{ <site.figure src="images/reg-kubeadmcp.png" alt="reg-kubeadm" /> }}
 
-The last piece and it’s kind of detached from the cluster are the machinedeployments, what here can be created as different objects, and the node-pool is lost when translate for the cli.
+The last piece, somewhat detached from the cluster, is the MachineDeployments. They can be created as separate objects, and the node pool concept is lost when translated to the CLI.
 
 {{ <site.figure src="images/reg-md.png" alt="reg-md" /> }}
 
-One other bad issue, is the lack of reuse of these MD objects on different clusters.
+Another issue is that these MD objects can’t be reused on different clusters.
 
 ### ClusterClass CAPI spec
 
-Looking the objects modeling it’s very clear how beneficial these setups can be.
+Looking at the object model, it’s very clear how beneficial this setup can be.
 
-The ClusterClass object allow you to define a workers with a few machineDeployments specs, meaning a CC can have as many MD definitions as you want, and as you can see not necessary be used on your cluster.
+The ClusterClass object allows you to define workers with a few machineDeployments specs. A CC can have as many MD definitions as you want and, as you can see, not all of them have to be used in your cluster.
 
 {{ <site.figure src="images/cc-cc.png" alt="cc" /> }}
 
-Managed topologies let you start the ClusterClass, so it’s possible to have as many cluster with the similar topology using a few reusable templates.
+Managed topologies let you instantiate the ClusterClass, so it’s possible to have as many clusters with a similar topology as you want, using a few reusable templates.
 
 {{ <site.image src="images/cc-cluster.png" alt="ccc" /> }} NOTE: The API is still in alpha.
 
 ### Generating the spec
 
-Right now clusterctl generate yaml can be used with a few templates available, you can pass the values as environment variables and envsubst will replace the values there.
+Right now, `clusterctl generate yaml` can be used with a few available templates. You can pass the values as environment variables, and envsubst will replace them in the template.
 
 ```bash
 $ CLUSTER_NAME=capa \
@@ -66,7 +66,7 @@ clusterctl generate yaml \
 $ kubectl apply -f cluster.yaml
 ```
 
-Inside the specs you start with the Cluster object that is defined as follows, topology has a class (ClusterClass reference), a controlPlane and worker fields.
+The specs start with the Cluster object, defined as follows. The topology has class (the ClusterClass reference), controlPlane and workers fields.
 
 ```yaml
 apiVersion: cluster.x-k8s.io/v1beta1
@@ -90,7 +90,7 @@ spec:
         replicas: 1
 ```
 
-The CC definition is a little longer and as you can see follows the same controlPlane, infrastructure and workers references for templates.
+The CC definition is a little longer and, as you can see, follows the same controlPlane, infrastructure and workers references for templates.
 
 ```yaml
 apiVersion: cluster.x-k8s.io/v1beta1
@@ -119,7 +119,7 @@ spec:
             kind: AWSMachineTemplate
 ```
 
-It’s possible to dry run the objects that are going to be created or modified, the output
+It’s possible to dry-run the objects that are going to be created or modified. The output:
 
 ```bash
 $ clusterctl alpha topology plan -f cluster.yaml -o out
@@ -167,19 +167,19 @@ In this case we set the `spec.template.spec.region` field of the AWSClusterTempl
 
 #### Install the CNI
 
-The CNI can be installed via ClusterResourceSet, as the template generated, in this example I installed manually.
+The CNI can be installed via ClusterResourceSet, like the generated template. In this example I installed it manually.
 
 ```bash
 $ clusterctl get kubeconfig capa > capa.config
 kubectl --kubeconfig=capa.config apply -f https://docs.projectcalico.org/v3.21/manifests/calico.yaml
 ```
 
-Now you are running a full unmanaged AWS workload cluster setup in less than 5 minutes.
+Now you are running a full unmanaged AWS workload cluster, set up in less than 5 minutes.
 
 ### Conclusion
 
-The evolution of the CAPI project and providers are impressive, as [noted](https://www.youtube.com/watch?v=KzYV-fJ_wH0) things are only starting, and features like CC brings more powerful to these controllers. Multi cloud centric management is a must on 2022, CAPI is one of the projects that definitely will help on it.
+The evolution of the CAPI project and its providers is impressive. As [noted](https://www.youtube.com/watch?v=KzYV-fJ_wH0), things are only starting, and features like CC bring more power to these controllers. Multi-cloud management is a must in 2022, and CAPI is one of the projects that will definitely help with it.
 
-If you want to learn more about the feature watch the [TGIK 178: ClusterAPI - ClusterClass & Managed Topologies](https://www.youtube.com/watch?v=U9CDND0nzRI)
+If you want to learn more about the feature, watch [TGIK 178: ClusterAPI - ClusterClass & Managed Topologies](https://www.youtube.com/watch?v=U9CDND0nzRI).
 
-If you are interested on multi-OS in general check out this [Antrea Live](https://www.youtube.com/watch?v=Z_1dI-yR_Fw) and send a DM
+If you are interested in multi-OS in general, check out this [Antrea Live](https://www.youtube.com/watch?v=Z_1dI-yR_Fw) and send me a DM.

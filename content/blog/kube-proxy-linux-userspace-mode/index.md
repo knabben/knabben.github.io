@@ -13,15 +13,15 @@ migrated_from = "https://knabben.github.io/old-site/2021/1127/"
 +++
 ## Introduction
 
-The following post continues a deep dive into kube-proxy modes, taking another approach to tackle the complexity that lies on this kind of system, loop diagrams are an interesting one, and we have used this to analyze the information flow in the Windows userspace mode. To have another holistic view of the entire mode and understand how these parts are interconnected can be a hard task in distributed systems, this is true not only for systems running on different machines, but for ones with parallel and concurrent mechanisms as well.
+This post continues the deep dive into kube-proxy modes, with another approach to tackling the complexity of this kind of system. Loop diagrams are an interesting one, and we used them to analyze the information flow in the Windows userspace mode. Getting a holistic view of an entire mode and understanding how its parts are interconnected can be a hard task in distributed systems. This is true not only for systems running on different machines, but also for ones with parallel and concurrent mechanisms.
 
-Let’s use the observability in our favor and trace all methods and functions related to the main path of creating an ClusterIP and deleting it later. Analyzing the tracing on Jaeger \[1\] can give us the understanding of the stack trace with the complement of important metadata added to span. As more support to document and explain it, we can supplement with time-based graphs like sequence diagrams.
+Let’s use observability in our favor and trace all the methods and functions on the main path of creating a ClusterIP and deleting it later. Analyzing the traces in Jaeger \[1\] helps us understand the stack trace, complemented by the important metadata added to each span. To further document and explain it, we can add time-based graphs like sequence diagrams.
 
-I recommend give a read in the other Windows userspace mode, the idea is pretty similar, and the flow graph present there provides a nice big picture of what is going on. All the code is under `pkg/proxy/userspace`.
+I recommend reading the post on the Windows userspace mode first. The idea is pretty similar, and the flow graph there gives a nice big picture of what is going on. All the code is under `pkg/proxy/userspace`.
 
 ### Services
 
-Starting with some notes in the informers and caches for both services and endpoints. These are the most important Kubernetes objects that kube-proxy reacts to when actions like Add/Delete/Update happens. The informer provides a reflector and caches to any object on kubernetes, the signature for these methods are under `pkg/proxy/config/config`, and each mode implements a Service handler called by these `handle*Service` functions.
+Let’s start with some notes on the informers and caches for both services and endpoints. These are the most important Kubernetes objects that kube-proxy reacts to when actions like Add/Delete/Update happen. The informer provides a reflector and caches for any Kubernetes object. The signatures for these methods are under `pkg/proxy/config/config`, and each mode implements a Service handler called by these `handle*Service` functions.
 
 ```go
 // NewServiceConfig creates a new ServiceConfig.
@@ -43,11 +43,11 @@ func NewServiceConfig(serviceInformer coreinformers.ServiceInformer, resyncPerio
 }
 ```
 
-This is the `glue` of Kubernetes API and the business logic implemented on each mode. Taking a look closer on how them react to each event.
+This is the `glue` between the Kubernetes API and the business logic implemented in each mode. Let’s take a closer look at how they react to each event.
 
 #### Winkernel, Iptables, IPVS
 
-These modes use the internal cache for tracking changes in both endpoints and services, and the signature is the same. It will not be detailed right now.
+These modes use the internal cache for tracking changes in both endpoints and services, and the signature is the same. They will not be detailed right now.
 
 ```go
 func (proxier *Proxier) OnServiceAdd(service *v1.Service) {
@@ -77,7 +77,7 @@ func (proxier *Proxier) OnServiceSynced() {
 
 #### Userspace
 
-This mode instead uses a parallel tracking struct and implements the `serviceChange` method in the proxy to save data on them.
+This mode instead uses a parallel tracking struct, and implements the `serviceChange` method in the proxy to save data to it.
 
 ```go
 type serviceChange struct {
@@ -104,7 +104,7 @@ func (proxier *Proxier) OnServiceSynced() {
 
 #### Winuserspace
 
-Curiously windows userspace is simpler than the other methods, basically it does not guarantee the sync of services via a background goroutine, instead it only cleans up the UDP stale connection on this loop as was documented in the last post. The other difference is the mergeService and unmergeService call made directly, other modes use the serviceChange data structure and keep an internal cache of changes with ServiceChangeTracker and EndpointChangeTracker.
+Curiously, Windows userspace is simpler than the other modes. Basically, it does not guarantee the sync of services via a background goroutine; it only cleans up the stale UDP connections in this loop, as documented in the last post. The other difference is that mergeService and unmergeService are called directly, while other modes use the serviceChange data structure and keep an internal cache of changes with ServiceChangeTracker and EndpointChangeTracker.
 
 ```go
 func (proxier *Proxier) OnServiceAdd(service *v1.Service) {
@@ -121,7 +121,7 @@ func (proxier *Proxier) OnServiceSynced() {
 }
 ```
 
-The cool thing here is to see how them got evolved during time, and the emergence of the design across the modes. Services running the cluster test:
+The cool thing here is to see how they evolved over time, and how the design emerged across the modes. These are the services running in the test cluster:
 
 ```bash
 ❯ kubectl get services -A                                                                                                                                                                                                           [21:36:29]
@@ -133,7 +133,7 @@ kube-system   kube-dns           ClusterIP   10.96.0.10     <none>        53/UDP
 
 ## Endpoints
 
-Giving a quick overview in the endpoint signatures, Windows kernel, IPtables and IPVS listen for endpointslices \[2\] instead of endpoints.
+As a quick overview of the endpoint signatures, Windows kernel, iptables and IPVS listen for endpointslices \[2\] instead of endpoints.
 
 ```go
 func (proxier *Proxier) OnEndpointSliceAdd(endpointSlice *discovery.EndpointSlice) {
@@ -159,7 +159,7 @@ func (proxier *Proxier) OnEndpointSlicesSynced() {
 
 ### Usermode Linux and Windows
 
-As detailed before the round-robing interface gives us a Load balancer for endpoints binded to a service on both cases this is implemented as follows:
+As detailed before, the round-robin interface gives us a load balancer for the endpoints bound to a service. In both cases this is implemented as follows:
 
 ```go
 func (proxier *Proxier) OnEndpointsAdd(endpoints *v1.Endpoints) {
@@ -173,7 +173,7 @@ func (proxier *Proxier) OnEndpointsDelete(endpoints *v1.Endpoints) {
 }
 ```
 
-Endpoints existent in the test cluster:
+Existing endpoints in the test cluster:
 
 ```bash
 ❯ kubectl get endpoints -A                                                                                                                                                                                                          [21:43:55]
@@ -184,22 +184,22 @@ kube-system          kube-dns                10.244.0.4:53,10.244.0.5:53,10.244.
 local-path-storage   rancher.io-local-path   <none>                                                  4d3h
 ```
 
-Userspace modes DO NOT support Dual stack.
+Userspace modes DO NOT support dual-stack.
 
 ## Tracing userspace
 
-It’s clear they are different as this point, the spans were inserted across the mais functions on `pkg/proxy/userspace`, starting in the main method of proxier = `syncProxyRules`. You can consider these `OnService*` and `OnEndpoints*` methods entry points that will change the internal tracking data struct with the values sent via the API. The real deal happens when the user CONNECTS to the ClusterIP (the ones on 10.96.0.0/12), this will be clear later.
+It’s clear at this point that the modes are different. The spans were inserted across the main functions in `pkg/proxy/userspace`, starting with the main method of the proxier, `syncProxyRules`. You can consider these `OnService*` and `OnEndpoints*` methods entry points that change the internal tracking data struct with the values sent via the API. The real deal happens when the user CONNECTS to the ClusterIP (the ones on 10.96.0.0/12); this will become clear later.
 
 ### Custom kube-proxy
 
-After having a local binary compiled with `make WHAT=cmd/kube-proxy`, I overwrite this binary in the default image on kproxy like:
+With a local binary compiled with `make WHAT=cmd/kube-proxy`, I overwrite the binary in the default kube-proxy image like this:
 
 ```bash
 FROM k8s.gcr.io/kube-proxy:v1.21.1
 COPY ./kube-proxy /usr/local/bin/kube-proxy
 ```
 
-Compile and push…
+Compile and push it:
 
 ```bash
 docker build -t kube-proxy . --no-cache
@@ -207,7 +207,7 @@ docker tag kube-proxy:latest knabben/kube-proxy:latest
 docker push # knabben/kube-proxy...
 ```
 
-On your Kind cluster you can first edit the configuration and change `mode: userspace` in the configmap, there’s a bug where flags are being ignored when the config file exists, so change the config file only.
+On your Kind cluster, first edit the configuration and change it to `mode: userspace` in the configmap. There’s a bug where flags are ignored when the config file exists, so change the config file only.
 
 ```bash
 kubectl edit -n kube-system configmap kube-proxy
@@ -216,13 +216,13 @@ kubectl edit -n kube-system daemonset kube-proxy
 image: knabben/kube-proxy
 ```
 
-This will restart kube-proxy with the new image, just make sure you can access your Jaeger server, in my case the report server is accessible on Kind via docker network (172.17.0.1:6831).
+This will restart kube-proxy with the new image. Just make sure you can reach your Jaeger server; in my case, it is accessible from Kind via the docker network (172.17.0.1:6831).
 
 ### First plot on Jaeger
 
 {{ <site.figure src="images/screen1.png" alt="screen1" /> }}
 
-The Y is the duration in ms of each method call, the span was created in the beginning of the method and closed in the end, attributes were added in the middle and when there’s a span hierarchy a parent span is propagated down the stack. The X axis the time passing. Two continuous events are happening in different frequencies, there’s something to be investigated here. there’s an uncommon event on Endpoints update going on each 2 seconds, this can be seen on endpoint watcher, since it can require some debugging of the controller, lets ignore for now and continue with the kube-proxy analysis in this post, yeah I know. If you went to this path send me an email, and I will put your updates here.
+The Y axis is the duration in ms of each method call, and the X axis is the time passing. The span is created at the beginning of the method and closed at the end, with attributes added in the middle. When there’s a span hierarchy, the parent span is propagated down the stack. Two continuous events are happening at different frequencies, and there’s something to be investigated here: an uncommon Endpoints update every 2 seconds, which can be seen in the endpoint watcher. Since it may require some debugging of the controller, let’s ignore it for now and continue with the kube-proxy analysis (yeah, I know). If you go down this path, send me an email and I will add your updates here.
 
 ```bash
 I1129 00:27:12.940632       1 config.go:171] "Calling handler.OnEndpointsUpdate"
@@ -243,15 +243,15 @@ local-path-storage   rancher.io-local-path   <none>                             
 local-path-storage   rancher.io-local-path   <none>                                                  4d3h
 ```
 
-UPDATE: `@jayunit100` had filled an issue - `https://github.com/kubernetes-sigs/kind/issues/2453`
+UPDATE: `@jayunit100` has filed an issue: `https://github.com/kubernetes-sigs/kind/issues/2453`
 
-The big upper circle is the `syncProxyRules`, and it is what matters for this post.
+The big upper circle is `syncProxyRules`, which is what matters for this post.
 
 ### Starting the proxy
 
 {{ <site.figure src="images/screen3.png" alt="screen3" /> }}
 
-`createProxier` returns the main Proxier object and starts the `initIptables` before, this method ensure the principal iptables chains exists and the infrastructure we use is set up. From the comments, this method is idempotent and can be called multiple times (it happens in the sync).
+`createProxier` returns the main Proxier object, and starts `initIptables` first. This method ensures that the main iptables chains exist and that the infrastructure we use is set up. According to the comments, this method is idempotent and can be called multiple times (as happens in the sync).
 
 ```text
 	// We match portal rules first, then NodePort rules.  For NodePort rules, we filter primarily on --dst-type LOCAL,
@@ -260,19 +260,19 @@ The big upper circle is the `syncProxyRules`, and it is what matters for this po
 
 {{ <site.figure src="images/screen5.png" alt="screen5" /> }}
 
-Following, can be noted `serviceAdd` and `EndpointsAdd` events. The informers do not only react to new changes but for things that already exist in the cluster, so the current state is reflected in the controller when they bootstrap.
+Next, we can see the `serviceAdd` and `EndpointsAdd` events. The informers react not only to new changes but also to things that already exist in the cluster, so the current state is reflected in the controllers when they bootstrap.
 
 {{ <site.figure src="images/screen6.png" alt="screen6" /> }}
 
-At this point we can confirm the OnServiceAdd using OnServiceUpdate for the service `default/nginx-deployment`. Simple but still useful to track these events in real time.
+At this point we can confirm that OnServiceAdd uses OnServiceUpdate for the service `default/nginx-deployment`. Simple, but still useful for tracking these events in real time.
 
-### syncProxyRules the first run
+### syncProxyRules: the first run
 
 {{ <site.figure src="images/screen2.png" alt="screen2" /> }}
 
-Lets cheat here and go to the first `syncProxyRules` call, the first run will provide details we are interested, since all others are just reconciling existent things. There are three services added in the `proxy.serviceChanges` by the `OnServiceAdd` calls.
+Let’s cheat here and go to the first `syncProxyRules` call. The first run has the details we are interested in, since all the others are just reconciling existing things. Three services are added to `proxy.serviceChanges` by the `OnServiceAdd` calls.
 
-Looks a lot of different things but they are just marking similar events in the loop, to simplify lets focus in the nginx-deployment.
+It looks like a lot of different things, but they are just similar events in the loop. To simplify, let’s focus on nginx-deployment.
 
 {{ <site.figure src="images/screen7.png" alt="screen7" /> }}
 
@@ -291,11 +291,11 @@ func (proxier *Proxier) syncProxyRules() {
 }
 ```
 
-As noted the current has the service object and previous is nil for `nginx-deployment` service:
+As noted, for the `nginx-deployment` service, current has the service object and previous is nil:
 
 {{ <site.figure src="images/screen8.png" alt="screen8" /> }}
 
-Getting into the `mergeService` a lot of things are happening, the main span is still `createProxier`.
+Inside `mergeService`, a lot of things are happening; the main span is still `createProxier`.
 
 ```go
 func (proxier *Proxier) mergeService(service *v1.Service) sets.String {
@@ -315,7 +315,7 @@ func (proxier *Proxier) mergeService(service *v1.Service) sets.String {
 	}
 ```
 
-The `addServiceOnPortInternal` method starts listening on an internal port (33059 on this random example), dispatching a goroutine to handle the real connections in the service IP.
+The `addServiceOnPortInternal` method starts listening on an internal port (33059 in this random example), dispatching a goroutine to handle the real connections to the service IP.
 
 ```go
 	go func() {
@@ -328,11 +328,11 @@ For the `openPortal` -&gt; `openOnePortal`:
 
 {{ <site.figure src="images/screen9.png" alt="screen9" /> }}
 
-The one can see iptables rules redirecting the service to the internal port in the node IP. Allowing traffic coming from nodes and from containers with these rules. The last functions are not relevant here, they are ensuring the portals are open and cleaning up the stale connections from the cache.
+You can see the iptables rules redirecting the service to the internal port on the node IP. These rules allow traffic coming from nodes and from containers. The last functions are not relevant here; they ensure the portals are open and clean up the stale connections from the cache.
 
 ### Connecting to the service
 
-At this point we should have in the node a listen socket for kube-proxy, forwarding the request to the clusterIP and being load balanced to the endpoint list (pods IPs).
+At this point the node should have a listening socket for kube-proxy, which takes the requests to the clusterIP and load balances them across the endpoint list (the pod IPs).
 
 ```bash
 root@kind-control-plane:/# lsof -nP -iTCP:33059 -sTCP:LISTEN && iptables-save | grep nginx-deployment &&  curl 10.96.232.82
@@ -367,7 +367,7 @@ Commercial support is available at
 </html>
 ```
 
-Not cool enough? Hitting the service from `10.244.0.25/24` pod ip, gives us the byte copy tracing…
+Not cool enough? Hitting the service from the pod IP `10.244.0.25/24` gives us the byte copy trace…
 
 {{ <site.figure src="images/screen10.png" alt="screen10" /> }}
 

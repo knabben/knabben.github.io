@@ -13,13 +13,13 @@ migrated_from = "https://knabben.github.io/old-site/2020/1227/"
 +++
 ## Network policy
 
-This post documents a few steps to test the E2E framework using the Kind cluster with different CNIs, giving the developer some good tooling for debugging and quick test replication.
+This post documents a few steps to test the E2E framework using a Kind cluster with different CNIs, giving developers some good tooling for debugging and quick test replication.
 
-Use this [script](https://github.com/jayunit100/k8sprototypes/blob/master/kind/kind-local-up.sh) to bring a Kind cluster with a specific CNI setup.
+Use this [script](https://github.com/jayunit100/k8sprototypes/blob/master/kind/kind-local-up.sh) to bring up a Kind cluster with a specific CNI setup.
 
 ### Finding the config parameters
 
-In the *~/.kube/config* you can find the Cluster sections host, use the IP and Port to start the tests.
+In *~/.kube/config* you can find the host in the cluster section. Use its IP and port to start the tests.
 
 ```text
 apiVersion: v1
@@ -42,11 +42,11 @@ KUBERNETES_SERVICE_HOST=127.0.0.1 KUBERNETES_SERVICE_PORT=39913 \
     --report-dir=/tmp/output
 ```
 
-The focus will provide the *Network Policy* under *test/e2e/netpol/network_policy.go* on this namespace:
+The focus will run the *Network Policy* tests under *test/e2e/netpol/network_policy.go* in this namespace:
 
 - **\[sig-network\] Netpol \[LinuxOnly\] NetworkPolicy between server and client**
 
-More details and stdout are on *junit_01.xml* files on each folder.
+More details and stdout are in the *junit_01.xml* files in each folder.
 
 ### Antrea
 

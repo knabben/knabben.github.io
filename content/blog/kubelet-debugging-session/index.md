@@ -12,17 +12,17 @@ migrated_from = "https://knabben.github.io/old-site/2020/1005/"
 +++
 ## Introduction
 
-This post reflects some work on setting up a development environment for Kubernetes. We must have Goland, Virtualbox, Delve and MacOS installed. If you're using Linux probably the vm part is not necessary.
+This post reflects some work on setting up a development environment for Kubernetes. We need GoLand, VirtualBox, Delve and macOS. If you're using Linux, the VM part is probably not necessary.
 
 ## Installing the tools
 
 ### VirtualBox
 
-Since we are on MacOSX, and Kubelet nodes works only on Linux and Windows the setup of a vm is necessary for this step a Debian Buster image is going to be used, the Virtualbox is 6.1.6 with additions.
+Since we are on macOS, and kubelet nodes only work on Linux and Windows, we need to set up a VM. This step uses a Debian Buster image, and VirtualBox 6.1.6 with Guest Additions.
 
 ### Vagrantfile
 
-Starting with the Vagrantfile we are going to use both forwarded ports and synced folder functionalities.
+Starting with the Vagrantfile, we are going to use both forwarded ports and synced folders.
 
 ```bash
  Vagrant.configure("2") do |config|
@@ -32,7 +32,7 @@ Starting with the Vagrantfile we are going to use both forwarded ports and synce
  end
 ```
 
-Port 2456 will be used by Delve to make it available outside the host. First is necessary to run the upgrade of linux-headers, to start guest additions for this image.
+Port 2456 will be used by Delve and made available outside the VM. First, we need to upgrade linux-headers to get the guest additions running on this image.
 
 ```bash
  apt-get upgrade
@@ -42,7 +42,7 @@ Port 2456 will be used by Delve to make it available outside the host. First is 
 
 ### Golang
 
-Gimme is a good option to move around Go versions, using 1.13.10
+Gimme is a good option to switch between Go versions. Here we use 1.13.10:
 
 ```bash
 curl -sL -o ~/bin/gimme https://raw.githubusercontent.com/travis-ci/gimme/master/gimme; chmod +x ~/bin/gimme
@@ -59,7 +59,7 @@ git clone https://github.com/kubernetes/kubernetes
 cd kubernetes
 ```
 
-Starting with Kubelet we should be able to build it
+Starting with the kubelet, we should be able to build it:
 
 ```bash
 vagrant@buster:~/go/src/k8s.io/kubernetes$ make clean; make WHAT=cmd/kubelet
@@ -69,7 +69,7 @@ vagrant@buster:~/go/src/k8s.io/kubernetes$ make clean; make WHAT=cmd/kubelet
 
 ### Testing with coverage
 
-So far so good, it's even possible to generate some HTML coverage reporting here
+So far so good. It's even possible to generate an HTML coverage report:
 
 ```bash
 vagrant@buster:~/go/src/k8s.io/kubernetes$ make test WHAT=./pkg/kubelet KUBE_COVER=y
@@ -84,7 +84,7 @@ vagrant@buster:~/go/src/k8s.io/kubernetes$ sudo mv /tmp/k8s_coverage/20200512-00
 
 ### Kubeadm
 
-Follows the Kubeadm guide for Debian installation (you need docker installed)
+Follow the Kubeadm guide for a Debian installation (you need Docker installed):
 
 ```bash
 sudo apt-get update && sudo apt-get install -y apt-transport-https curl
@@ -97,7 +97,7 @@ sudo apt-get install -y kubelet kubeadm kubectl
 sudo apt-mark hold kubelet kubeadm kubectl
 ```
 
-Initialize the Kubeadm init, untaint the node and install the CNI
+Run kubeadm init, untaint the node and install the CNI:
 
 ```bash
 kubeadm init --apiserver-advertise-address=10.0.2.15
@@ -112,7 +112,7 @@ https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-ku
 
 ### Kind
 
-As a second options it's possible to use Kind instead of running it directly from Kubeadm, and let Kubelet to join an already existent cluster, after creating a cluster you can fetch all the data to externally access it:
+As a second option, it's possible to use Kind instead of running directly from Kubeadm, and let the kubelet join an existing cluster. After creating a cluster, you can fetch all the data to access it externally:
 
 ```bash
 $ kind create cluster
@@ -134,7 +134,7 @@ $ kubectl -n kube-system get cm kubeadm-config -o json | jq ".data.ClusterStatus
 $ echo "172.18.0.2     kind-control-plane" >> /etc/hosts
 ```
 
-Instead of initing the Kubeadm directly, you should use join like:
+Instead of running kubeadm init, use join like this:
 
 ```bash
 root@buster:/home/vagrant# kubeadm join --token 97ihyk.ytx08cps3hbn1c6e kind-control-plane:6443 --discovery-token-ca-cert-hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -143,7 +143,7 @@ W0512 18:00:22.629925   11660 join.go:346] [preflight] WARNING: JoinControlPane.
 [kubelet-start] Downloading configuration for the kubelet from the "kubelet-config-1.18" ConfigMap in the kube-syst
 ```
 
-Check the external node has connectivity with your cluster.
+Check that the external node has connectivity with your cluster:
 
 ```bash
 root@buster:/home/vagrant# kubeadm join --token 97ihyk.ytx08cps3hbn1c6e kind-control-plane:6443 --discovery-token-ca-cert-hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
@@ -157,7 +157,7 @@ kind-control-plane   Ready    master   20m   v1.18.2
 
 ### Stopping Kubelet
 
-The kubelet should be running via systemd you can follow with journalctl -flu kubelet. Copy the flags used to setup it, this is going to be used later.
+The kubelet should be running via systemd; you can follow it with journalctl -flu kubelet. Copy the flags used to set it up, as we are going to use them later.
 
 ```bash
 /usr/bin/kubelet --bootstrap-kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf \
@@ -165,26 +165,26 @@ The kubelet should be running via systemd you can follow with journalctl -flu ku
 --cgroup-driver=cgroupfs --network-plugin=cni --pod-infra-container-image=k8s.gcr.io/pause:3.2
 ```
 
-We should stop it with **systemctl stop kubelet**.
+Stop it with **systemctl stop kubelet**.
 
 ### Running compiled Kubelet with Delve
 
-Get delve and rerun the Kubelet recompiling with delve debug.
+Get Delve and rerun the kubelet, recompiling it with debug enabled:
 
 ```bash
 vagrant@buster:~/go/src/k8s.io/kubernetes$ go get github.com/go-delve/delve/cmd/dlv
 vagrant@buster:~/go/src/k8s.io/kubernetes$ dlv debug ./cmd/kubelet --headless --listen=:2456 --api-version=2
 ```
 
-Finally you should be able to connect in the listening port.
+Finally, you should be able to connect to the listening port.
 
 ### Opening on Goland
 
-Configure Goland to debug the host:
+Configure GoLand to debug the host:
 
 {{ <site.figure src="images/config.png" alt="config.png" /> }}
 
-It's possible now to debug the code normally, just use the project from the mounted folder with the actual source code.
+You can now debug the code normally; just use the project from the mounted folder with the actual source code.
 
 {{ <site.figure src="images/debug.png" alt="debug.png" /> }}
 

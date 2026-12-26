@@ -15,9 +15,9 @@ migrated_from = "https://knabben.github.io/old-site/2023/1230/"
 
 ## Introduction
 
-Nowadays, having Hybrid OS Kubernetes clusters is a requirement for any PaaS product. Whether they are Kubernetes managed solutions or not, the capability to run multiple operating systems coexisting in the same Kuberentes cluster has been a reality for quite some time. A few years ago, an initial attempt to create a local cluster in the [SIG-Windows Dev Tools](https://github.com/kubernetes-sigs/sig-windows-dev-tools) subproject showed how challenging it can be due to different requirements, such as multiple host operating systems, and maintaining an immutable base image updated with each new release.
+Nowadays, hybrid OS Kubernetes clusters are a requirement for any PaaS product. Whether in managed Kubernetes solutions or not, the capability to run multiple operating systems in the same Kubernetes cluster has been a reality for quite some time. A few years ago, an initial attempt to create a local cluster in the [SIG-Windows Dev Tools](https://github.com/kubernetes-sigs/sig-windows-dev-tools) subproject showed how challenging it can be, due to different requirements such as supporting multiple host operating systems and keeping an immutable base image updated with each new release.
 
-This post discusses some new experiments in the field of virtualization. Qemu with KVM has been proven to be a good solution for running virtual machines with near-native performance, making it a valid technology to test and validate the hypothesis of running a lightweight setup locally. It’s worth noting that other projects, such as [K3s](https://github.com/k3s-io/k3s/pull/7259), are also attempting to bring such technology locally. It’s important to consider alternative approaches after two years and explore more native alternatives.
+This post discusses some new experiments in the field of virtualization. QEMU with KVM has proven to be a good solution for running virtual machines with near-native performance, making it a valid technology to test the hypothesis of running a lightweight setup locally. It’s worth noting that other projects, such as [K3s](https://github.com/k3s-io/k3s/pull/7259), are also attempting to bring such technology to local machines. After two years, it’s important to consider alternative approaches and explore more native options.
 
 {% <devlab.diagram id="running-windows-cluster-locally-diagram-1" label="Setting up the hybrid cluster" description="The admin creates the Windows VM and the Kind cluster, installs Calico, joins the VM with kubeadm and runs the E2E tests."> %}
 sequenceDiagram
@@ -41,11 +41,11 @@ sequenceDiagram
 
 ### QEMU/KVM installations and Windows VMs
 
-Let’s skip this in terms of complexity for now, in later posts there’ll be deep dives related to the automatic installation of Windows on QEMU/KVM, on this point we part from the principle the final user already have a running version of Windows Datacenter 2019 or 2022. To enable the GUI use the Desktop Experience.
+Let’s skip the complexity of this for now; later posts will take a deep dive into the automatic installation of Windows on QEMU/KVM. Here we assume that you already have a running version of Windows Datacenter 2019 or 2022. To enable the GUI, use the Desktop Experience.
 
 {{ <site.image src="images/install1.png" alt="install1" width={600} /> }} {{ <site.image src="images/install2.png" alt="install2" width={600} /> }}
 
-Check the interface with the *ipconfig* command in the node:
+Check the interface with the *ipconfig* command on the node:
 
 ```bash
 Ethernet adapter vEthernet (Ethernet):
@@ -69,7 +69,7 @@ Description . . . . . . . . . . . : Hyper-V Virtual Ethernet Adapter
                                        PS C:\>
 ```
 
-Dump the XML from virsh (VM) to show the gateway IP and the DHCP server range, as observed the current interface has `192.168.122.220`.
+Dump the XML from virsh (VM) to show the gateway IP and the DHCP server range. As you can see, the current interface has `192.168.122.220`.
 
 ```bash
 virsh # net-dumpxml default
@@ -88,7 +88,7 @@ virsh # net-dumpxml default
 
 ### Creating a Kind cluster
 
-The Control-plane (and a few Linux workers) are going to exist in the host using KIND, the APIServer uses the KVM/QMEU bridge address *192.168.122.1* to bind the Apiserver and 6443 TCP port, this way the Windows VM can access the API server and join the node in the cluster
+The control plane (and a few Linux workers) will live on the host, using Kind. The API server binds to the KVM/QEMU bridge address *192.168.122.1* on TCP port 6443. This way, the Windows VM can access the API server and join the cluster:
 
 ```yaml
 kind: Cluster
@@ -104,9 +104,9 @@ nodes:
   - role: worker
 ```
 
-Run `kind create cluster --config kind.conf` and wait for the command to finish, the important parameter here is the POD subnet *192.168.0.0/19* – this is going to be used by the workload to allocate the pods, instead of installing [KindNET](@/blog/cni-plugins-and-kindnet/index.md) the default Kind CNI, Calico is going to be used.
+Run `kind create cluster --config kind.conf` and wait for the command to finish. The important parameter here is the Pod subnet, *192.168.0.0/19*, which is used to allocate the pods. Instead of [KindNET](@/blog/cni-plugins-and-kindnet/index.md), the default Kind CNI, we are going to use Calico.
 
-Checking the docker containers running Kubernetes on Linux nodes.
+Check the docker containers running Kubernetes on the Linux nodes:
 
 ```bash
 ❯ docker ps
@@ -118,7 +118,7 @@ fe9c2bf3f9e5   kindest/node:v1.27.3   "/usr/local/bin/entr…"   49 minutes ago 
 
 ### Installing Calico with Operators
 
-All nodes are still in *NotReady* state, due the missing CNI installation, install Calico CNI using the operator, it’s a pretty straight forward procedure, using v3.27.0, Windows is not hostProcess supported by default. Start creating the Tigera Operator YAML, and downloading the CR yaml:
+All nodes are still in the *NotReady* state, because the CNI is missing. Install the Calico CNI using the operator; it’s a pretty straightforward procedure. We use v3.27.0, where Windows hostProcess is not supported by default. Start by creating the Tigera Operator YAML and downloading the CR YAML:
 
 ```bash
 $ kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.27.0/manifests/tigera-operator.yaml
@@ -126,7 +126,7 @@ $ kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.27
 $ wget https://raw.githubusercontent.com/projectcalico/calico/v3.27.0/manifests/custom-resources.yaml
 ```
 
-Change the CR yaml with the default settings for the Kind cluster, disabling BGP and setting the CIDR to same Kind POD created. VXLan encapsulation is being used, but BGP is available for Windows a well:
+Change the CR YAML with the default settings for the Kind cluster, disabling BGP and setting the CIDR to the same Pod subnet used in Kind. VXLAN encapsulation is being used, but BGP is available for Windows as well:
 
 ```yaml
 apiVersion: operator.tigera.io/v1
@@ -161,7 +161,7 @@ data:
   KUBERNETES_SERVICE_PORT: "6443"
 ```
 
-Wait for the APIServer pod to be up, make sure you set StrictAffinity option in the IPAM Configuration:
+Wait for the API server pod to be up, and make sure you set the StrictAffinity option in the IPAM configuration:
 
 ```bash
 $ kubectl patch ipamconfigurations default --type merge --patch='{"spec": {"strictAffinity": true}}'
@@ -169,7 +169,7 @@ $ kubectl patch ipamconfigurations default --type merge --patch='{"spec": {"stri
 
 ### Join the Windows node
 
-The Kind Cluster is running at this point, time to bring the Windows VM joined to our cluster, start installing Containerd, This script is installing latest **1.7.11**, a restart is required if the Windows Container subsystem was not installed before.
+The Kind cluster is running at this point, so it’s time to join the Windows VM to it. Start by installing containerd. This script installs the latest version, **1.7.11**. A restart is required if the Windows Containers feature was not installed before.
 
 ```bash
 PS C:\> Invoke-WebRequest https://raw.githubusercontent.com/kubernetes-sigs/sig-windows-tools/master/hostprocess/Install-Containerd.ps1 
@@ -180,7 +180,7 @@ PS C:\> C:\Install-Containerd.ps1 -ContainerDVersion 1.7.11
     -CNIBinPath "c:/opt/cni/bin"
 ```
 
-Next prepare the node and install the Kubeadm, Kubelet and Kubectl tooling, a new Windows service *kubelet* will exist:
+Next, prepare the node and install the kubeadm, kubelet and kubectl tooling. A new Windows service, *kubelet*, will exist:
 
 ```bash
 PS C:\> Invoke-WebRequest https://raw.githubusercontent.com/kubernetes-sigs/sig-windows-tools/master/hostprocess/PrepareNode.ps1 -OutFile c:\PrepareNode.ps1
@@ -188,20 +188,20 @@ PS C:\> Invoke-WebRequest https://raw.githubusercontent.com/kubernetes-sigs/sig-
 PS C:\> c:\PrepareNode.ps1 -KubernetesVersion v1.27.3
 ```
 
-Finally, install the Kube-Proxy DaemonSet:
+Finally, install the kube-proxy DaemonSet:
 
 ```bash
 curl -L  https://raw.githubusercontent.com/kubernetes-sigs/sig-windows-tools/master/hostprocess/calico/kube-proxy/kube-proxy.yml | sed "s/KUBE_PROXY_VERSION/v1.27.3/g" | kubectl apply -f -
 ```
 
-The last step, is to append `c:\Windows\System32\drivers\etc\hosts` with `kind-control-plane 192.168.122.1`:
+The last step is to append `kind-control-plane 192.168.122.1` to `c:\Windows\System32\drivers\etc\hosts`:
 
 ```bash
 kubeadm join kind-control-plane:6443 --token ejej6v... \
   --discovery-token-ca-cert-hash sha256:a97b5928dd546d13359a31a4dc6fe26a1a...
 ```
 
-The Calico Windows agent must be running (check if a External HNS net exists with *Get-HNSNetwork* in the Windows host), Kube-proxy must be up as well:
+The Calico Windows agent must be running (check if an External HNS network exists with *Get-HNSNetwork* on the Windows host), and kube-proxy must be up as well:
 
 ```bash
 ❯ kubectl get pods -A -w | grep windows
@@ -211,7 +211,7 @@ kube-system                      kube-proxy-windows-f7975                     1/
 
 ## Running the Windows E2E
 
-It’s possible to run the test suite, compiling from the Kubernetes source if necessary:
+You can now run the test suite, compiling it from the Kubernetes source if necessary:
 
 ```bash
 $ cd go/src/k8s.io/kubernetes
@@ -221,21 +221,21 @@ $ ./_output/bin/e2e.test --ginkgo.trace --ginkgo.v --node-os-distro windows --ku
 
 {{ <site.figure src="images/e2e.png" alt="e2e" /> }}
 
-Now, jf you are looking for a full test suite to ensure your cluster is ready for operations take a look in the [Windows Operational Readiness](https://github.com/kubernetes-sigs/windows-operational-readiness) subproject!
+Now, if you are looking for a full test suite to ensure your cluster is ready for operations, take a look at the [Windows Operational Readiness](https://github.com/kubernetes-sigs/windows-operational-readiness) subproject!
 
 ## Thoughts on automation
 
-The initial idea is to modify the “immutable” node to a mutable one using the “agent” concept. This would allow end-users to install, modify and update software during runtime or bootstrap time. All of these operations, such as bootstrapping (installing containerd, kubelet binaries and services, changing default settings) could be automated. In projects like Image-builder, these tasks are executed as custom roles through packer provisioning, and there are several golang libraries available to wrap up Ansible and reuse these tasks, as one possible solution.
+The initial idea is to turn the “immutable” node into a mutable one using the “agent” concept. This would allow end users to install, modify and update software at runtime or bootstrap time. All of these operations, such as bootstrapping (installing containerd, kubelet binaries and services, changing default settings), could be automated. In projects like Image-builder, these tasks are executed as custom roles through Packer provisioning, and there are several Go libraries available to wrap Ansible and reuse these tasks, as one possible solution.
 
-There are alternative options to achieve a similar outcome though, such as using golang command lines execution with PowerShell in the node. This requires accessing the node via a pre-installed SSH server with PKI access for the administration user. Once the node is baked, the join procedure in the kind-created cluster in the Linux host takes place. At this point, Docker and KVM/Qemu are required.
+There are other ways to achieve a similar outcome, though, such as executing PowerShell commands on the node from Go. This requires accessing the node via a pre-installed SSH server with PKI access for the administrator user. Once the node is baked, it joins the Kind cluster on the Linux host. At this point, Docker and KVM/QEMU are required.
 
 Two important things need to be addressed to fully automate the cluster:
 
-1. replicating the procedure for Windows Hyper-V native VMs and
+1. Replicating the procedure for native Windows Hyper-V VMs.
 2. Automating the [Windows installation](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/automate-windows-setup) lifecycle across different hypervisors and OSs.
 
-It is crucial to emphasize the significance of providing a smooth experience to the final user or Kubernetes developers while utilizing these environments. This will enable them to focus on the problem they are attempting to solve rather than dealing with unexpected failures in the infrastructure setup. This can be considered one of the primary requisites of the project.
+It is crucial to provide a smooth experience to the end users and Kubernetes developers who use these environments. This will enable them to focus on the problem they are trying to solve, rather than dealing with unexpected failures in the infrastructure setup. This can be considered one of the primary requirements of the project.
 
 ## Contribute
 
-Interested in contribute? Find the team on **Kubernetes Slack** workspace **#sig-windows** channel, show up and say HI!
+Interested in contributing? Find the team in the **#sig-windows** channel of the **Kubernetes Slack** workspace, show up and say hi!

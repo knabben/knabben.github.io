@@ -13,19 +13,19 @@ migrated_from = "https://knabben.github.io/old-site/2022/0122/"
 +++
 ## Introduction
 
-KPNG (KubeProxy Next Generation, kproxy v2) has as a goal provide a more scalable version of service proxies on Kubernetes, the idea is provide a *core* system that comunicates with the API server and provides an SHIM interface for the backends. Backends are specialized code that implement the required steps to provide the load balancing for the endpoints based on the data plane technology of choice (iptables, ipvs, HCN, etc.)
+The goal of KPNG (Kubernetes Proxy NG, kube-proxy v2) is to provide a more scalable version of service proxies on Kubernetes. The idea is to provide a *core* system that communicates with the API server and a shim interface for the backends. Backends are specialized code that implements the steps required to load balance the endpoints, based on the data plane technology of choice (iptables, ipvs, HCN, etc.).
 
-In this post there will an integration walkthough on the first Windows backend (userspace) port to KPNG and will be provided a few ways to use it on [SIG-Windows Development Tooling](https://github.com/kubernetes-sigs/sig-windows-dev-tools/)
+This post is an integration walkthrough of the first Windows backend (userspace) ported to KPNG, with a few ways to use it on the [SIG-Windows Development Tooling](https://github.com/kubernetes-sigs/sig-windows-dev-tools/).
 
 Read more about the motivations and ideas behind KPNG in the [KEP](https://github.com/kubernetes/enhancements/pull/2094/).
 
 ## Compiling KPNG
 
-First thing is to compile kpng executable and the backend as a standalone process. Clone the repository on your GOPATH.
+The first thing is to compile the kpng executable, and the backend as a standalone process. Clone the repository in your GOPATH.
 
 ### kPNG core
 
-On kpng folder, enter the cmd folder and install the windows OS version, on your **GOPATH/bin** you will find the **kpng.exe** binary.
+In the kpng folder, enter the cmd folder and install the Windows version. In your **GOPATH/bin** you will find the **kpng.exe** binary.
 
 ```bash
 kpng$ cd cmd/
@@ -36,9 +36,9 @@ kpng/cmd$ GOOS=windows go install ./kpng
     └── kpng.exe
 ```
 
-### kPNG windows backend
+### kPNG Windows backend
 
-The windows userspace is in-tree but the compilation happens as a standalone binary. It connects to the core kpng via gRPC server.
+The Windows userspace backend is in-tree, but it is compiled as a standalone binary. It connects to the kpng core via a gRPC server.
 
 ```bash
 kpng$ cd backend/windows/userspace
@@ -47,9 +47,9 @@ kpng/backend/windows/userspace$ GOOS=windows go build -o winuserspace.exe ./...
 
 ### Building a Dockerfile
 
-At this point you have 2 binaries, you can run this directly in the cluster as a process or as a daemonset, for the later lets create the Dockerfile first.
+At this point you have 2 binaries. You can run them directly in the cluster, as a process or as a DaemonSet. For the latter, let’s create the Dockerfile first.
 
-Use a Windows machine to build the image, a working version can be find on **`knabben/kpng:latest`**
+Use a Windows machine to build the image. A working version can be found at **`knabben/kpng:latest`**.
 
 ```dockerfile
 FROM mcr.microsoft.com/windows/nanoserver:1809
@@ -70,13 +70,13 @@ docker build --isolation=hyperv --pull -t "knabben/kpng:latest" -f .\Dockerfile 
 
 ## Replacing Kube-proxy
 
-At this point there’re two ways to run it, first is adding the binaries as a service the second is directly on your node using `hostProcess`.
+At this point there are two ways to run it: the first is adding the binaries as a service, the second is running it directly on your node using `hostProcess`.
 
 ### NSSM (Non-Sucking Service Manager)
 
 In this example we are reusing the kube-proxy configuration from the Antrea CNI installation in the dev environment.
 
-First we stop the Kube-proxy service (removing the dependency from Antrea-Agent), we add a new service called kpng with the core binary, and another service with the backend.
+First we stop the kube-proxy service (removing the dependency from Antrea-Agent). Then we add a new service called kpng with the core binary, and another service with the backend.
 
 Don’t forget to add the log parameters.
 
@@ -109,7 +109,7 @@ nssm start winuserspace
 
 ### [HostProcess](https://github.com/kubernetes-sigs/sig-windows-tools/blob/master/hostprocess/calico/kube-proxy/kube-proxy.yml)
 
-For hostProcess you need at least containerd 1.6+ and Kubernetes&gt;=1.23 to have the feature as beta on Windows.
+For hostProcess you need at least containerd 1.6+ and Kubernetes&gt;=1.23, which has the feature in beta on Windows.
 
 ```bash
 NAME           STATUS   ROLES                  AGE     VERSION                         INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                                  KERNEL-VERSION     CONTAINER-RUNTIME
@@ -117,7 +117,7 @@ controlplane   Ready    control-plane,master   5h46m   v1.23.3-rc.0.5+eb8a499627
 winw1          Ready    <none>                 5h36m   v1.23.3-rc.0.5+eb8a499627d33c   10.20.30.11   <none>        Windows Server 2019 Standard Evaluation   10.0.17763.2452    containerd://1.6.0-rc.1
 ```
 
-The following is the specification of a daemonset used in the experiment:
+The following is the specification of the DaemonSet used in the experiment:
 
 ```yaml
 apiVersion: apps/v1
@@ -176,13 +176,13 @@ spec:
         kubernetes.io/os: windows
 ```
 
-A few notes in the spec, securityContext as hostProcess and runAsUserName are required. The kpng container needs access to the kube-proxy.conf (to watch cluster objects). Mounting the hostPath volume from the actual kube-proxy.
+A few notes on the spec: securityContext with hostProcess and runAsUserName is required. The kpng container needs access to kube-proxy.conf (to watch cluster objects), so we mount the hostPath volume from the actual kube-proxy.
 
 ### Smoke testing
 
-The version of Antrea used on sig-windows-dev-tools is 1.4, and Kube-proxy is used for NodePort only, more details on [Antrea live](https://www.youtube.com/watch?v=3Z0NOrETjxY).
+The version of Antrea used in sig-windows-dev-tools is 1.4, and kube-proxy is used for NodePort only; more details on [Antrea Live](https://www.youtube.com/watch?v=3Z0NOrETjxY).
 
-In the example we are testing only the last hostProcess step. Showing the pods, note the IP of the pod is the same as the windows node and two containers are running inside of it (kpng core and kpng backend).
+In this example we are testing only the last option, hostProcess. In the pod list, note that the IP of the pod is the same as the Windows node’s, and that two containers are running inside it (kpng core and kpng backend).
 
 ```bash
 $ kubectl -n kube-system get daemonset
@@ -197,7 +197,7 @@ default       whoami-windows-6cf6f67f56-7npz9        1/1     Running   0        
 kube-system   kpng-windows-pd2bs                     2/2     Running   0          3h26m   10.20.30.11   winw1          <none>           <none>
 ```
 
-To test it lets create a new service of type NodePort, pointing to the pod `whoami-windows-6cf6f67f56-7npz9`:
+To test it, let’s create a new service of type NodePort, pointing to the pod `whoami-windows-6cf6f67f56-7npz9`:
 
 ```bash
 $ kubectl get svc
@@ -219,7 +219,7 @@ ENV: ALLUSERSPROFILE=C:\ProgramData
 ENV: APPDATA=C:\Users\ContainerUser\AppData\Roaming
 ```
 
-Finally, inspect the logs from the backend as follow, you will see new connections in the service being forwarded to the endpoint.
+Finally, inspect the logs from the backend as follows. You will see new connections to the service being forwarded to the endpoint.
 
 ```bash
 $ kubectl -n kube-system logs kpng-windows-pd2bs -c kpng-backend -f

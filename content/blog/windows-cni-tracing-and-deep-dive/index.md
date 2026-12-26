@@ -13,11 +13,11 @@ migrated_from = "https://knabben.github.io/old-site/2023/0406/"
 +++
 ## Introduction
 
-I have spent some time debugging a very interesting issue that was noticed in one Windows cluster, the network initialization of this cluster was having a delay of a few seconds before the external world communication starts. This post will explain the steps taken and the deep dive executed to find the root cause of the problem. A clear solution is not presented, but this can post can guide on debuggability of similar issues.
+I have spent some time debugging a very interesting issue in a Windows cluster: network initialization was delayed by a few seconds before communication with the external world could start. This post explains the steps taken and the deep dive done to find the root cause of the problem. It does not present a clear solution, but it can serve as a guide for debugging similar issues.
 
 ### Containerd Tracing
 
-First thing is to make sure there’s Jaeger installed and accessible by the nodes of the cluster. Take a look in the [Jaeger operator](https://www.jaegertracing.io/docs/1.43/operator/), it can be installed with a few specs apply in the cluster. You will need an ingress controller to provide it an IP address and external access. For the jaeger-query and frontend, probably kubectl port-forward can do the trick. The second step is to configure ContainerD to send the samples directly to the agent. The containerd section will need the tracing plugin and OpenTelemtry [configuration](https://github.com/containerd/containerd/blob/main/docs/tracing.md).
+The first thing is to make sure Jaeger is installed and accessible from the nodes of the cluster. Take a look at the [Jaeger operator](https://www.jaegertracing.io/docs/1.43/operator/), which can be installed by applying a few specs in the cluster. You will need an ingress controller to give it an IP address and external access. For jaeger-query and the frontend, kubectl port-forward will probably do the trick. The second step is to configure containerd to send the samples directly to the agent. The containerd section will need the tracing plugin and the OpenTelemetry [configuration](https://github.com/containerd/containerd/blob/main/docs/tracing.md).
 
 ```yaml
 root = "C:\\ProgramData\\containerd\\root"
@@ -45,22 +45,22 @@ imports = ["C:\\Program Files\\\\containerd\\conf.d\\*.toml"]
       conf_dir = "C:/etc/cni/net.d"
 ```
 
-Notice the endpoint where I’m using a NodePort for the agent service. The last thing is to set debug level in the containerd process so you can see more information in the trace. Other interesting thing is to enable the logging in the service installed in the node.
+Notice the endpoint, where I’m using a NodePort for the agent service. The last thing is to set the debug level in the containerd process, so you can see more information in the trace. It is also useful to enable logging in the service installed on the node.
 
 ```bash
 sc.exe config containerd binPath="c:\Program Files\containerd\containerd.exe \
   --run-service --log-file=c:\tmp\containerd.log -l debug"
 ```
 
-After a restarting the service, and creating the pod again, it possible to notice RunPodSandbox trace:
+After restarting the service and creating the pod again, you can see the RunPodSandbox trace:
 
 {{ <site.figure src="images/trace.png" alt="trace" /> }}
 
-There’re 2 interesting events, first `51.65ms` called `begin cni setup`, and 5 seconds later the result `cni result`. Ok, it seems the issue is inside the CNI plugin used, the plugin for this CNI in particular talks with the agent via gRPC passing commands like `CmdAdd` and `CmdDel`, every time a pod is created or deleted.
+There are 2 interesting events: first, at `51.65ms`, `begin cni setup`, and 5 seconds later, `cni result`. OK, so the issue seems to be inside the CNI plugin. This particular plugin talks to the agent via gRPC, passing commands like `CmdAdd` and `CmdDel` every time a pod is created or deleted.
 
 ### Debugging the CNI plugin
 
-After deducing the error is in the CNI, I increased the log level of the agent that’s receiving the request:
+After deducing that the problem is in the CNI, I increased the log level of the agent that receives the request:
 
 ```bash
 10:15:26.814722    3620 server.go:425] Received CmdAdd request cni_args:{container_id:"5b2919415cea791dd4ddff000f46e4ada5386e0c3147ae17ac5eebb82e008418" netns:"786877ce-0bdc-4ff7-a58a-0ba3a62b2a5d" ifname:"eth0" args:"K8S_POD_UID=ed06be31-28f0-44e8-b03e-be36a8e24afa;IgnoreUnknown=1;K8S_POD_NAMESPACE=default;K8S_POD_NAME=db-6cqff;K8S_POD_INFRA_CONTAINER_ID=5b2919415cea791dd4ddff000f46e4ada5386e0c3147ae17ac5eebb82e008418" path:"C:/opt/cni/bin" network_configuration:"{\"capabilities\":{\"dns\":true},\"cniVersion\":\"0.3.0\",\"ipam\":{\"type\":\"host-local\"},\"name\":\"cni\",\"runtimeConfig\":{\"dns\":{\"Servers\":[\"100.0.0.10\"],\"Searches\":[\"default.svc.cluster.local\",\"svc.cluster.local\",\"cluster.local\"],\"Options\":[\"ndots:5\"]}},\"type\":\"cni\"}"}
@@ -76,18 +76,18 @@ After deducing the error is in the CNI, I increased the log level of the agent t
 10:15:31.772867    3620 server.go:522] CmdAdd for container 5b2919415cea791dd4ddff000f46e4ada5386e0c3147ae17ac5eebb82e008418 succeeded
 ```
 
-And start measuring how long the stack call was between them, if you notice we have around ~5 seconds of the event receive and the complete success.
+Then I measured how long the calls took. Notice that there are ~5 seconds between the event being received and the final success.
 
 {{ <site.image src="images/data.jpg" alt="data" width={500} /> }}
 
-There some other process to find these bottlenecks like `go pprof` that can build a call tree and measure it. Or its possible to add `klog.Info` statements between the calls and continue measuring them until you find the bottleneck, when the pprof interface is not open.
+There are other ways to find these bottlenecks, like `go pprof`, which can build a call tree and measure it. When the pprof interface is not open, you can add `klog.Info` statements between the calls and keep measuring until you find the bottleneck.
 
-Without detailing much about the issue in the CNI, was found that `Get-NetAdapter` calls were being used to verify the existence of the Container interface, those direct powershell calls are very slow and costly.
+Without going into too much detail about the issue in the CNI, it turned out that `Get-NetAdapter` calls were being used to verify the existence of the container interface. Those direct PowerShell calls are very slow and costly.
 
 ## Conclusion
 
-The usage of external command calls (mainly scripts) to execute tasks with the kernel can become a problem, powershell is very complete and useful but it will slow down your application, this can be perceived when your service is under pressure.
+Using external commands (mainly scripts) to execute tasks with the kernel can become a problem. PowerShell is very complete and useful, but it will slow down your application, and you will notice it when your service is under pressure.
 
-Windows syscalls on Golang are available, the coverage of functionality can be lower or missing required information for a particular data structure can [happen](https://golang.google.cn/pkg/syscall/?GOOS=windows&GOARCH=amd64), MS provides a good library HCMSHIM that covers a few Network and processing [functionalities](https://github.com/microsoft/hcsshim).
+Windows syscalls are available in Go, although coverage can be lower, and some data structures may be [missing required information](https://golang.google.cn/pkg/syscall/?GOOS=windows&GOARCH=amd64). Microsoft provides a good library, hcsshim, that covers some networking and process [functionality](https://github.com/microsoft/hcsshim).
 
-In summary a higher level and faster API built-in on Golang could come by default, so the usage of powershell commandlets can be replaced.
+In summary, Go could come with a higher-level, faster built-in API, so that these PowerShell cmdlets can be replaced.

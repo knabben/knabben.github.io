@@ -13,15 +13,15 @@ migrated_from = "https://knabben.github.io/old-site/2021/0903/"
 +++
 ## Introduction
 
-Windows are nowadays a must in a lot of multi-os clusters around companies, all big providers support the creation of Windows server machines and the support of containers in this OS is getting stronger on a daily basis \[1\].
+Windows is nowadays a must in many companies’ multi-OS clusters. All the big providers support the creation of Windows Server machines, and container support in this OS is getting stronger on a daily basis \[1\].
 
-The Kubernetes community have the Windows Special Interest Group \[2\], focusing on workloads and scheduling support for these Windows nodes. As support tooling and sub-projects around the main SIGs on K8s, a few experimentations are born like the Dev-Tools \[3\].
+The Kubernetes community has the Windows Special Interest Group \[2\], focused on workloads and scheduling support for these Windows nodes. As with the support tooling and subprojects around the main Kubernetes SIGs, a few experiments were born there, like the Dev-Tools \[3\].
 
-At this point the focus of this post will be debugging an issue found in the tooling environment involving Calico and Vagrant setup. The content here exposes the steps followed to find the problem and the aggregation of posts and material used in the research of solving this particular problem. Keep reading, because interesting procedures and notes are about to come.
+This post focuses on debugging an issue found in the tooling environment, involving Calico and the Vagrant setup. It shows the steps followed to find the problem, along with the posts and material used while researching how to solve it. Keep reading, because interesting procedures and notes are about to come.
 
-## Windows vs linux network namespace
+## Windows vs Linux network namespaces
 
-A brief overview and mappings from the similarities between both operating systems when talking about containers workloads, as expected a few fundamentals differences exists, and the table below maps what they are:
+Here is a brief overview of how the two operating systems compare when it comes to container workloads. As expected, a few fundamental differences exist, and the table below maps them:
 
 | Linux | Windows |
 | --- | --- |
@@ -30,21 +30,21 @@ A brief overview and mappings from the similarities between both operating syste
 | IP links | vNICs / vSwitch / VFP ports |
 | IPVS and iptables | Firewall and VFP rules |
 
-On my [last post](@/blog/cni-plugins-and-kindnet/index.md) I explored some network namespace tooling in the Linux box, if you have interest to test it.
+In my [last post](@/blog/cni-plugins-and-kindnet/index.md) I explored some network namespace tooling on Linux, if you are interested in testing it.
 
-The debugging on this post goes to VFP and vSwitch, you can read more about it [here](https://www.microsoft.com/en-us/research/publication/vfp-virtual-switch-platform-host-sdn-public-cloud-article-version/).
+The debugging in this post is about VFP and vSwitch; you can read more about them [here](https://www.microsoft.com/en-us/research/publication/vfp-virtual-switch-platform-host-sdn-public-cloud-article-version/).
 
 ### Vagrant
 
-It is used in the dev environment and here comes the tricky part, by default it creates an internal interface with the IP address `10.0.2.15`, and gateway IP address `10.0.2.2`. This is true for both boxes (controlplane and windows host), so the chance is that most services are default listening to this interface.
+Vagrant is used in the dev environment, and here comes the tricky part: by default, it creates an internal interface with the IP address `10.0.2.15` and gateway IP address `10.0.2.2`. This is true for both boxes (control plane and Windows host), so chances are that most services listen on this interface by default.
 
-On the other side to avoid this internal networking usage, the development environment brings up another private network, it is using the IP address range on `10.20.30.0/24`, with last octect `.10` for the control plane and `.11` for the windows node.
+To avoid using this internal network, the development environment brings up another, private network. It uses the IP address range `10.20.30.0/24`, with last octet `.10` for the control plane and `.11` for the Windows node.
 
-To summarize this post explores connectivity problems between both hosts related with them having an internal, and a public NIC at the same time.
+To summarize, this post explores connectivity problems between both hosts caused by them having an internal and a public NIC at the same time.
 
 ### Overlay networking
 
-A note about overlay networking and more details of this setup. the Calico CNI used in the environment is running with VXLAN overlay routing mode. So all nodes are communicating via tunneling on port UDP 4789.
+A note about overlay networking and more details of this setup: the Calico CNI in this environment runs in VXLAN overlay routing mode, so all nodes communicate via tunneling on UDP port 4789.
 
 A few words from the Project Calico VXLAN \[4\]:
 
@@ -59,13 +59,13 @@ and encapsulating it inside an outer network packet.
 In this way the underlay sees the outer packets without needing to understand how to handle the inner packets.
 ```
 
-Felix must be configured for this routing mode, you can find more information of this in the official CNI documentation linked here.
+Felix must be configured for this routing mode. You can find more information about this in the official CNI documentation linked here.
 
 ## Testing connectivity
 
 ### Control plane node
 
-With all machines up the first basic connectivity test (smoke test) was starting a new Netshoot pod in the Linux machine and `curl` the Windows IIS IP, which is in `Running` state.
+With all the machines up, the first basic connectivity test (smoke test) was starting a new Netshoot pod on the Linux machine and using `curl` on the Windows IIS IP, whose pod is in the `Running` state.
 
 ```bash
 vagrant@controlplane:~$ kubectl get pods
@@ -78,7 +78,7 @@ vagrant@controlplane:~$ kubectl exec -it netshoot -- bash
 bash-5.1# curl 100.244.206.68
 ```
 
-No luck here, it ended up in a timeout after some time, still in the Linux node running the `tshark`, it was possible to inspect the packet, without a SYN/ACK from the Windows node:
+No luck here: it ended in a timeout after some time. Still on the Linux node, running `tshark`, it was possible to inspect the packet, without a SYN/ACK from the Windows node:
 
 ```bash
 # tshark -i any
@@ -88,7 +88,7 @@ No luck here, it ended up in a timeout after some time, still in the Linux node 
   ...
 ```
 
-Still in the Linux machine, the last try was to check the routes, as we can see in the last line the next hop to handle it is `100.244.206.65` via `vxlan.calico`, or the overlay interface.
+Still on the Linux machine, the last try was to check the routes. As we can see in the last line, the next hop is `100.244.206.65` via `vxlan.calico`, the overlay interface.
 
 ```bash
 vagrant@controlplane:~$ ip route
@@ -105,17 +105,17 @@ default via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100
 100.244.206.64/26 via 100.244.206.65 dev vxlan.calico onlink
 ```
 
-The question now: where is this next hop? In the last post we saw the CNI created these routing rules and normally the IP CIDR destination was pointing to the node gateway owner of this CIDR, so lets take a look in the windows machine.
+The question now: where is this next hop? In the last post we saw that the CNI created these routing rules, and that normally the IP CIDR destination points to the gateway of the node that owns this CIDR. So let’s take a look at the Windows machine.
 
 ### Windows node
 
-Starting with Calico Node logs under `c:\CalicoWindows\logs` to see if it was possible to fetch more information about the vxlan interface and this strange IP created, found out this piece of log:
+I started with the Calico Node logs under `c:\CalicoWindows\logs`, to get more information about the vxlan interface and this strange IP, and found this piece of log:
 
 ```bash
 Management IP detected on vSwitch: 10.0.2.15.
 ```
 
-That’s odd, we are not supposed to use this IP anywhere in the setup, and instead the NIC should be the private one under `10.20.30.11` ip address. This is where Kubelet is listening on, so Calico should be too. The first procedure here was to take a look in the created Overlay HNS networks with the Powershell function `Get-HNSNetwork`:
+That’s odd. We are not supposed to use this IP anywhere in the setup; the NIC should be the private one, with the IP address `10.20.30.11`. This is where the kubelet is listening, so Calico should be too. The first step here was to take a look at the overlay HNS networks with the PowerShell function `Get-HNSNetwork`:
 
 ```bash
 PS C:\> Get-HNSNetwork
@@ -147,15 +147,15 @@ Type                   : Overlay
 Version                : 38654705669
 ```
 
-Ok, so at this point we found out the subnet on Subnets fields, and it was clear the wrong interface was being used. The reason is shown in the Policies `Host-Route` item for the Linux machine, Linux is using the `10.20.30.10` interface to setup the VXLAN tunnel on it’s side.
+OK, so at this point we found the subnet in the Subnets field, and it was clear the wrong interface was being used. The reason is shown in the `Host-Route` item of Policies for the Linux machine: Linux is using the `10.20.30.10` interface to set up the VXLAN tunnel on its side.
 
-To ensure the proper routing between both hosts the last question that remaining is:
+To ensure proper routing between both hosts, the last remaining question is:
 
 *How to choose the VXLAN interface for this Windows node?*
 
 ### Connectivity tests and debugging
 
-After looking around the [New-HnsNetwork](https://github.com/microsoft/SDN/blob/master/Kubernetes/windows/hns.psm1#L148) a parameter called `AdapterName` exists. It was learned after further analysis that the function is used by Calico to [bring the Overlay interface](https://github.com/projectcalico/node/blob/master/windows-packaging/CalicoWindows/node/node-service.ps1#L91). It was a matter of passing the `-AdapterName` as a parameter, like:
+Looking at [New-HnsNetwork](https://github.com/microsoft/SDN/blob/master/Kubernetes/windows/hns.psm1#L148), a parameter called `AdapterName` exists. Further analysis showed that Calico uses this function to [bring up the overlay interface](https://github.com/projectcalico/node/blob/master/windows-packaging/CalicoWindows/node/node-service.ps1#L91). It was a matter of passing `-AdapterName` as a parameter, like:
 
 ```text
 if ($env:CALICO_NETWORKING_BACKEND -EQ "vxlan") {
@@ -164,13 +164,13 @@ if ($env:CALICO_NETWORKING_BACKEND -EQ "vxlan") {
 }
 ```
 
-Now it’s possible to configure this adapter on `config.ps1`, this option should be available on `Calico v3.21.0`:
+Now it’s possible to configure this adapter in `config.ps1`. This option should be available in `Calico v3.21.0`:
 
 ```text
 VXLAN_ADAPTER = "Ethernet 2"
 ```
 
-Let’s take a look into the Calico logs again, the private interface is now the Management IP on the vSwitch, this is a good signal:
+Let’s take a look at the Calico logs again. The private interface is now the Management IP on the vSwitch, which is a good sign:
 
 ```bash
 ...
@@ -188,7 +188,7 @@ Management IP detected on vSwitch: 10.20.30.11
 00.244.206.65","Policies":[{"Type":"VSID","VSID":4096}]}]} subnet="100.244.206.64/26"
 ```
 
-Checking the Overlay Network again, looks promising:
+Checking the overlay network again, it looks promising:
 
 ```bash
 PS C:\> Get-HNSNetwork
@@ -220,7 +220,7 @@ Type                   : Overlay
 Version                : 38654705669
 ```
 
-For the final smoke test, we hit the another IIS pod on `100.244.206.67` this time:
+For the final smoke test, we hit another IIS pod, this time on `100.244.206.67`:
 
 ```bash
 bash-5.1# curl 100.244.206.67
@@ -257,7 +257,7 @@ a img {
 </body>
 ```
 
-Here is a summarization of the Node traffic output:
+Here is a summary of the node traffic output:
 
 ```text
 vagrant@controlplane:~$ tshark -i any
@@ -270,15 +270,15 @@ vagrant@controlplane:~$ tshark -i any
 
 ### Digging deeper
 
-Luckily the issue was clear with a few basic powershell functions, sometimes it is required to dig deeper to find the root cause, this reference \[4\] provides a very good step by step flow of debugging, and to illustrate, lets bring an interesting example.
+Luckily, the issue became clear with a few basic PowerShell functions. Sometimes you need to dig deeper to find the root cause. Reference \[5\] provides a very good step-by-step debugging flow, and to illustrate it, here is an interesting example.
 
-Each container has a virtual network adapter (vNIC) which is connected to a Hyper-V virtual switch (vSwitch). These endpoints can be listed using the [collectlogs.ps1](https://github.com/microsoft/SDN/blob/master/Kubernetes/windows/debug/collectlogs.ps1) script. Logs and data gathering will be dumped in a few txt files, it was possible to solve our issue in the HNS network layer, but lets analyze what exists inside the container configuration, from the `endpoint.txt` file it is possible to find:
+Each container has a virtual network adapter (vNIC), which is connected to a Hyper-V virtual switch (vSwitch). These endpoints can be listed using the [collectlogs.ps1](https://github.com/microsoft/SDN/blob/master/Kubernetes/windows/debug/collectlogs.ps1) script, which dumps logs and other data into a few txt files. We could solve our issue in the HNS network layer, but let’s analyze what exists inside the container configuration. In the `endpoint.txt` file you can find:
 
 1. DNS configuration
-2. gateway route configuration
+2. Gateway route configuration
 3. Health check
-4. IP and MAC addresss
-5. The policies for this endpoint, No NAT between pods, vxlan encapsulation for services, etc.
+4. IP and MAC addresses
+5. The policies for this endpoint: no NAT between pods, VXLAN encapsulation for services, etc.
 
 ```bash
 {
@@ -319,13 +319,13 @@ Each container has a virtual network adapter (vNIC) which is connected to a Hype
 }
 ```
 
-Other inspections can be made in VFP rules with `vfpctrl`, or using `startpacketcapture.cmd` to extract and analyze the traffic with `Message Analyzer`:
+You can also inspect the VFP rules with `vfpctrl`, or use `startpacketcapture.cmd` to extract the traffic and analyze it with `Message Analyzer`:
 
 {{ <site.figure src="images/sniff-ok.png" alt="sniff" /> }}
 
 ## Help needed
 
-Are you interested to help enhance the development environment? Here goes a list of some open issues:
+Are you interested in helping to improve the development environment? Here is a list of some open issues:
 
 - [Add full Antrea CNI support](https://github.com/kubernetes-sigs/sig-windows-dev-tools/issues/80)
 - [Explore VMware workstation as alternative](https://github.com/kubernetes-sigs/sig-windows-dev-tools/issues/81)

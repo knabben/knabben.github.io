@@ -23,7 +23,7 @@ In the context of isolation, concurrency control refers to the collection of tec
 
 MVCC can be implemented in several ways: using validation techniques (where only one of the updating or committing transactions is allowed to succeed), lockless methods such as timestamp ordering, or lock-based approaches like two-phase locking. These mechanisms provide flexibility in managing concurrent transactions. MVCC isn't strictly a sibling of OCC and PCC. It's a versioning scheme that combines with them. SSI is MVCC snapshots plus optimistic validation, and PostgreSQL pairs MVCC with explicit write locking.
 
-One of the primary use cases for MVCC is to implement snapshot isolation, enabling transactions to access a consistent view of the data without interfering with each other. *Postgres always uses MVCC; its default isolation level is Read Committed, which takes a new snapshot for every statement.*
+One of the primary use cases for MVCC is to implement snapshot isolation, enabling transactions to access a consistent view of the data without interfering with each other. *PostgreSQL always uses MVCC; its default isolation level is Read Committed, which takes a new snapshot for every statement.*
 
 - **MVCC** = the *mechanism* (multiple versions + visibility rules).
 - **Snapshot** = the *consistent view* that the mechanism produces for **a single** transaction.
@@ -31,7 +31,7 @@ One of the primary use cases for MVCC is to implement snapshot isolation, enabli
 
 ## Storage Primitives
 
-The page (aka block) is the unit Postgres reads and writes to disk, with a default size of 8KB; the tuple is a single-row unit of data living inside the page. Each page has a certain structure: a header at the lowest address with a fixed size, and an array of item pointers, free space, items (row versions), and special space.
+The page (aka block) is the unit Postgres reads and writes to disk, with a default size of 8KB; the tuple is a single-row unit of data living inside the page. Each page has a fixed structure: a fixed-size header at the lowest address, followed by an array of item pointers, free space, items (row versions), and special space.
 
 Tuples represent the fundamental units of stored data in the database, each encompassing not only the row's actual content but also metadata that enables MVCC. Instead of a single row, tables manage multiple versions of a row: whenever a row is updated or deleted, a new tuple version is created, allowing the database to maintain a history of changes. The tuple header contains essential metadata used for version tracking and visibility decisions, including:
 
@@ -43,7 +43,7 @@ Tuples represent the fundamental units of stored data in the database, each enco
 - **t_infomask** (2 bytes) — **hint bits**: cached commit status of xmin/xmax (HEAP_XMIN_COMMITTED, HEAP_XMAX_COMMITTED, …), null-bitmap presence, etc.
 - **t_hoff** (1 byte) — offset where user data starts
 
-The important part here for us is the xmin and xmax; on every different version of the same row, these values change, defining the validity time of each row, relying on ever-increasing transaction IDs:
+The important part here for us is xmin and xmax. These values change on every version of the same row and define the validity time of each version, relying on ever-increasing transaction IDs:
 
 - **INSERT** → new tuple, **t_xmin** = my txid, **t_xmax** = 0.
 - **DELETE** → find the tuple, set **t_xmax** = my txid. The data stays on the page; it's just marked superseded-as-of-my-txid.
@@ -72,9 +72,9 @@ postgres=*# COMMIT;
 COMMIT
 ```
 
-## Snapshots Isolation
+## Snapshot Isolation
 
-The idea is the guarantee that each transaction reads from a consistent snapshot of the database. It sees all data committed at the moment its snapshot is taken, and nothing committed by other transactions afterward. Even if the data is subsequently changed by another transaction, each transaction sees only the old data from that particular point in time.
+The idea is to guarantee that each transaction reads from a consistent snapshot of the database. It sees all data committed at the moment its snapshot is taken, and nothing committed by other transactions afterward. Even if the data is subsequently changed by another transaction, each transaction sees only the old data from that particular point in time.
 
 Different transactions can hold snapshots taken at different moments — each internally consistent, none seeing the others' later writes. MVCC manages both committed and uncommitted versions of data, associating each version with the transaction that created it.
 
@@ -125,7 +125,7 @@ SELECT pg_current_xact_id();
 COMMIT;
 ```
 
-Concretely, the snapshot is (xmin, xmax, xip\[\]): the lowest active txid boundary, the next-unassigned txid upper boundary, and a list of in-progress/active txids, and it's possible to test each tuple against it.
+Concretely, the snapshot is (xmin, xmax, xip\[\]): the lowest active txid boundary, the next unassigned txid as the upper boundary, and a list of in-progress txids. Each tuple can be tested against it.
 
 In this example, **T1 (xid 783)** inserts Alice and then just... sits there, uncommitted. **T2 (xid 784)** inserts Bob and commits right away. Then, in a third session, an Observer opens a Repeatable Read transaction and freezes a snapshot: 783:785:783. At the instant the snapshot was taken:
 
@@ -152,7 +152,7 @@ A snapshot isn't "the latest committed data." It's a verdict ***FROZEN AT ONE IN
 
 ## Vacuum
 
-It reclaims storage occupied by dead tuples. In normal PostgreSQL operation, tuples that are deleted or obsoleted by an update are not physically removed from their table; they remain present until a VACUUM is done. Therefore, it's necessary to perform VACUUM periodically, especially on frequently updated tables.
+Vacuum reclaims storage occupied by dead tuples. In normal PostgreSQL operation, tuples that are deleted or obsoleted by an update are not physically removed from their table; they remain present until a VACUUM is done. Therefore, it's necessary to perform VACUUM periodically, especially on frequently updated tables.
 
 Routine vacuuming is handled by the vacuum process. It scans the entire table, removing obsolete heap tuples and their associated index entries. Vacuuming runs concurrently with other database activity, so regular read and write operations on tables and indexes remain possible during a vacuum. However, some commands, such as CREATE INDEX and ALTER TABLE, cannot be executed at the same time as a vacuum.
 

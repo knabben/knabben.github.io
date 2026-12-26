@@ -13,19 +13,19 @@ migrated_from = "https://knabben.github.io/old-site/2021/0828/"
 +++
 ## Introduction
 
-With the advance of Containers, the network segmentation was required at level of the isolated applications, logically it’s another copy of the network stack, with it’s own routes, firewall rules and net devices. By convention these named network namespaces (ns) is an object at /var/run/netns/ as we are going to see in the sequence. A few tools to manage netns at user-space level resides on \[1\].
+With the rise of containers, network segmentation became necessary at the level of isolated applications. A network namespace is, logically, another copy of the network stack, with its own routes, firewall rules and network devices. By convention, a named network namespace (ns) is an object at /var/run/netns/, as we are going to see below. A few tools to manage netns at user-space level are described in \[1\].
 
 A standard called CNI (Container Network Interface) was created, to formalize and create a baseline that consists of a specification and libraries for writing plugins to configure network interfaces in Linux containers, along with a number of supported plugins. CNI concerns itself only with network connectivity of containers and removing allocated resources when the container is deleted. Because of this focus, CNI has a wide range of support and the specification is simple to implement.
 
-In the post will be examined Kindnet the CNI implementation of Kind \[3\] with the goal to understand the main flows and show a few tools to debug it.
+This post examines Kindnet, the CNI implementation of Kind \[3\], with the goal of understanding the main flows and showing a few tools to debug it.
 
 ## Network namespace
 
-This blog post resumes pretty well the concept used on network namespace. \[4\]
+This blog post sums up the concept of network namespaces pretty well. \[4\]
 
 Generally speaking, an installation of Linux shares a single set of network interfaces and routing table entries. … With network namespaces, you can have different and separate instances of network interfaces and routing tables that operate independent of each other.
 
-So, based on \[5\], we can have a sequence of commands to create a two network namespace called `ns1` and `ns2` for illustation propose. Create a virtual ethernet PAIR (veth), think of this as a ethernet cable between the host machine and the namespace application. Important to note that to link ALL namespaces we need a new device called BRIDGE, this device has an IP and work as a new gateway.
+So, based on \[5\], we can use a sequence of commands to create two network namespaces, called `ns1` and `ns2`, for illustration purposes. Create a virtual ethernet pair (veth); think of it as an ethernet cable between the host machine and the application’s namespace. It’s important to note that to link ALL namespaces we need a new device called a BRIDGE. This device has an IP and works as a new gateway.
 
 ```bash
 # Create two namespaces: ns1 and ns2
@@ -76,15 +76,15 @@ It’s possible to test connectivity between the hosts with `ip netns exec ns1 p
 
 ## Kindnet
 
-Now there’s a better understand on how it’s setup behind the scenes, this is an example diagram of a default kind setup installation. The CNI main responsability is to automatize this network container life cycle, executing a list of CNI plugins pre-registered, the ADD/DELETE/CHECK commands are available for each plugin.
+Now that there’s a better understanding of how it’s set up behind the scenes, this is an example diagram of a default Kind installation. The main responsibility of the CNI is to automate the life cycle of the container’s network by executing a list of pre-registered CNI plugins. The ADD/DELETE/CHECK commands are available for each plugin.
 
 {{ <site.figure src="images/scheme1.png" alt="scheme" /> }}
 
-This is totally configurable via a sequence of plugins but must follow the actual specification format to be parseable by the CRI runtime.
+This is totally configurable via a sequence of plugins, but must follow the specification format to be parseable by the CRI runtime.
 
 ### CNI plugins and routing
 
-As we can see in the image, for Kind a simplistic approach is used with only 3 plugins and no bridge is involved. Seeing the configuration example for the `kind-worker`, the explanation of the plugins will come in the next session:
+As we can see in the image, Kind uses a simple approach, with only 3 plugins and no bridge involved. This is the configuration example for `kind-worker`; the plugins are explained in the next section:
 
 ```bash
 root@kind-worker:/# cat /etc/cni/net.d/10-kindnet.conflist
@@ -119,26 +119,26 @@ root@kind-worker:/# cat /etc/cni/net.d/10-kindnet.conflist
 }
 ```
 
-For now note that a new container brings it’s pair of virtual interfaces and routing entries with the namespace IP are configured as part of the CNI setup. Another interesting route here is the CIDR using the other node as gateway.
+For now, note that a new container brings its pair of virtual interfaces, and that routing entries with the namespace IP are configured as part of the CNI setup. Another interesting route here is the CIDR using the other node as gateway.
 
-Basically Kindnet reconcile the nodes at each 10 seconds, for the local node it dumps the configuration below, otherwise it adds the CIDR routes as cited if it’s not present.
+Basically, Kindnet reconciles the nodes every 10 seconds. For the local node, it dumps the configuration below; for the others, it adds the CIDR routes mentioned above if they are not present.
 
 #### PTP - Point To Point \[6\]
 
 The ptp plugin creates a point-to-point link between a container and the host by using a veth device. One end of the veth pair is placed inside a container and the other end resides on the host. The host-local IPAM plugin can be used to allocate an IP address to the container. The traffic of the container interface will be routed through the interface of the host.
 
-In the ADD command of PTP plugin we have the following sequence of events:
+In the ADD command of the PTP plugin, we have the following sequence of events:
 
 ```go
 // run the IPAM plugin and get back the config to apply
 r, err := ipam.ExecAdd(conf.IPAM.Type, args.StdinData)
 ```
 
-IPAM (IP Address Management) loads the `host-local` \[7\]
+IPAM (IP Address Management) loads the `host-local` plugin. \[7\]
 
 Host-local IPAM allocates IPv4 and IPv6 addresses out of a specified address range. Optionally, it can include a DNS configuration from a resolv.conf file on the host. It allocates ip addresses out of a set of address ranges and it stores the state locally on the host filesystem, therefore ensuring uniqueness of IP addresses on a single host.
 
-After allocating the IP via IPAM host-local, ptp will enable ip forward for the IP version and:
+After allocating the IP via IPAM host-local, ptp enables IP forwarding for the IP version and calls:
 
 1. setupContainerVeth
 
@@ -177,7 +177,7 @@ for _, r := range []netlink.Route{
 }
 ```
 
-1. setupHostVeth - set the address to the veth pair of the host:
+1. setupHostVeth, to set the address on the host side of the veth pair:
 
 ```go
 veth, err := netlink.LinkByName(vethName)
@@ -197,7 +197,7 @@ ipn = &net.IPNet{
 if err = ip.AddHostRoute(ipn, nil, veth); err != nil && !os.IsExist(err)...
 ```
 
-1. dnsConfSet to overwrite DNS settings
+1. dnsConfSet, to overwrite the DNS settings
 
 #### Portmap
 
@@ -207,17 +207,17 @@ It is intended to be used as a chained CNI plugin, and determines the container 
 
 ### Containerd CRI and CNI
 
-The network plugin is now setup in the container runtime via the CRI, so the ADD/DELETE happens when a new container is bring to life or is killed.
+The network plugin is now set up in the container runtime via the CRI, so the ADD/DELETE happens when a new container is brought to life or killed.
 
-As detailed in the official architecture diagram of Containerd, you can see the CNI as part of this process, the configuration and binaries are mounted by the CNI that must exist in the same node.
+In the official architecture diagram of containerd, you can see the CNI as part of this process. The configuration and binaries are mounted by the CNI and must exist on the same node.
 
 {{ <site.figure src="images/containerd.png" alt="containerd" /> }}
 
-On dockershim, this responsability existed on Kubelet in the past, it’s not true anymore with deprecation of the dockershim and remote CRI configuration.
+With dockershim, this responsibility used to sit in the kubelet. That’s no longer true, with the deprecation of dockershim and the remote CRI configuration.
 
 ### Debugging with CNITool
 
-To finalize lets use cnitool \[8\] to debug the CNI configuration, in this example a new network namespace `nstest` is created, and we add the kindnet into the namespace.
+To finish, let’s use cnitool \[8\] to debug the CNI configuration. In this example, a new network namespace `nstest` is created, and we add kindnet to the namespace.
 
 ```bash
 root@kind-worker2:/# cnitool
@@ -258,7 +258,7 @@ root@kind-worker2:/# CNI_PATH=/opt/cni/bin cnitool add kindnet /var/run/netns/ns
     "dns": {}
 ```
 
-As noted in the example a new veth was created with the proper routing, we can test a traceroute to a `kind-worker` container from the `nstest` with something like:
+As noted in the example, a new veth was created with the proper routing. We can test a traceroute to a `kind-worker` container from `nstest` with something like:
 
 ```bash
 root@kind-worker2:/# ip netns exec nstest traceroute 10.244.2.2

@@ -13,22 +13,22 @@ migrated_from = "https://knabben.github.io/old-site/2023/0801/"
 +++
 ## Introduction
 
-Software developers can securely sign software artifacts with the sigstore toolkit the signing can range from blobs to OCI images and SBOM with attestations. This post will go through a live usage of these tools and examplification in a pragmatic way how to use and what problem they solve.
+Software developers can securely sign software artifacts with the sigstore toolkit. The signing can range from blobs to OCI images and SBOMs with attestations. This post goes through a live usage of these tools, showing in a pragmatic way how to use them and what problems they solve.
 
 ## sigstore architecture
 
-Sigstore claims to be the Lets Encrypt of the supply chain, making it easy to fix some known issues in the software provenance [this presentation](https://www.youtube.com/watch?v=G7gU3WZTBpk) brings a few ideas around the digital signature challenge on integrity, authenticity and non-repudiation. Highlighing the key distribution and key compromising.
+Sigstore claims to be the Let’s Encrypt of the supply chain, making it easy to fix some known issues in software provenance. [This presentation](https://www.youtube.com/watch?v=G7gU3WZTBpk) brings a few ideas around the challenges of digital signatures on integrity, authenticity and non-repudiation, highlighting key distribution and key compromise.
 
-To solve it the sigstore toolkit simplifies the signing interface allowing transparency, integrity and assurance. Sigstore can eliminate the key management problem by using ephemeral keys.
+To solve this, the sigstore toolkit simplifies the signing interface, allowing transparency, integrity and assurance. Sigstore can eliminate the key management problem by using ephemeral keys.
 
-Accordingly [the author](https://www.amazon.com/Software-Transparency-Security-Software-Driven-Society/dp/1394158483/) *code provenance* is the ability to have a chain of custody showing where code originated and from whom.
+According to [the author](https://www.amazon.com/Software-Transparency-Security-Software-Driven-Society/dp/1394158483/), *code provenance* is the ability to have a chain of custody showing where code originated and from whom.
 
-A few key tools exists for it to exists to support the project:
+A few key tools support the project:
 
-1. *Fulcio* - is the Root CA focused on code signing. Issues certifications binded with OIDC, using developer identity.
-2. *Cosign* -tools for signing/verifying containers
-3. *Rekor* - an immutable, append-only transparency ledge, so that signing events can be publicly audited.
-4. *Policy Controller* - admission controller used to enforce policy on a Kubernetes cluster based on cosign metadata.
+1. *Fulcio* - the Root CA focused on code signing. It issues certificates bound to OIDC, using the developer’s identity.
+2. *Cosign* - tools for signing and verifying containers.
+3. *Rekor* - an immutable, append-only transparency ledger, so that signing events can be publicly audited.
+4. *Policy Controller* - an admission controller used to enforce policy on a Kubernetes cluster based on cosign metadata.
 
 {% <devlab.diagram id="sigstore-policy-controller-validation-diagram-1" label="Signing and validating an artifact" description="cosign requests a short-lived certificate from Fulcio, the digest, signature and certificate go to Rekor, and the policy controller validates the signature."> %}
 sequenceDiagram
@@ -51,13 +51,13 @@ sequenceDiagram
 
 ## [Signing and validation](https://docs.sigstore.dev/security/)
 
-Fulcio was designed to avoid revocation by issuing the short-lived certificates instead. When validating the signature, the policy controller only needs to know that the artifact was signed while the certificate was valid.
+Fulcio was designed to avoid revocation by issuing short-lived certificates instead. When validating the signature, the policy controller only needs to know that the artifact was signed while the certificate was valid.
 
-Policy controller can leverage Fulcio’s short-lived code signing certificates and Rekor’s transparency log to confirm that an atifact was signed while the certificate was valid. When a signature is stored in the log, the associated entry is included into the log with a signed timestamp, it can request the entry cryptographically verify the timestamp is correct, and verify that an artifact was signed while the certifacte was valid.
+The policy controller can leverage Fulcio’s short-lived code signing certificates and Rekor’s transparency log to confirm this. When a signature is stored in the log, the associated entry is included with a signed timestamp. The controller can request the entry, cryptographically verify that the timestamp is correct, and verify that the artifact was signed while the certificate was valid.
 
 ### Installing the policy-controller
 
-To install the policy-controller via Helm
+To install the policy-controller via Helm:
 
 ```bash
 helm repo add sigstore https://sigstore.github.io/helm-charts
@@ -75,14 +75,14 @@ kubectl label namespace secure policy.sigstore.dev/include=true
 
 ### Signing the OCI image
 
-First step is to sign the OCI image, in this case I’m doing a copy of an external container to a registry it’s possible to write
+The first step is to sign the OCI image. In this case, I’m copying an external container image to a registry I can write to:
 
 ```bash
 docker tag nicolaka/netshoot:latest knabben/netshoot:latest
 docker push knabben/netshoot:latest
 ```
 
-CI can use SPIFFE id for signing, or a regular dev can use OICD authentication, with cosign:
+CI can use a SPIFFE ID for signing, and a regular developer can use OIDC authentication, with cosign:
 
 {{ <site.figure src="images/sign.png" alt="oidc" /> }}
 
@@ -113,7 +113,7 @@ tlog entry created with index: 29686804
 Pushing signature to: index.docker.io/knabben/netshoot
 ```
 
-After authenticating in the web browser, the signature is pushed its possible to use the certificate property to manually validate it:
+After authenticating in the web browser, the signature is pushed. You can use the certificate property to validate it manually:
 
 ```bash
 ❯ cosign verify knabben/netshoot --certificate-identity=user@gmail.com --certificate-oidc-issuer=https://accounts.google.com | jq .
@@ -152,7 +152,7 @@ Use `$ crane manifest $(cosign triangulate $IMAGE) | jq .` to learn about the la
 
 #### Using a static policy
 
-It can work more like an ACL for starting the images with `pass` || `fail` settings:
+This works more like an ACL for running images, with `pass` || `fail` settings:
 
 ```yaml
 apiVersion: policy.sigstore.dev/v1beta1
@@ -167,14 +167,14 @@ spec:
       action: pass
 ```
 
-Run the netshoot image
+Run the netshoot image:
 
 ```bash
 kubectl run netshoot --image=docker.io/knabben/netshoot
 pod/netshoot created
 ```
 
-Try to run the official not signed one and get the webhook denying it:
+Try to run the official unsigned one and see the webhook deny it:
 
 ```bash
 ❯ kubectl run netshoot --image=docker.io/nicolaka/netshoot
@@ -184,7 +184,7 @@ index.docker.io/nicolaka/netshoot@sha256:a7c92e1a2fb9287576a16e107166fee7f9925e1
 
 #### Using keyless authority
 
-Its possible to add a keyless authentication against the default Fulcio server for example:
+It’s possible to add keyless authentication against the default Fulcio server, for example:
 
 ```bash
 apiVersion: policy.sigstore.dev/v1beta1
@@ -201,7 +201,7 @@ spec:
         subject: amim.knabben@gmail.com
 ```
 
-The same deny apply when the container is not signed
+The same denial applies when the container is not signed:
 
 ```text
 ❯ kubectl run httpbin --image=docker.io/knabben/test
@@ -211,16 +211,16 @@ index.docker.io/knabben/test@sha256:e72dc35fb44df0b22e7ff622b7f702de7534d5737677
 
 #### Using CycloneDX [Software Bill Of Material](https://www.nist.gov/itl/executive-order-14028-improving-nations-cybersecurity/software-security-supply-chains-software-1)
 
-BOM as a “formal record containing the details and supply chain relationships of various components used in building software,” similar to food ingredient labels on packaging. SBOMs hold the potential to provide increased transparency, provenance, and speed at which vulnerabilities can be identified and remediated by federal departments and agencies.
+An SBOM is a “formal record containing the details and supply chain relationships of various components used in building software,” similar to food ingredient labels on packaging. SBOMs hold the potential to provide increased transparency, provenance, and speed at which vulnerabilities can be identified and remediated by federal departments and agencies.
 
-It’s possible to generate a standard SBOM CycloneDX with syft and attest the OCI image using in-toto attestations:
+It’s possible to generate a standard CycloneDX SBOM with syft and attest the OCI image using in-toto attestations:
 
 ```bash
 syft knabben/netshoot:latest -o cyclonedx-json > netshoot.sbom.json
 cosign attest --predicate netshoot.sbom.json --type cyclonedx knabben/netshoot -d
 ```
 
-Validate the attestation predicateType of the OCI image is CycloneDX using cosign:
+Validate that the attestation predicateType of the OCI image is CycloneDX using cosign:
 
 ```bash
 cosign verify-attestation --type cyclonedx -d knabben/netshoot \
@@ -228,7 +228,7 @@ cosign verify-attestation --type cyclonedx -d knabben/netshoot \
     --certificate-oidc-issuer=https://accounts.google.com
 ```
 
-Generate a ClusterImagePolicy with the CUE settings for handling the predicateType, you can check information from the predicate as well:
+Generate a ClusterImagePolicy with the CUE settings for handling the predicateType. You can check information from the predicate as well:
 
 ```yaml
 apiVersion: policy.sigstore.dev/v1beta1
@@ -262,7 +262,7 @@ spec:
             }            
 ```
 
-Start a new container with a SBOM attached with `syft` or change the spec version to receive a DENY after the signing is checked:
+Start a new container with an SBOM attached with `syft`, or change the spec version to receive a DENY after the signature is checked:
 
 ```bash
 ❯ kubectl run netshoot --image=docker.io/knabben/netshoot

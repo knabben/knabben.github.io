@@ -15,17 +15,17 @@ migrated_from = "https://knabben.github.io/old-site/2024/0201/"
 
 ## Introduction
 
-The purpose of the upcoming posts is to discuss Day 2 operations. Assuming that you have a running cluster, we will explore additional capabilities that can be added to ensure smooth operation and management. In particular, this post will focus on CSI and Storage within vSphere (and Windows), although most of the process can be applied to other clouds.
+The purpose of the upcoming posts is to discuss Day 2 operations. Assuming you have a running cluster, we will explore additional capabilities that can be added to ensure smooth operation and management. This post focuses on CSI and storage in vSphere (and Windows), although most of the process can be applied to other clouds.
 
-The Kubernetes v1.13 release introduced the Container Storage Interface (CSI), which replaces the previous “in-tree” volume plugins included in k/k’s codebase. With the old architecture, vendors were required to maintain their plugins through the entire Kubernetes release lifecycle. CSI provides a standard interface pattern (along with CNI, CRI, etc.) that allows third-party plugins to exist outside the main Kubernetes repository. The goal of CSI is to provide a standard method for exposing arbitrary block and file storage to containers, allowing these vendors to provide solutions by themselves.
+In the Kubernetes v1.13 release, the Container Storage Interface (CSI) replaced the previous “in-tree” volume plugins included in the k/k codebase. With the old architecture, vendors were required to maintain their plugins through the entire Kubernetes release lifecycle. CSI provides a standard interface pattern (like CNI, CRI, etc.) that allows third-party plugins to exist outside the main Kubernetes repository. The goal of CSI is to provide a standard method for exposing arbitrary block and file storage to containers, allowing vendors to provide solutions by themselves.
 
-A CSI driver is required for the cluster to utilize underlying infrastructure resources. The vSphere CSI driver is a plugin that sits outside the Kubernetes codebase, allowing containerized workloads to access vSphere storage. This plugin offers support for different types of storage, including vSAN. The vSphere CSI driver communicates with the control plane on the vSphere server for all storage provisioning operations. On Kubernetes, the CSI driver is used with the vSphere CPI (Cloud Provider Interface). The CSI driver is shipped as a container image and must be deployed in the cluster.
+A CSI driver is required for the cluster to use the underlying infrastructure resources. The vSphere CSI driver is a plugin that sits outside the Kubernetes codebase, allowing containerized workloads to access vSphere storage. This plugin supports different types of storage, including vSAN. The vSphere CSI driver communicates with the control plane on the vSphere server for all storage provisioning operations. On Kubernetes, the CSI driver is used with the vSphere CPI (Cloud Provider Interface). The CSI driver is shipped as a container image and must be deployed in the cluster.
 
-In this post, it is important to understand the Cloud Native Storage Server Component on vSphere, also known as the CNS control plane inside the vSphere server, and focus on the CSI and Kubernetes layers. CNS control plane is an extension of the vCenter Server management that implements provisioning and life cycle operations for container volumes. When provisioning container volumes, it interacts with the vCenter Server to create storage objects that back the volumes. The Storage Policy-Based Management functionality guarantees the required level of service to the volumes and provides monitoring and backing storage objects.
+In this post, it is important to understand the Cloud Native Storage (CNS) server component, also known as the CNS control plane, inside the vSphere server; the focus is on the CSI and Kubernetes layers. The CNS control plane is an extension of vCenter Server management that implements provisioning and lifecycle operations for container volumes. When provisioning container volumes, it interacts with vCenter Server to create the storage objects that back the volumes. The Storage Policy-Based Management functionality guarantees the required level of service to the volumes and provides monitoring of the backing storage objects.
 
 ### [Kubernetes Volumes Objects](https://kubernetes.io/docs/concepts/storage/persistent-volumes/)
 
-From a vSphere VSAN DataStore we can set the following objects for a RWO (per Pod mount)
+From a vSphere vSAN datastore, we can set the following objects for an RWO volume (per Pod mount):
 
 ```bash
 $ govc datastore.info
@@ -39,9 +39,9 @@ Name:        vsanDatastore
 
 #### StorageClass
 
-A StorageClass sets the parameters for a particular type or class of storage that can be used to dynamically provision PersistentVolumes. StorageClasses are not associated with a specific namespace, and their name in etcd is determined by ObjectMeta.Name. In Kubernetes, there is no default StorageClass, so it must be created manually. In vSphere, the storagePolicyName parameter is crucial as it allows for the attachment of Storage Policy Based Management (SPBM) to the datastore, providing greater control over container volume granularity.
+A StorageClass sets the parameters for a particular type or class of storage that can be used to dynamically provision PersistentVolumes. StorageClasses are not associated with a specific namespace, and their name in etcd is determined by ObjectMeta.Name. In Kubernetes, there is no default StorageClass, so it must be created manually. In vSphere, the storagePolicyName parameter is crucial, as it attaches Storage Policy-Based Management (SPBM) to the datastore, providing more granular control over container volumes.
 
-From `kubectl get sc -o yaml vsan-sc`
+From `kubectl get sc -o yaml vsan-sc`:
 
 ```yaml
 allowVolumeExpansion: true
@@ -59,12 +59,12 @@ parameters:
 
 #### PVC (Persistent Volume Claim)
 
-A *PersistentVolumeClaim* (PVC) is a request made by a user for storage space to claim for a persistent volume in the cluster for a specific Pod. It works like a Pod, but instead of consuming node resources, it consumes PV resources. While Pods can request specific levels of resources like CPU and Memory, PVCs can request specific size and access modes. These access modes determine how the PVC can be mounted, such as:
+A *PersistentVolumeClaim* (PVC) is a user’s request for storage: it claims a persistent volume in the cluster for a specific Pod. It works like a Pod, but instead of consuming node resources, it consumes PV resources. While Pods can request specific levels of resources like CPU and memory, PVCs can request a specific size and access modes. These access modes determine how the PVC can be mounted:
 
-- *ReadWriteOnce: the volume can be mounted as read-write by a single node, typically block volumes.*
-- ReadOnlyMany: read-only be many nodes
-- ReadWriteMany; read-write by many nodes and Pods, typically file shares.
-- ReadWriteOncePod: read-write by a single Pod
+- ReadWriteOnce: the volume can be mounted as read-write by a single node, typically block volumes.
+- ReadOnlyMany: read-only by many nodes.
+- ReadWriteMany: read-write by many nodes and Pods, typically file shares.
+- ReadWriteOncePod: read-write by a single Pod.
 
 ```yaml
 apiVersion: v1
@@ -81,7 +81,7 @@ spec:
   storageClassName: vsan-sc
 ```
 
-Create the Pod with the volume pointing to the PVC, so the request can be achieved:
+Create the Pod with the volume pointing to the PVC, so the request can be fulfilled:
 
 ```yaml
 apiVersion: v1
@@ -103,7 +103,7 @@ spec:
         claimName: rwo-pvc
 ```
 
-Check the PVC status, it must be set to `bound`:
+Check the PVC status; it must be `bound`:
 
 ```bash
 $ kubectl get pvc 
@@ -111,17 +111,17 @@ NAME      STATUS   VOLUME                                     CAPACITY   ACCESS 
 rwo-pvc   Bound    pvc-35e6c773-2b21-4408-a046-33f27b7238cb   15Gi       RWO            vsan-sc        110s
 ```
 
-The CNS on vSphere is going to provide the current mounted volumes in the datastore:
+The CNS on vSphere shows the volumes currently mounted in the datastore:
 
 {{ <site.figure src="images/storage.png" alt="wait" /> }}
 
 #### PV (Persistent Volume)
 
-A *PersistentVolume* (PV) is a storage unit in the cluster that is provided by an administrator or dynamically provisioned through StorageClasses. It’s a resource in the cluster similar to a node. PVs are volume plugins like Volumes but have a lifecycle that isn’t dependent on any individual Pod that uses the PV. This API object captures the storage implementation details, such as NFS, iSCSI, or a cloud-provider-specific storage system.
+A *PersistentVolume* (PV) is a storage unit in the cluster that is provided by an administrator or dynamically provisioned through StorageClasses. It’s a resource in the cluster, similar to a node. PVs are volume plugins like Volumes, but have a lifecycle that isn’t dependent on any individual Pod that uses the PV. This API object captures the storage implementation details, such as NFS, iSCSI, or a cloud-provider-specific storage system.
 
-Persistent Volumes (PVs) can be provisioned in two ways: static and dynamic. In the static approach, the admin creates a fixed number of PVs manually, which are then available for consumption. On the other hand, in the dynamic approach, the cluster may try to provision a volume dynamically for a Persistent Volume Claim (PVC). However, this can only happen if the PVC requests a StorageClass, and the admin has previously created and configured that class for dynamic provisioning to occur. On vSphere persistent volumes map to VMDKs on the datastore, with 2 kinds: First Class Disk (FCD) and Improved Virtual Disks( IVD)
+PVs can be provisioned in two ways: static and dynamic. In the static approach, the admin creates a fixed number of PVs manually, which are then available for consumption. In the dynamic approach, the cluster may try to provision a volume for a PVC. However, this can only happen if the PVC requests a StorageClass, and the admin has previously created and configured that class for dynamic provisioning. On vSphere, persistent volumes map to VMDKs on the datastore, of 2 kinds: First Class Disk (FCD) and Improved Virtual Disk (IVD).
 
-From the dynamic PV the object is created after the PVC is created:
+With dynamic provisioning, the PV object is created after the PVC:
 
 ```bash
 $ kubectl get pv
@@ -168,27 +168,27 @@ status:
 
 ## CSI drivers and Components
 
-In the controller pod specification, containers are responsible for managing the volume in the CNS.
+In the controller pod specification, these containers are responsible for managing the volume in the CNS:
 
-- *csi-attacher*: The external-attacher is a sidecar container that attaches volumes to nodes by calling `ControllerPublish` and `ControllerUnpublish` functions of CSI drivers
-- *csi-resizer*: An external resizer sidecar container implements the logic of watching the Kubernetes API for PVC edits, issuing the ControllerExpandVolume RPC call against a CSI endpoint, and updating the PersistentVolume object to reflect the new size.
-- *vsphere-csi-controller*: - Core vSphere CNS management
+- *csi-attacher*: The external-attacher is a sidecar container that attaches volumes to nodes by calling the `ControllerPublish` and `ControllerUnpublish` functions of CSI drivers.
+- *csi-resizer*: An external resizer sidecar container that watches the Kubernetes API for PVC edits, issues the ControllerExpandVolume RPC call against a CSI endpoint, and updates the PersistentVolume object to reflect the new size.
+- *vsphere-csi-controller*: Core vSphere CNS management.
 - *vsphere-syncer*: The Syncer is responsible for pushing metadata of PVs, PVCs, and Pods to CNS.
-- *csi-provisioner*: Sidecar container that watches Kubernetes PersistentVolumeClaim objects and triggers CreateVolume/DeleteVolume against a CSI endpoint
+- *csi-provisioner*: Sidecar container that watches Kubernetes PersistentVolumeClaim objects and triggers CreateVolume/DeleteVolume against a CSI endpoint.
 - *csi-snapshotter*: Sidecar container that watches Kubernetes Snapshot CRD objects and triggers CreateSnapshot/DeleteSnapshot against a CSI endpoint.
 
-On each node there’s a local host driver and driver register:
+On each node there’s a local host driver and a driver registrar:
 
-- *node-driver-registrar*: Sidecar container that registers a CSI driver with the kubelet using the kubelet plugin registration mechanism
+- *node-driver-registrar*: Sidecar container that registers a CSI driver with the kubelet using the kubelet plugin registration mechanism.
 - *vsphere-csi-node*: The CSI plugin is responsible for provisioning volumes, attaching and detaching them to VMs, mounting and formatting them, and unmounting volumes from the pod within the node.
 
-The vSphere Storage Controller provides an interface for the container orchestrator to manage the lifecycle of vSphere volumes. It allows the creation, expansion, and deletion of volumes and the attachment and detachment of volumes to Node VMs. The vSphere Container Storage Node allows for the formatting and mounting of volumes to the node, using bind mounts for the volumes inside the pod. Before detaching the volume, the node component helps to unmount the volume from the node. Finally, the Syncer pushes PV, VPC, and pod metadata to CVS. This data assists vSphere administrators in determining which Kubernetes clusters, apps, pods, etc. are using the volume. Full sync keeps the CNS up-to-date with Kubernetes volume metadata information.
+The vSphere Storage Controller provides an interface for the container orchestrator to manage the lifecycle of vSphere volumes. It allows the creation, expansion, and deletion of volumes, and their attachment to and detachment from Node VMs. The vSphere Container Storage Node allows for the formatting and mounting of volumes to the node, using bind mounts for the volumes inside the pod. Before detaching the volume, the node component helps to unmount it from the node. Finally, the Syncer pushes PV, PVC, and pod metadata to CNS. This data helps vSphere administrators determine which Kubernetes clusters, apps, pods, etc. are using the volume. Full sync keeps the CNS up to date with Kubernetes volume metadata.
 
-Installing the drivers on your Kubernetes cluster instructions are provided on the [official documentation page](https://docs.vmware.com/en/VMware-vSphere-Container-Storage-Plug-in/3.0/vmware-vsphere-csp-getting-started/GUID-A1982536-F741-4614-A6F2-ADEE21AA4588.html).
+Instructions for installing the drivers on your Kubernetes cluster are provided on the [official documentation page](https://docs.vmware.com/en/VMware-vSphere-Container-Storage-Plug-in/3.0/vmware-vsphere-csp-getting-started/GUID-A1982536-F741-4614-A6F2-ADEE21AA4588.html).
 
 ## Windows CSI Drivers
 
-The Windows installation has a few subtle distinctions (as usual). After installing CSI on Linux and letting the core components run, the next step is to install the CSI-proxy on Windows. The binary is not available, it’s required to build first and push to the Windows node:
+The Windows installation has a few subtle distinctions (as usual). After installing CSI on Linux and letting the core components run, the next step is to install the CSI proxy on Windows. The binary is not available, so you need to build it first and push it to the Windows node:
 
 ```bash
 $ git clone https://github.com/kubernetes-csi/csi-proxy
@@ -197,7 +197,7 @@ $ ls bin/
 csi-proxy.exe
 ```
 
-To [install the binary](https://github.com/kubernetes-csi/csi-proxy?tab=readme-ov-file#installation) as a service install it with the command (the `csi-proxy.exe` is hosted on `c:\etc\kubernetes\node\bin\csi.proxy.exe`):
+To [install the binary](https://github.com/kubernetes-csi/csi-proxy?tab=readme-ov-file#installation) as a service, use this command (the `csi-proxy.exe` is hosted on `c:\etc\kubernetes\node\bin\csi.proxy.exe`):
 
 ```bash
 $flags = "-windows-service -log_file=C:\etc\kubernetes\logs\csi-proxy.log -logtostderr=false"
@@ -206,9 +206,9 @@ sc.exe failure csiproxy reset= 0 actions= restart/10000
 sc.exe start csiproxy
 ```
 
-The CSI proxy is a binary responsible for exposing the gRPC APIs around local storage operations for Windows. The CSI Driver installed from the DaemonSet accesses the socket pipeline from CSI proxy and invokes the operations (a few APIs like Disk, Volume, SMB, FS are available)
+The CSI proxy is a binary responsible for exposing the gRPC APIs around local storage operations on Windows. The CSI driver installed from the DaemonSet accesses the CSI proxy’s named pipe and invokes the operations (a few APIs like Disk, Volume, SMB and FS are available).
 
-After the CSI proxy installation, apply the vSphere CSI Node daemonset for the Windows nodes:
+After installing the CSI proxy, apply the vSphere CSI Node DaemonSet for the Windows nodes:
 
 ```text
 ---
@@ -362,7 +362,7 @@ spec:
 
 ### Troubleshooting
 
-If after installing the CSI driver, the gRPC socket is getting reset when installing the Kubelet plugin from the node-driver-registrar:
+If, after installing the CSI driver, the gRPC socket gets reset when the node-driver-registrar installs the kubelet plugin:
 
 ```bash
 2024-02-04T05:40:54.2393408-08:00 stderr F {"level":"error","time":"2024-02-04T05:40:54.238813-08:00","caller":"osutils/windows_os_utils.go:509","msg":"csi plugin started on windows node without enabling feature switch","TraceId":"a719f958-
@@ -371,7 +371,7 @@ phereCSIDriver).NodeGetInfo\n\t/build/pkg/csi/service/node.go:340\[ngithub.com/c
 pc.(*Server).serveStreams.func1.2\n\t/go/pkg/mod/google.golang.org/grpc@v1.47.0/server.go:922"}
 ```
 
-The Windows feature gate must be enabled in the CSI configuration configmap: `internal-feature-states.csi.vsphere.vmware.com`:
+The Windows feature gate must be enabled in the CSI configuration ConfigMap, `internal-feature-states.csi.vsphere.vmware.com`:
 
 ```bash
 $ kubectl edit configmap -n vmware-system-csi [internal-feature-states.csi.vsphere.vmware.com](http://internal-feature-states.csi.vsphere.vmware.com/)
@@ -380,13 +380,13 @@ data:
   csi-windows-support: "true"
 ```
 
-### Using a SMB Driver
+### Using an SMB Driver
 
-For SMB installation and usage check Jaime Gonzales [documentation and nodes repository](https://github.com/jaimegag/tkg-zone/tree/main/smb-csi), great source of Windows content!
+For SMB installation and usage, check Jaime Gonzales’ [documentation and notes repository](https://github.com/jaimegag/tkg-zone/tree/main/smb-csi), a great source of Windows content!
 
 ## Migrating PVC across storages
 
-The first open source tool around to migrate PVCs (and not related to vSphere) is the [pv-migrate](https://github.com/utkuozdemir/pv-migrate), the usage is simple as:
+The first open source tool to migrate PVCs (not related to vSphere) is [pv-migrate](https://github.com/utkuozdemir/pv-migrate). Using it is as simple as:
 
 ```bash
 pv-migrate migrate \
@@ -397,7 +397,7 @@ pv-migrate migrate \
 
 ### Using [VolumeSnapshot](https://docs.vmware.com/en/VMware-vSphere-Container-Storage-Plug-in/3.0/vmware-vsphere-csp-getting-started/GUID-E0B41C69-7EEB-450F-A73D-5FD2FF39E891.html)
 
-The official solution is the usage of Volume Snapshot, install it using `bash deploy-csi-snapshot-components.sh`. After The CRD are installed it’s possible to backup the PVC (first create VolumeSnapshotClass (for example vs-class))
+The official solution is to use Volume Snapshots. Install it using `bash deploy-csi-snapshot-components.sh`. After the CRDs are installed, you can back up the PVC (first create a VolumeSnapshotClass, for example vs-class):
 
 ```yaml
 apiVersion: snapshot.storage.k8s.io/v1
@@ -414,7 +414,7 @@ spec:
   volumeSnapshotClassName: vs-class
 ```
 
-The restore is simple, create a PVC and point the datasource to the VolumeSnapshot just created:
+The restore is simple: create a PVC and point the datasource to the VolumeSnapshot just created:
 
 ```yaml
 apiVersion: v1
@@ -434,7 +434,7 @@ spec:
       storage: 5Gi
 ```
 
-You will endup with another PVC with the same configuration (and content) in the new PVC created:
+You will end up with a new PVC with the same configuration (and content):
 
 ```bash
 kubo@MJvjY0ETPFqph:~$ kubectl get pvc

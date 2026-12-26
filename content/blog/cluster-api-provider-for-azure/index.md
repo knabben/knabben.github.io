@@ -13,13 +13,13 @@ migrated_from = "https://knabben.github.io/old-site/2022/0320/"
 +++
 ## Introduction
 
-From the official [documentation](https://capz.sigs.k8s.io/) we have the original definition of Cluster API, it brings a declarative, Kubernetes-style APIs to cluster creation, configuration and management. The API itself is shared across multiple cloud providers allowing for true Azure hybrid deployments of Kubernetes.
+According to the official [documentation](https://capz.sigs.k8s.io/), Cluster API brings declarative, Kubernetes-style APIs to cluster creation, configuration and management. The API itself is shared across multiple cloud providers, allowing for true Azure hybrid deployments of Kubernetes.
 
 ## Target Cluster Diagram
 
-This cluster was generated using the ` make create-workload-cluster` from the CAPZ repository.
+This cluster was generated using `make create-workload-cluster` from the CAPZ repository.
 
-The diagram describes the [CRDs](https://cluster-api.sigs.k8s.io/developer/crd-relationships.html) and objects created related to this Workload cluster inside Azure.
+The diagram describes the [CRDs](https://cluster-api.sigs.k8s.io/developer/crd-relationships.html) and the objects created for this workload cluster inside Azure.
 
 {{ <site.figure src="images/capz.png" alt="CAPZ schema" /> }}
 
@@ -33,23 +33,23 @@ List the resources from both the Cluster API and Azure provider groups.
 
 ## Separation of concerns
 
-CAPZ will manage through the controllers the assets created inside Azure. First is created a Resource Group with your cluster name on it.
+Through its controllers, CAPZ manages the assets created inside Azure. First, a Resource Group is created with your cluster name on it.
 
 {{ <site.figure src="images/resource1.png" alt="CAPZ schema" /> }}
 
 ### Networking
 
-Looking the vNET and subnets created on it.
+Looking at the vNET and the subnets created in it:
 
 {{ <site.figure src="images/resource2.png" alt="CAPZ schema" /> }}
 
-As seen on [CAPZ docs](https://capz.sigs.k8s.io/topics/custom-vnet.html#pre-existing-vnet-and-subnets). When providing a vnet, it is required to also provide the two subnets that should be used for control planes and nodes.
+As described in the [CAPZ docs](https://capz.sigs.k8s.io/topics/custom-vnet.html#pre-existing-vnet-and-subnets), when providing a vnet, you also need to provide the two subnets that should be used for control planes and nodes.
 
-The control-plane (apiserver) is accessible externally by a public IP load balancer by default, it’s required a few tweaks to make it private!
+By default, the control plane (apiserver) is accessible externally through a public IP load balancer. It takes a few tweaks to make it private!
 
 {{ <site.figure src="images/azurecluster.png" alt="CAPZ schema" /> }}
 
-On the target node, check the nodes IPs, they MUST match the ones in the vnet subnets, NotReady because the cluster has no CNI installed by default!
+On the target cluster, check the node IPs: they MUST match the ones in the vnet subnets. The nodes are NotReady because the cluster has no CNI installed by default!
 
 ```bash
 ❯ kubectl get nodes -o wide
@@ -60,7 +60,7 @@ azhack1-md-0-tm2fh            NotReady   <none>                 31h   v1.23.4   
 
 ### Scaling the VMs
 
-The machine deployments works the same way as a Deployment object on the `scale` usage. New VMs are being (de)allocated when scaled.
+MachineDeployments work the same way as Deployment objects when you use `scale`. New VMs are (de)allocated as you scale.
 
 ```text
 ❯ kubectl scale machinedeployment azhack1-md-0 --replicas=3

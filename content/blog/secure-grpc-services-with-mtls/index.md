@@ -13,19 +13,19 @@ migrated_from = "https://knabben.github.io/old-site/2023/0608/"
 +++
 ## Introduction
 
-Authentication is part of the AAA (Authn, Authz, Audit) security framework, and a basic functionality for each multi tenant modern system, the usage of gRPC as a channel of communication for east-west trafic allow the developer to enable built-in mechanisms capable to not only secure the traffic via TLS encryption but to enable authentication using SSL/TLS X.509 certificates.
+Authentication is part of the AAA (Authn, Authz, Audit) security framework, and a basic capability of every modern multi-tenant system. Using gRPC as the communication channel for east-west traffic gives developers built-in mechanisms that not only secure the traffic via TLS encryption, but also enable authentication using SSL/TLS X.509 certificates.
 
-This post will detail and demonstrate a client/server implementation that uses gRPC as a protocol of communication and uses these TLS certificates for channels credentials. Projects like `cert-manager`, a CNCF project, can be used for PKI management inside Kubernetes clusters if you are using container workload in production.
+This post details and demonstrates a client/server implementation that uses gRPC as the communication protocol and these TLS certificates as channel credentials. If you run container workloads in production, projects like `cert-manager`, a CNCF project, can be used for PKI management inside Kubernetes clusters.
 
 ## TLS and SSL
 
-Starting with SSL (Secure Socket Layer), its a standard/deprecated technology used for establish an encrypted link between server/clients, is 2015 it was deprecated in favor of TLS (now on 1.3) version.
+SSL (Secure Sockets Layer) is a standard, now deprecated, technology used to establish an encrypted link between servers and clients. In 2015 it was deprecated in favor of TLS (now at version 1.3).
 
-[Demystifing Cryptography w/ OpenSSL 3.0](https://www.packtpub.com/product/demystifying-cryptography-with-openssl-30/9781800560345) is a very good book in the topic and brings details in the difference of Symmetric cryptography ciphers used for strong message digests, message authentication codes, and generating symmetric cryptograpic keys from password. On the other hand there’re asymmetric ciphers used to generate public/private encryption keys, digital signature, verification and x509, there’ll be another subsection explaining how these ciphers are agreed, communicated and used in TLS.
+[Demystifying Cryptography with OpenSSL 3.0](https://www.packtpub.com/product/demystifying-cryptography-with-openssl-30/9781800560345) is a very good book on the topic. It details the symmetric cryptography used for strong message digests, message authentication codes, and generating symmetric cryptographic keys from passwords. On the other hand, there are asymmetric ciphers, used to generate public/private encryption keys, digital signatures, verification and X.509. Another subsection explains how these ciphers are agreed, communicated and used in TLS.
 
 ### Public Key Infrastructure
 
-The goal of PKI (Public Key Infrastructure) is the management of public keys and digital certificates on a specific company infrastructure with the intent of identification and access management of the individuals on a secure network.
+The goal of PKI (Public Key Infrastructure) is to manage public keys and digital certificates in a company’s infrastructure, in order to identify individuals and manage their access on a secure network.
 
 The common components of this infrastructure are:
 
@@ -35,13 +35,13 @@ The common components of this infrastructure are:
 - Certificate Store
 - Certificate Revocation List (CRL)
 
-Registration authority is defined as an entity responsible for one or more of the following functions: the identification and authentication of the certificate participants. RA DO not sign or issue certificates. Certificates here are data structures used for identify presentation and verification, X.509 are the format and the core for TLS-based protocols (including software signing and VPN)
+A Registration Authority (RA) is an entity responsible for one or more of the following functions: the identification and authentication of the certificate participants. RAs DO NOT sign or issue certificates. Certificates here are data structures used for identity presentation and verification. X.509 is the format, and the core of TLS-based protocols (including software signing and VPNs).
 
-The public key system relies on asymmetric cryptography, which consist of a public/private key pair. The CA certifies the ownership of the key pairs through the binding of the public key with the respective identity of the entity. This binding is established thourgh a process of registration and inssuance of certificates at an by the CA. When you sign your own certificate, the certificate is said to be self-signed. self signed.
+The public key system relies on asymmetric cryptography, which consists of a public/private key pair. The CA certifies the ownership of key pairs by binding the public key to the identity of the entity. This binding is established through a process of registration and issuance of certificates by the CA. When you sign your own certificate, the certificate is said to be self-signed.
 
-Browsers for example are developed with a built-in list of trusted roots (called certificate/trust store, operating systems and apps maintain their own list) on a new request they iterate through all certificates in the path (chain of trust) starting with the trust anchor, validating each certificate’s basic information and critical extensions.
+Browsers, for example, are developed with a built-in list of trusted roots (called a certificate/trust store; operating systems and apps maintain their own list). On a new request, they iterate through all certificates in the path (chain of trust), starting with the trust anchor, validating each certificate’s basic information and critical extensions.
 
-The Browsers verifies the certificate’s integrity signature using public-key cryptography, it verifies the validity period time interval, and the Certificate Revocation Lists (CRL) periodically created by the CA. Some other fields like the Issuer and Subject (DNS based) are checked.
+The browser verifies the certificate’s signature using public-key cryptography, its validity period, and the Certificate Revocation Lists (CRLs) periodically published by the CA. Other fields, like the Issuer and the Subject (DNS based), are also checked.
 
 {{ <site.figure src="images/pki.jpg" alt="pki" /> }}
 
@@ -60,20 +60,20 @@ sequenceDiagram
     192.168.0.11->>185.199.109.133: Application Data (HTTP/1.1)
 {% </devlab.diagram> %}
 
-The client starts with a ClientHello, negotiating the cipher and extensions avaiable, the server chooses the highest protocol version and TLS cipher, the server sends its X.509 certificate, with other certs in the chain, server verifies if the client has a certification to send as well. The server signs a small amount of data received from the client with its own private key (the private pair from the public one in the cert), this way the server proves that it owns the certificate.
+The client starts with a ClientHello, negotiating the available ciphers and extensions. The server chooses the highest protocol version and TLS cipher, sends its X.509 certificate along with the other certs in the chain, and checks whether the client has a certificate to send as well. The server signs a small amount of data received from the client with its own private key (the pair of the public key in the cert). This way, the server proves that it owns the certificate.
 
-At this step the client can send his own certificate for server authentication this is known as [mutual tls](#mutual-tls).
+At this step the client can send its own certificate for authentication by the server. This is known as [mutual TLS](#mutual-tls).
 
-The change cipher spec protocol is used to alter the secret sent between the server and the client and let the other party know that it has generated the session key and is going to switch to encrypted communication.
+The change cipher spec protocol is used to alter the secret between the server and the client, and to let the other party know that it has generated the session key and is going to switch to encrypted communication.
 
 {{ <site.figure src="images/handshake.png" alt="tlsh" /> }}
 
 ### X.509 certificate
 
-- Signature Algorithm: crypto hash functions and digital signature algo used to sigining.
+- Signature Algorithm: crypto hash functions and digital signature algorithm used for signing.
 - Issuer: The entity that signed the current certificate. DN format.
 - Subject: The entity that the certificate identifies. DN format.
-- Public-Key (2048 bit): The server public key.
+- Public-Key (2048 bit): The server’s public key.
 
 ```bash
 ❯ openssl x509 -in opssec.in -noout -text
@@ -113,7 +113,7 @@ Certificate:
                                 ...
 ```
 
-The chain of trust is an ordered collection of certificates, where they are signed, for this certificate in particular Lets Encrypt is has an Intermediate CA (R3) that signs the opssec.in, and is signed by a Root CA (ISRG Root X1).
+The chain of trust is an ordered collection of signed certificates. For this certificate in particular, Let’s Encrypt has an Intermediate CA (R3) that signs opssec.in, and is itself signed by a Root CA (ISRG Root X1).
 
 ```bash
 ❯ openssl verify -verbose -show_chain -trusted ./Builtin\ Object\ Token_ISRG\ Root\ X1 -trusted ./R3 ./opssec.in
@@ -126,9 +126,9 @@ depth=2: C = US, O = Internet Security Research Group, CN = ISRG Root X1
 
 ### Generating certificates
 
-The most well known client tool for this task is `openssl`, these SSL/TLS toolkits are very used in the CLI for management of keys and certificates, other tools exists like [Cloudfare’s PKI and TLS toolkit](https://github.com/cloudflare/cfssl).
+The best-known client tool for this task is `openssl`, an SSL/TLS toolkit widely used from the CLI to manage keys and certificates. Other tools exist, like [Cloudflare’s PKI and TLS toolkit](https://github.com/cloudflare/cfssl).
 
-First step is to create the CA certificate, this command generates the private key at the same time.
+The first step is to create the CA certificate. This command generates the private key at the same time.
 
 ```bash
 $ openssl req \
@@ -141,7 +141,7 @@ $ openssl req \
     -subj "/CN=Root CA" \
 ```
 
-Final Root CA is on `tls/certs/root-cert.pem`. You can use mage file and check this project with the target `mage tls:genRootCA` from [knabben/tutorial-istio-sec/1-grpc](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc)
+The final Root CA is in `tls/certs/root-cert.pem`. You can use the magefile in this project, with the target `mage tls:genRootCA`, from [knabben/tutorial-istio-sec/1-grpc](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc).
 
 Generate the client CSR and certificate under `tls/certs/client-cert.pem` and `tls/certs/client-keypair.pem`:
 
@@ -191,22 +191,22 @@ $ openssl x509 \
 ```
 
 {% <devlab.callout type="info"> %}
-The `ext.conf` contains an subjectAltName extension for communication since CN hostname check is deprecated Let the IP as `0.0.0.0` with the content being: `subjectAltName=DNS:localhost,IP:0.0.0.0`
+The `ext.conf` contains a subjectAltName extension for communication, since the CN hostname check is deprecated. Leave the IP as `0.0.0.0`, with the content being: `subjectAltName=DNS:localhost,IP:0.0.0.0`
 {% </devlab.callout> %}
 
-You can use mage file and check this project with the target `mage tls:genClientCert || tls:genServerCert` from [knabben/tutorial-istio-sec/1-grpc](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc)
+You can use the magefile in this project, with the target `mage tls:genClientCert || tls:genServerCert`, from [knabben/tutorial-istio-sec/1-grpc](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc).
 
 ## gRPC
 
-It is a modern high performance Remote Procedure Call (RPC) framework with multiples language support has a simple definition of schema normally made with Protocol Buffers, and uses HTTP/2 as a communication protocol being a good improvement of the HTTP allowing multiplexing requests over a single connection, streaming interations, etc. [gRPC](https://grpc.io) is a CNCF accepted project on Inbucation level, and its widely used by CNCF projects.
+gRPC is a modern, high-performance Remote Procedure Call (RPC) framework with support for multiple languages. It has a simple schema definition, normally written with Protocol Buffers, and uses HTTP/2 as the communication protocol, which improves on HTTP by allowing multiplexed requests over a single connection, streaming interactions, etc. [gRPC](https://grpc.io) is a CNCF project at the Incubation level, and is widely used by other CNCF projects.
 
-For this example lets use [Protobuf](https://protobuf.dev) as the schema and underlaying message interchange format between the services, from the official FAQ gRPC largely follows HTTP semantics over HTTP/2 but we explicitly allow for full-duplex streaming. We diverge from typical REST conventions as we use static paths for performance reasons during call dispatch as parsing call parameters from paths, query parameters and payload body adds latency and complexity. We have also formalized a set of errors that we believe are more directly applicable to API use cases than the HTTP status codes.
+For this example, let’s use [Protobuf](https://protobuf.dev) as the schema and underlying message interchange format between the services. From the official FAQ: gRPC largely follows HTTP semantics over HTTP/2 but we explicitly allow for full-duplex streaming. We diverge from typical REST conventions as we use static paths for performance reasons during call dispatch as parsing call parameters from paths, query parameters and payload body adds latency and complexity. We have also formalized a set of errors that we believe are more directly applicable to API use cases than the HTTP status codes.
 
 ### Mutual TLS
 
-gRPC has SSL/TLs integration and proposes the use of TLS to authenticate the server and to encrypt all data exchange between the client and server. [This](https://medium.com/@mertkimyonsen/securing-grpc-connection-with-ssl-tls-certificate-using-go-db3852fe89dd) is a good post about the topic.
+gRPC has SSL/TLS integration and promotes the use of TLS to authenticate the server and to encrypt all the data exchanged between the client and the server. [This](https://medium.com/@mertkimyonsen/securing-grpc-connection-with-ssl-tls-certificate-using-go-db3852fe89dd) is a good post about the topic.
 
-For the client side we need to start a new pool of certificates and append the Root CA cert on it, this is used later in the configuration of the client request. Load the X509 key pair and client certificate this is passed in the `tls.Config`, and will be provided to the server as soon it send its own.
+On the client side, we need to start a new pool of certificates and append the Root CA cert to it; this is used later in the configuration of the client request. We then load the X.509 key pair and client certificate, which is passed in the `tls.Config` and will be provided to the server as soon as it sends its own.
 
 ```go
 var (
@@ -243,9 +243,9 @@ func main() {
 }
 ```
 
-The use of `grpc.WithTransportCredentials`, makes the connection aware of the client cert and the pool of cert created when dialing to the server.
+Using `grpc.WithTransportCredentials` makes the connection aware of the client cert and the cert pool when dialing the server.
 
-For the server side, the setup is pretty similar, one important option though is the `config.ClientAuth` settings, its possible to allow the user connect without any encryption, or force him to send the certificate with: `tls.RequireAndVerifyClientCert`
+On the server side, the setup is pretty similar. One important option, though, is the `config.ClientAuth` setting. It’s possible to allow the user to connect without a certificate, or to force them to send one with: `tls.RequireAndVerifyClientCert`
 
 ```go
 var (
@@ -284,10 +284,10 @@ func main() {
 }
 ```
 
-Full code examples can be find in [this repo](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc/grpc).
+Full code examples can be found in [this repo](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc/grpc).
 
 ## Conclusion
 
-PKI management is challenging on a microservice environment, the gRPC support for authentication with mTLS is pretty basic, a few other libraries and more robust and complete projects like SPIFFE can take care of the actual Service Identity management on a dynamic environment like Kubernetes. The real burden of managing the certificates (expiration, CN, lifecycle maintainence) must be automated in conjunction with the microservice that is going to use it.
+PKI management is challenging in a microservice environment. The gRPC support for authentication with mTLS is pretty basic, and more robust and complete projects like SPIFFE can take care of the actual service identity management in a dynamic environment like Kubernetes. The real burden of managing the certificates (expiration, CN, lifecycle maintenance) must be automated in conjunction with the microservice that is going to use them.
 
-What do you use? and how is your approach to manage Service Identity?
+What do you use? And what is your approach to managing service identity?

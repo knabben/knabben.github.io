@@ -13,42 +13,42 @@ migrated_from = "https://knabben.github.io/old-site/2022/0610/"
 +++
 ## Introduction
 
-On this post I want to write a bit about Border Gateway Protocol, Calico and Kubernetes, in the examples we are going to see an use case with OpenBSD/openbgp and after Project Calico with BGP mode to illustrate how this protocol can be used in the CNI to provide automatic routing across nodes.
+In this post I want to write a bit about the Border Gateway Protocol, Calico and Kubernetes. The examples show a use case with OpenBSD/OpenBGPD, and then Project Calico in BGP mode, to illustrate how the CNI can use this protocol to provide automatic routing across nodes.
 
-After reading leave comments in the end and share the post. Nuff said.
+After reading, share the post. Nuff said.
 
 ## BGP protocol
 
-The [RFC](https://www.rfc-editor.org/rfc/rfc4271) of BGP-4 is pretty clear in the abstract about the primary function of BGP being is to exchange network reachability information with other BGP systems. This network reachability information includes information on the list of Autonomous Systems (ASes) that reachability information traverses.
+The [RFC](https://www.rfc-editor.org/rfc/rfc4271) of BGP-4 is pretty clear in the abstract: the primary function of BGP is to exchange network reachability information with other BGP systems. This network reachability information includes information on the list of Autonomous Systems (ASes) that reachability information traverses.
 
 This information is sufficient for constructing a graph of AS connectivity for this reachability from which routing loops may be pruned, and, at the AS level, some policy decisions may be enforced.
 
 BGP-4 provides a set of mechanisms for supporting Classless Inter-Domain Routing (CIDR). These mechanisms include support for advertising a set of destinations as an IP prefix, and eliminating the concept of network “class” within BGP. BGP-4 also introduces mechanisms that allow aggregation of routes, including aggregation of AS paths.
 
-Meaning we can create automated routing across routers that can communicate with each other.
+This means we can create automated routing across routers that can communicate with each other.
 
-From the Wikipedia: An autonomous system (AS) is a collection of connected Internet Protocol routing prefixes under the control of one or more network operators on behalf of a single administrative entity or domain, that presents a common and clearly defined routing policy to the Internet.
+From Wikipedia: An autonomous system (AS) is a collection of connected Internet Protocol routing prefixes under the control of one or more network operators on behalf of a single administrative entity or domain, that presents a common and clearly defined routing policy to the Internet.
 
-The reason for this separation is the lack of scalability and routing policies if one entity only was created, for this reason routers inside an AS can have their own protocol specifications. IGP route between routes, EGP route between AS and BGP route among/between AS. ASN (numbers) are unique identifiers with 1-64511 being public ones.
+The reason for this separation is that a single entity would not scale or allow for separate routing policies. For this reason, routers inside an AS can have their own protocol specifications. IGPs route inside an AS, EGPs route between ASes, and BGP routes both within and between ASes. ASNs (autonomous system numbers) are unique identifiers, with 1-64511 being the public ones.
 
 There is no requirement for networks running BGP to have an IGP as well. Simple multihomed networks with two routers run just fine without an IGP: a few static routes are all that’s needed, because all traffic goes to a directly connected network, to the rest of the world, or to the other router. For larger networks, IGPs are a fact of life. Your only choice for an EGP is BGP-4, but IGPs let you use any interior routing protocol you desire. On a Cisco router, you have the following choices: RIP, IGRP, EIGRP, OSPF, and IS-IS.
 
-About the procotol and accordingly with [this book](https://www.amazon.com/BGP-Iljitsch-Van-Beijnum/dp/0596002548) BGP uses TCP on port 179 for communication between neighbors. This is unusual: all other routing protocols either run directly on top of IP or use UDP.
+According to [this book](https://www.amazon.com/BGP-Iljitsch-Van-Beijnum/dp/0596002548), BGP uses TCP on port 179 for communication between neighbors. This is unusual: all other routing protocols either run directly on top of IP or use UDP.
 
-This makes it possible to send broadcasts or multicasts to discover neighboring routers. When BGP neighbors establish a TCP session, they start exchanging BGP information in the form of “messages.”
+Those make it possible to send broadcasts or multicasts to discover neighboring routers. When BGP neighbors establish a TCP session, they start exchanging BGP information in the form of “messages.”
 
-These messages can have a few formats, that we will analyze better later:
+These messages can have a few formats, which we will look at in more detail later:
 
-- Open - After a TCP connection is established, the first message sent by each side is an OPEN message, if the Open message is acceptable, a KEEPALICE message confirming the OPEn is sent back.
-- Update - Are used to transfer routing information between BGP peers. The information in the UPDATE message can be used to construct a graph that describes the relationships of the various Autonomous Systems.
+- Open - After a TCP connection is established, the first message sent by each side is an OPEN message. If the OPEN message is acceptable, a KEEPALIVE message confirming the OPEN is sent back.
+- Update - Used to transfer routing information between BGP peers. The information in the UPDATE message can be used to construct a graph that describes the relationships of the various Autonomous Systems.
 - Keepalive - BGP does not use any TCP-based, keep-alive mechanism to determine if peers are reachable. Instead, KEEPALIVE messages are exchanged between peers often enough not to cause the Hold Timer to expire.
-- Notification - A message is sent when an error condition is detected. The BGP connection is closed immediately after it is sent.
+- Notification - Sent when an error condition is detected. The BGP connection is closed immediately after it is sent.
 
-Besides that BGP has Finite State Machine with Idle, Connect, Active, OpenSent, OpenConfirm, Established.
+Besides that, BGP has a finite state machine with the states Idle, Connect, Active, OpenSent, OpenConfirm and Established.
 
 ## OpenBGP and OpenBSD
 
-Enough theory, bootup your `install71.iso`, for this lab you will need 2 machines that can at least ping each other.
+Enough theory. Boot up your `install71.iso`; for this lab you will need 2 machines that can at least ping each other.
 
 {{ <site.figure src="images/diagram1.jpg" alt="BGP" /> }}
 
@@ -57,7 +57,7 @@ Enough theory, bootup your `install71.iso`, for this lab you will need 2 machine
 | r1 | 10.191.254.108/16 | 65001 |
 | r2 | 10.191.254.203/16 | 65002 |
 
-The following `/etc/bgpd.conf` files from both OpenBSD routers
+These are the `/etc/bgpd.conf` files from both OpenBSD routers:
 
 ```bash
 # r1
@@ -96,9 +96,9 @@ group "upstreams" {
 }
 ```
 
-Respectively we have as outside networks from the AS, 172.15.0.0/16 connected on R1 and 172.16.0.0/16 on R2, as you can see there’s the need to create groups and add neighbors, the protocol won’t multicast to find the peers.
+The networks outside the ASes are 172.15.0.0/16, connected to R1, and 172.16.0.0/16, on R2. As you can see, you need to create groups and add neighbors; the protocol won’t multicast to find the peers.
 
-Start the services `/etc/rc.d/bgpd start` and check the routes added, you need to add the route to the outside network on each end. 10.191.249.1 and 10.191.249.2 are the gateways for each network.
+Start the services with `/etc/rc.d/bgpd start` and check the routes added. You need to add the route to the outside network on each end. 10.191.249.1 and 10.191.249.2 are the gateways for each network.
 
 ```bash
 r1> route add -inet 172.15.0.0/16 10.191.249.1
@@ -133,23 +133,23 @@ flags ovs destination          gateway          lpref   med aspath origin
 *       N 172.15.0.0/16        10.191.245.108    100     0 65001 i
 ```
 
-That’s great both hosts added the routes, and you can see the messages been exchanged from this wireshark diagram, basically r2 started a connection and the daemon on r1 wasn’t running (that’s why it receive a RST/ACK), a few seconds later r1 started the daemon after fixing the configuration file, the first PSH is an Open message from r1, the message is acked and a keep alive was received.
+That’s great, both hosts added the routes, and you can see the messages being exchanged in this Wireshark capture. Basically, r2 started a connection while the daemon on r1 wasn’t running (that’s why it received a RST/ACK). A few seconds later, r1 started the daemon, after I fixed the configuration file. The first PSH is an Open message from r1; the message was acked and a keepalive was received.
 
 {{ <site.figure src="images/wireshark1.png" alt="Wireshark" /> }}
 
-The UPDATES are for route exchange, you can see the second UPDATE decoded here, r2 exchange with AS_PATH attribute 65002, NEXT_HOP being it’s IP. The RFC has more details of these properties:
+The UPDATEs are for route exchange. You can see the second UPDATE decoded here: r2 exchanges with AS_PATH attribute 65002 and NEXT_HOP being its IP. The RFC has more details on these properties:
 
 {{ <site.figure src="images/wireshark2.png" alt="Wireshark" /> }}
 
 ## Calico CNI and BGP mode
 
-What about Kubernetes? Where does BGP is used? Well, it’s possible to configure BGP (Border Gateway Protocol) between Calico nodes or peering with network infrastructure to distribute routing information. When BGP is enabled, Calico’s default behavior is to create a full-mesh of internal BGP (iBGP) connections where each node peers with each other.
+What about Kubernetes? Where is BGP used? Well, it’s possible to configure BGP (Border Gateway Protocol) between Calico nodes, or peer with network infrastructure, to distribute routing information. When BGP is enabled, Calico’s default behavior is to create a full mesh of internal BGP (iBGP) connections, where each node peers with every other node.
 
-This allows Calico to operate over any L2 network, whether public cloud or private cloud, or, if IPIP is configured, to operate as an overlay over any network that does not block IPIP traffic. Calico does not use BGP for [VXLAN overlays](https://projectcalico.docs.tigera.io/networking/bgp) And for this propose no encapsulation will be used.
+This allows Calico to operate over any L2 network, whether public cloud or private cloud, or, if IPIP is configured, to operate as an overlay over any network that does not block IPIP traffic. Calico does not use BGP for [VXLAN overlays](https://projectcalico.docs.tigera.io/networking/bgp), so VXLAN encapsulation will not be used here.
 
-Too much? not yet… Josh [explains](https://www.youtube.com/watch?v=MpbIZ1SmEkU) on this video the modes and encapsulation of Calico. Some other good resources [includes](https://www.youtube.com/watch?v=vOo__3GqyxM), the entire series `Understanding Kubernetes Networking` is worth. More than 4 hours of free content in the Internet move your lazy ass!
+Too much? Not yet… Josh [explains](https://www.youtube.com/watch?v=MpbIZ1SmEkU) Calico’s modes and encapsulation in this video. Another good resource is [this one](https://www.youtube.com/watch?v=vOo__3GqyxM); the entire series `Understanding Kubernetes Networking` is worth it. More than 4 hours of free content on the Internet, so no excuses!
 
-How the routing normally works for non BGP CNIs? Nodes have a podCIDR and the CNI can use `github.com/vishvananda/netlink` libraries like this to manage the routing based on these CRDs fields. What is normally achieved in an agent running on a daemonset.
+How does routing normally work for non-BGP CNIs? Nodes have a podCIDR, and the CNI can use libraries like `github.com/vishvananda/netlink` to manage the routing based on these fields. This is normally done by an agent running as a DaemonSet.
 
 ```yaml
 apiVersion: v1
@@ -160,7 +160,7 @@ spec:
   - 100.10.1.0/24
 ```
 
-A lot of other projects allow you to do these connections including FRRouting and BIRD, being the second used by Calico in the agent. Make sure you are configuring bgp and BIRD connection, in the example we are using IP in IP as an encapsulation.
+A lot of other projects allow you to do these connections, including FRRouting and BIRD, the latter being used by Calico in the agent. Make sure you configure the BGP and BIRD connection; in the example we are using IP in IP as the encapsulation.
 
 ```bash
 `curl https://projectcalico.docs.tigera.io/manifests/calico.yaml -O`
@@ -184,7 +184,7 @@ A lot of other projects allow you to do these connections including FRRouting an
 
 ### Debugging routes
 
-On this new scenario we have 3 nodes, in the IPPool range of 10.244.0.0/16 split as follow:
+In this new scenario we have 3 nodes, in the IPPool range 10.244.0.0/16, split as follows:
 
 ```bash
 ❯ calicoctl ipam check
@@ -215,7 +215,7 @@ kind-worker2         Ready    <none>          7m41s   v1.24.0   172.18.0.2    <n
 kind-worker3         Ready    <none>          7m41s   v1.24.0   172.18.0.4    <none>        Ubuntu 21.10   5.10.102.1-microsoft-standard-WSL2   containerd://1.6.4
 ```
 
-If we get the status of the node `kind-worker` 172.18.0.3, we can see the neighbors, listing the routes we can get 10.244.82.0/16 via 172.18.0.5, that’s the controlplane host as we see the tunl0 interface is used meaning the traffic is being encapsulated, when l2bridge is active it would go via eth0 in the physical interface. The same is true for the other ranges.
+If we get the status of the node `kind-worker`, 172.18.0.3, we can see the neighbors. Listing the routes, we get 10.244.82.0/16 via 172.18.0.5, which is the control plane host. The tunl0 interface is used, meaning the traffic is being encapsulated; with l2bridge active, it would go via eth0, the physical interface. The same is true for the other ranges.
 
 ```bash
 root@kind-worker:/# calicoctl node status
@@ -242,7 +242,7 @@ blackhole 10.244.162.128/26 proto bird
 172.18.0.0/16 dev eth0 proto kernel scope link src 172.18.0.3
 ```
 
-Running a pod on `kind-worker3` on 10.244.195.194, what is in (195.192) range and is given by the IPAM plugin, will redirect the traffic to the node as the next hop, remember this is a container running in the node (on another IP in the network namespace), as soon the node receives the packet it forward to the Pod via `caliba2160f804b` interface.
+A pod running on `kind-worker3` has the IP 10.244.195.194, which is in the (195.192) range and is given by the IPAM plugin. Traffic to it is redirected to the node as the next hop; remember this is a container running on the node (on another IP in the network namespace). As soon as the node receives the packet, it forwards it to the Pod via the `caliba2160f804b` interface.
 
 ```bash
 > kubectl get pods -o wide
@@ -255,7 +255,7 @@ root@kind-worker3:/# ip route
 10.244.195.194 dev `caliba2160f804b` scope link
 ```
 
-If we check the agent BIRDipv4 configuration on `cat /etc/calico/confd/config/bird.cfg`, we can find the peers
+If we check the agent’s BIRD IPv4 configuration with `cat /etc/calico/confd/config/bird.cfg`, we can find the peers:
 
 ```bash
 router id 172.18.0.3;
@@ -284,7 +284,7 @@ protocol bgp Mesh_172_18_0_4 from bgp_template {
 }
 ```
 
-One last try, listening tshark from the `kind-worker3` we will delete the calico-node agent in the control-plane node 172.18.0.5. A connection is kept across all nodes with the bird daemon on this port, and as soon the connection is closed a new retry happens with the protocol OPEN and UPDATE messages.
+One last experiment: while running tshark on `kind-worker3`, we delete the calico-node agent on the control-plane node, 172.18.0.5. The bird daemon keeps a connection open across all nodes on this port, and as soon as the connection is closed, a new retry happens with the protocol’s OPEN and UPDATE messages.
 
 ```bash
 root@kind-worker3:/# lsof -i :179
@@ -324,4 +324,4 @@ root@kind-worker3:/# tshark -i any "port 179"
 
 ## Conclusion
 
-And why should I care? Routing is fun and the next time another [social media](https://blog.cloudflare.com/october-2021-facebook-outage/) site is shutdown by route withdraws you can at least understand the post-mortem. Go get it!
+And why should you care? Routing is fun, and the next time another [social media](https://blog.cloudflare.com/october-2021-facebook-outage/) site is shut down by route withdrawals, you can at least understand the post-mortem. Go get it!

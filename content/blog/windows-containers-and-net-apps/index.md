@@ -13,9 +13,9 @@ migrated_from = "https://knabben.github.io/old-site/2023/0330/"
 +++
 ## Introduction
 
-That’s a common question, what kind of workloads can you run on Windows clusters? In this post we are going to check the possibilities and how to build and run these services on a Windows cluster. There’s a plenty of examples on all languages and build process spread over the Internet. This document intends to enumerate and list them for a quick review and reference.
+What kind of workloads can you run on Windows clusters? That’s a common question. In this post we are going to check the possibilities, and how to build and run these services on a Windows cluster. There are plenty of examples in all languages and build processes spread over the Internet. This post lists some of them for quick review and reference.
 
-To do your choice a few topics that can compare both technologies. [Use](https://learn.microsoft.com/en-us/dotnet/standard/choosing-core-framework-server) .NET for your server application when:
+To make your choice, here are a few points that compare both technologies. [Use](https://learn.microsoft.com/en-us/dotnet/standard/choosing-core-framework-server) .NET for your server application when:
 
 - You have cross-platform needs.
 - You’re targeting microservices.
@@ -32,11 +32,11 @@ Use .NET Framework for your server application when:
 
 ### .NET framework
 
-MS announced .NET in 2000, being the platform for Windows API development. In this architecture at the time .NET framework was the first platform for development, the last released version is 4.8 and the project was discontinued in 2022. The most common case of usage is to run your current application that was no migrated aka legacy workloads. A few technologies like ASP.NET Web Forms Applications are supported only in .NET framework.
+Microsoft announced .NET in 2000 as the platform for Windows API development. The .NET Framework was the first development platform in this architecture. Its last released version is 4.8, and the project was discontinued in 2022. The most common use case is running an existing application that was not migrated, aka legacy workloads. A few technologies, like ASP.NET Web Forms applications, are supported only in the .NET Framework.
 
-Apps are written in C#, F# or Visual Basic and compiled for Common Intermediary Language (CIL). The main resources are the Common Lanuage Runtime (CRL) and the .NET framework class library. The program only runs on Windows machines. Lets start with the [examples](https://hub.docker.com/_/microsoft-dotnet-framework-samples/). If you notice only the WindowsServerCore SDK and Runtime are available, meaning the final container OCI image will have 4Gb of size, so be patient in the downloading.
+Apps are written in C#, F# or Visual Basic and compiled to Common Intermediate Language (CIL). The main resources are the Common Language Runtime (CLR) and the .NET Framework class library. The program only runs on Windows machines. Let’s start with the [examples](https://hub.docker.com/_/microsoft-dotnet-framework-samples/). Notice that only the WindowsServerCore SDK and Runtime are available, meaning the final OCI image will be around 4GB, so be patient with the download.
 
-The first step is to build the image from a Dockerfile, check its split on 2 phase containers, the first part builds the binary with the SDK, the second one is responsible to run your ASP.NET application.
+The first step is to build the image from a Dockerfile. It’s split into two stages: the first builds the binary with the SDK, and the second runs your ASP.NET application.
 
 ```yaml
 FROM mcr.microsoft.com/dotnet/framework/sdk:4.8 AS build
@@ -58,7 +58,7 @@ WORKDIR /inetpub/wwwroot
 COPY --from=build /app/aspnetapp/. ./
 ```
 
-First thing to notice is you need a Windows machine with Docker to build the image for windows/amd64 architecture, with these images I could not build using [buildx](https://fossies.org/linux/kubernetes/test/images/README.md#windows-test-images-considerations), but probably there’s a way. Expose the service and port 8000:80 will be available for requests.
+The first thing to notice is that you need a Windows machine with Docker to build the image for the windows/amd64 architecture. I could not build these images using [buildx](https://fossies.org/linux/kubernetes/test/images/README.md#windows-test-images-considerations), but there’s probably a way. Expose the service, and port 8000:80 will be available for requests.
 
 ```yaml
 apiVersion: apps/v1
@@ -103,12 +103,12 @@ spec:
 
 ### .NET app
 
-Its a free, cross-platform, open source developer platform for builiding many kinds of apps. Its divided in two parts:
+.NET is a free, cross-platform, open source developer platform for building many kinds of apps. It’s divided into two parts:
 
-- .NET SDK: Set of tools, libraries, and runtimes for development, building, and testing apps.
-- .NET Runtimes: Set of runtimes and libraries, for running apps.
+- .NET SDK: Set of tools, libraries, and runtimes for developing, building, and testing apps.
+- .NET Runtimes: Set of runtimes and libraries for running apps.
 
-Again the SDK is used to build the image and the runtime to run your workload. The steps are different though in the [sample](https://github.com/dotnet/dotnet-docker):
+Again, the SDK is used to build the image and the runtime to run your workload. The steps in the [sample](https://github.com/dotnet/dotnet-docker) are different, though:
 
 ```yaml
 FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
@@ -129,16 +129,16 @@ COPY --from=build /app .
 ENTRYPOINT ["dotnet", "aspnetapp.dll"]
 ```
 
-The `dotnet` CLI is available to build the project and run the final .dll. With the `SqlConnection` is possible to connect on a MSSQL server, the cool part is that it can run on [Windows](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-setup).
+The `dotnet` CLI is available to build the project and run the final .dll. With `SqlConnection` it’s possible to connect to an MSSQL server, and the cool part is that it can run on [Windows](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-setup).
 
 ### Golang MSSQL
 
-It’s possible to compile a Golang app and run on Windows as well, you need two things:
+It’s possible to compile a Go app and run it on Windows as well. You need two things:
 
-1. Compile a Windows compatible PE32 binary with GOOS=windows GOARCH=amd64
-2. and build a Windows compatible base image `FROM mcr.microsoft.com/windows/nanoserver:1809`
+1. Compile a Windows-compatible PE32 binary with GOOS=windows GOARCH=amd64
+2. Build a Windows-compatible image from the base `FROM mcr.microsoft.com/windows/nanoserver:1809`
 
-Copy the binary and run it. The one can test for example the connection to a MSSQL database with this example code:
+Copy the binary and run it. For example, you can test the connection to an MSSQL database with this code:
 
 ```go
 func main() {
@@ -169,4 +169,4 @@ func main() {
 
 ## Conclusion
 
-.NET workload is a very specialized one, and the framework is deprecated, still there’s a lot of legacy workload and only Windows nodes can run it. For new apps is encouraged to use .NET or a more modern platform that can be used cross OS.
+The .NET Framework workload is a very specialized one, and the framework is deprecated. Still, there are a lot of legacy workloads, and only Windows nodes can run them. For new apps, it’s better to use .NET or a more modern cross-platform option.

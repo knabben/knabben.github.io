@@ -15,17 +15,17 @@ first_published = "https://www.linkedin.com/pulse/transaction-anomalies-isolatio
 
 Two transactions that do not access the same data, or are both read-only, can run in parallel without conflict. Concurrency issues arise when one transaction reads data that is being modified by another, or when both transactions modify the same data.
 
-Concurrency bugs are challenging because they often result from timing issues between transactions. Transaction isolation aims to make concurrency invisible, but achieving full isolation, such as serializable isolation, impacts performance. As a result, databases often use weaker isolation levels by default instead.
+Concurrency bugs are challenging because they often result from timing issues between transactions. Transaction isolation aims to make concurrency invisible, but achieving full isolation, such as serializable isolation, impacts performance. As a result, databases often default to weaker isolation levels.
 
-The weak isolation levels trade off strong data consistency for higher concurrency and performance. They allow concurrent transactions to see uncommitted or partially updated data, leading to anomalies such as lost updates, dirty reads, non-repeatable reads, phantoms, and write skew. Serializable is the level where those anomalies stop.
+The weak isolation levels trade off strong data consistency for higher concurrency and performance. They let the effects of concurrent transactions show through, leading to anomalies such as lost updates, dirty reads, non-repeatable reads, phantoms, and write skew. Serializable is the level where those anomalies stop.
 
 Transactions that are each correct on their own can still produce incorrect results when run concurrently. These concurrency anomalies, also called phenomena, are what isolation levels are defined to prevent.
 
 ## Concurrency Anomalies
 
-A fundamental computing pattern is the **Read-Modify-Write (RMW) pattern,** in which a system reads a data value, modifies it locally, and writes the updated value back to its original location. Several anomalies are just this cycle going wrong under concurrency.
+A fundamental computing pattern is the **Read-Modify-Write (RMW) pattern**, in which a system reads a data value, modifies it locally, and writes the updated value back to its original location. Several anomalies are just this cycle going wrong under concurrency.
 
-A few rules to understand when they match.
+A few rules to tell them apart:
 
 - **Dirty write** — same object, overwrites *uncommitted* data.
 - **Lost update** — same object, overwrites *committed* data (the read-modify-write race).
@@ -79,7 +79,7 @@ PostgreSQL forbids them at every level: you can request Read Uncommitted, but it
 
 ### Dirty Writes
 
-Similar to dirty reads but for writes. When one client reads another client’s writes before they have been committed, the read-committed isolation level and stronger levels prevent dirty reads.
+A dirty write is like a dirty read, but for writes: one transaction overwrites a value that another transaction has written but not yet committed. If the first transaction then rolls back, or if both transactions write to several objects, the result can be a mix of the two that neither intended. The Read Committed isolation level and stronger levels prevent dirty writes, usually with row locks: the second write waits until the first transaction commits or aborts.
 
 ### Non-repeatable read (read skew)
 
@@ -111,7 +111,7 @@ If they update *the same* object, you get a dirty write or a lost update dependi
 
 ### Phantom Read
 
-Occurs when a transaction re-runs a query over a search condition and finds a different set of rows than before, because another transaction inserted (or deleted) rows matching that condition and committed in between.
+A phantom read occurs when a transaction re-runs a query over a search condition and finds a different set of rows than before, because another transaction inserted (or deleted) rows matching that condition and committed in between.
 
 The SQL standard permits phantoms at Repeatable Read and below; **PostgreSQL prevents them at Repeatable Read**, because its Repeatable Read is Snapshot Isolation — the re-run query reads from the same frozen snapshot, so newly committed matching rows stay invisible.
 
@@ -133,11 +133,11 @@ The SQL standard permits phantoms at Repeatable Read and below; **PostgreSQL pre
 
 ### Read Committed
 
-Is a very popular isolation level, the default in PostgreSQL, making two guarantees: when reading from the database, you will see only data that has been committed (no dirty reads). When writing to the database, you will see data that has been committed (no dirty writes).
+Read Committed is a very popular isolation level, the default in PostgreSQL, and makes two guarantees: when reading from the database, you will see only data that has been committed (no dirty reads); when writing to the database, you will overwrite only data that has been committed (no dirty writes).
 
 In PostgreSQL, read-uncommitted transactions are treated as read-committed.
 
-Yet quite a few anomalies can happen; it DOES NOT prevent **lost updates**, **non-repeatable reads**, **phantom reads**, and **write skew**.
+Yet quite a few anomalies can happen; it DOES NOT prevent **lost updates**, **non-repeatable reads**, **phantom reads**, or **write skew**.
 
 ### Serializable
 
@@ -147,8 +147,8 @@ BEGIN TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 COMMIT;
 ```
 
-The strictest level. Fully emulates serial execution, ensuring that the outcome of concurrent transactions is identical to that of running them one after another. The database guarantees that if the transactions behave correctly when run individually, they continue to do so when run concurrently, preventing all possible race conditions.
+The strictest level. It fully emulates serial execution, ensuring that the outcome of concurrent transactions is identical to that of running them one after another. The database guarantees that if the transactions behave correctly when run individually, they continue to do so when run concurrently, preventing all possible race conditions.
 
-This level is achieved by three possible implementations: running transactions in serial order, 2-phase locking (pessimistic), and serializable snapshot isolation (SSI), an optimistic concurrency control technique used by PostgreSQL.
+There are three possible implementations of this level: running transactions in serial order, two-phase locking (pessimistic), and serializable snapshot isolation (SSI), an optimistic concurrency control technique used by PostgreSQL.
 
 None of the anomalies are allowed; the trade-off is performance.

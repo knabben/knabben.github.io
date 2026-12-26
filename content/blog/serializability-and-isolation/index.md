@@ -21,9 +21,9 @@ Any schedule resulting from concurrent processing of transactions must produce t
 
 A system that enforces this property is said to provide **serializability**. Concurrency-control policies aim to maximize concurrency while ensuring that all generated schedules are serializable, recoverable, and cascadeless.
 
-PostgreSQL's Serializable isolation at this case level offers the strongest of these guarantees. It makes concurrent transactions behave as though they had run one at a time in a strictly serial order. As with Repeatable Read, an application using Serializable must be prepared to retry any transaction that fails with a serialization error.
+PostgreSQL's Serializable isolation level offers the strongest of these guarantees. It makes concurrent transactions behave as though they had run one at a time in a strictly serial order. As with Repeatable Read, an application using Serializable must be prepared to retry any transaction that fails with a serialization error.
 
-Mechanically, PostgreSQL builds Serializable on top of Repeatable Read: it runs the same snapshot isolation underneath and then adds a layer that monitors the read-write dependencies among live transactions. When that layer spots a cycle of conflicts that no serial ordering could have produced, it aborts one of the transactions involved rather than let the anomaly commit. The snapshot provides isolation; conflict tracking closes the gap between "looks isolated" and "actually serializable." There are a few serialization level implementations across different databases.
+Mechanically, PostgreSQL builds Serializable on top of Repeatable Read: it runs the same snapshot isolation underneath and then adds a layer that monitors the read-write dependencies among live transactions. When that layer spots a cycle of conflicts that no serial ordering could have produced, it aborts one of the transactions involved rather than let the anomaly commit. The snapshot provides isolation; conflict tracking closes the gap between "looks isolated" and "actually serializable." Different databases implement serializability in different ways.
 
 ## Timestamp
 
@@ -35,7 +35,7 @@ For decades, 2PL has been the standard way to implement serializability, but man
 
 - **Shared (S) locks**: taken for reads. Multiple transactions can hold an S lock on the same row at once, since reads don't conflict with each other.
 - **Exclusive (X) locks**: taken for inserts, updates, and deletes. An X lock is incompatible with both S and X requests, so while one transaction holds it, no other transaction can acquire a lock to read or write that row.
-- **Range locks (e.g.** RangeS-S): taken under SERIALIZABLE to lock not just the rows that match a predicate but the *gaps* between them, preventing phantom rows from appearing in a range another transaction has already read. These are what the SERIALIZABLE write-skew demo above actually contends on: both SELECTs take a shared range lock over the status = 'on' rows, and the deadlock forms when each then tries to convert that range to a write lock that the other still holds shared.
+- **Range locks (e.g.** RangeS-S): taken under SERIALIZABLE to lock not just the rows that match a predicate but the *gaps* between them, preventing phantom rows from appearing in a range another transaction has already read. These are what the SERIALIZABLE write-skew demo below actually contends on: both SELECTs take a shared range lock over the status = 'on' rows, and the deadlock forms when each then tries to convert that range to a write lock that the other still holds shared.
 
 Run the MSSQL container:
 
@@ -46,7 +46,7 @@ docker run -e "ACCEPT_EULA=Y" \
        mcr.microsoft.com/mssql/server:2025-latest
 ```
 
-The following example shows a shared range S lock. In the first t0 start a serializable transaction, and do the same in another session for t1:
+The following example shows a shared range S lock. Start a serializable transaction in the first session, t0, and do the same in another session, t1:
 
 ```sql
 -- [t0]
@@ -86,9 +86,9 @@ Serializable snapshot isolation is an optimistic concurrency-control technique. 
 
 Snapshot isolation is a multiversion protocol, meaning each transaction reads from a consistent version of the database fixed at its start and validates only its *writes* at commit, never taking read locks. That validation catches write-write conflicts but says nothing about reads, so SI permits some non-serializable schedules — write skew being the canonical one. It's fast and widely implemented precisely because it skips read-side checking, and broken for the same reason. **SSI is the extension** that closes the gap: it preserves *SI's lock-free reads* while adding detection of the read-write conflicts that SI ignores, thereby promoting snapshot isolation to true serializability.
 
-While 2PL pays the cost of a conflict during the transaction (as waiting/deadlocks). SSI defers it to commit, paying as an **abort+retry**. The two protocols differ not in whether conflicts cost something, but in when that cost comes due: 2PL up front as blocking. ***When conflicts are rare***, SSI comes out ahead because it skips blocking on every transaction and pays the abort cost only on the few that actually conflict.
+While 2PL pays the cost of a conflict during the transaction (as waiting/deadlocks), SSI defers it to commit, paying as an **abort+retry**. The two protocols differ not in whether conflicts cost something, but in when that cost comes due. ***When conflicts are rare***, SSI comes out ahead because it avoids blocking on every transaction and pays the abort cost only on the few that actually conflict.
 
-In PostgreSQL, these are the same engine with one feature toggled.
+In PostgreSQL, these are the same engine with one feature toggled:
 
 - REPEATABLE READ is plain SI: snapshot reads, write validation, no read tracking.
 - SERIALIZABLE is SSI: the identical machinery plus the read-write conflict detection that makes it serializable. Both rest on MVCC and a snapshot taken at the transaction's first statement; the only difference is whether that extra detection layer is running.
