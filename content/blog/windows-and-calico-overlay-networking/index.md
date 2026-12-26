@@ -321,7 +321,7 @@ Each container has a virtual network adapter (vNIC), which is connected to a Hyp
 
 You can also inspect the VFP rules with `vfpctrl`, or use `startpacketcapture.cmd` to extract the traffic and analyze it with `Message Analyzer`:
 
-{{ <site.figure src="images/sniff-ok.png" alt="sniff" /> }}
+{{ <site.figure src="images/sniff-ok.png" alt="Microsoft Message Analyzer showing VXLAN frames" caption="The VXLAN traffic in Message Analyzer" light={true} /> }}
 
 ## Help needed
 

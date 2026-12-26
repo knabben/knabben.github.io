@@ -42,7 +42,7 @@ The second is the Windows kernel mode, used by Project Calico. It is more comple
 
 ## Kubernetes and Kube-proxy
 
-{{ <site.figure src="images/bootstrap.jpg" alt="bootstrap" /> }}
+{{ <site.figure src="images/bootstrap.jpg" alt="Call graph of the kube-proxy bootstrap" caption="How kube-proxy starts in winuserspace mode" light={true} /> }}
 
 This workflow shows the initial path of registering event handlers and the Service/Endpoint listeners and watchers; the black box shows the binary called. The initial `cli.Run` is the beginning of the `spf13/cobra` command integration with kube-proxy. The function `NewProxyCommand` returns the base `cobra.Command`, and the `Options` object is used to:
 
@@ -99,7 +99,7 @@ Lastly, the user-space proxy installs iptables rules which capture traffic to th
 
 By default, kube-proxy in userspace mode chooses a backend via a round-robin algorithm.
 
-{{ <site.figure src="images/listener.png" alt="list" /> }}
+{{ <site.figure src="images/listener.png" alt="Call graph of the service and endpoint handlers" caption="The service and endpoint handlers, down to the netsh calls and the proxy loop" light={true} /> }}
 
 Now the fun starts. From the green boxes, we can see the `proxier` is registered on both `serviceConfig` and `endpointsConfig`, providing an informer on `Add`, `Update`, `Delete` for both objects. The rest of the flow starts in the pink boxes with `On*Add/Update/Delete`.
 

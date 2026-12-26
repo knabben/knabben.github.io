@@ -1,6 +1,7 @@
 {#- Site components (Zola 0.23 components replace shortcodes). Use in Markdown:
 
     {{ <site.figure src="images/x.png" alt="What it shows" caption="Optional" /> }}
+    {{ <site.figure src="images/x.png" alt="..." caption="..." light={true} /> }}   bright image: padded and slightly dimmed
     {{ <site.image src="images/x.png" alt="What it shows" width={230} /> }}
     {{ <site.youtube id="VIDEO_ID" title="What the video is" /> }}
 
@@ -35,8 +36,8 @@
 {%- endif -%}
 {%- endcomponent site.image %}
 
-{% component site.figure(src: string, alt: string = "", caption: string = "", width: integer = 0, @page) -%}
-<figure class="site-figure">{{ <site.image src={src} alt={alt} width={width} /> }}{% if caption %}<figcaption>{{ caption | escape }}</figcaption>{% endif %}</figure>
+{% component site.figure(src: string, alt: string = "", caption: string = "", width: integer = 0, light: bool = false, @page) -%}
+<figure class="site-figure{% if light %} is-light{% endif %}" data-site-figure><div class="site-figure-stage">{{ <site.image src={src} alt={alt} width={width} /> }}</div>{% if caption %}<figcaption>{{ caption | escape }}</figcaption>{% endif %}</figure>
 {%- endcomponent site.figure %}
 
 {#- Privacy-enhanced YouTube player; loads only when scrolled near. -#}

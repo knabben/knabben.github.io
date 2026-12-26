@@ -11,8 +11,6 @@ series = ["Windows on Kubernetes"]
 [extra]
 migrated_from = "https://knabben.github.io/old-site/2023/1230/"
 +++
-{{ <site.image src="images/sea-sea6.png" alt="tainha" width={230} /> }}
-
 ## Introduction
 
 Nowadays, hybrid OS Kubernetes clusters are a requirement for any PaaS product. Whether in managed Kubernetes solutions or not, the capability to run multiple operating systems in the same Kubernetes cluster has been a reality for quite some time. A few years ago, an initial attempt to create a local cluster in the [SIG-Windows Dev Tools](https://github.com/kubernetes-sigs/sig-windows-dev-tools) subproject showed how challenging it can be, due to different requirements such as supporting multiple host operating systems and keeping an immutable base image updated with each new release.
@@ -43,7 +41,9 @@ sequenceDiagram
 
 Let’s skip the complexity of this for now; later posts will take a deep dive into the automatic installation of Windows on QEMU/KVM. Here we assume that you already have a running version of Windows Datacenter 2019 or 2022. To enable the GUI, use the Desktop Experience.
 
-{{ <site.image src="images/install1.png" alt="install1" width={600} /> }} {{ <site.image src="images/install2.png" alt="install2" width={600} /> }}
+{{ <site.figure src="images/install1.png" alt="Windows Server setup with the Desktop Experience selected" caption="Choose the Desktop Experience edition to get the GUI" width={600} light={true} /> }}
+
+{{ <site.figure src="images/install2.png" alt="Windows Server setup copying files" caption="The installation in progress" width={600} light={true} /> }}
 
 Check the interface with the *ipconfig* command on the node:
 
@@ -219,7 +219,7 @@ $ make WHAT="test/e2e/e2e.test"
 $ ./_output/bin/e2e.test --ginkgo.trace --ginkgo.v --node-os-distro windows --kubeconfig ~/.kube/config --provider=local --ginkgo.focus="\[sig-windows\]"
 ```
 
-{{ <site.figure src="images/e2e.png" alt="e2e" /> }}
+{{ <site.figure src="images/e2e.png" alt="Terminal running the Windows E2E tests next to k9s" caption="The Windows E2E tests running, with the pods in k9s below" /> }}
 
 Now, if you are looking for a full test suite to ensure your cluster is ready for operations, take a look at the [Windows Operational Readiness](https://github.com/kubernetes-sigs/windows-operational-readiness) subproject!
 

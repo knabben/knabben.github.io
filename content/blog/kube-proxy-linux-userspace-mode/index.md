@@ -220,7 +220,7 @@ This will restart kube-proxy with the new image. Just make sure you can reach yo
 
 ### First plot on Jaeger
 
-{{ <site.figure src="images/screen1.png" alt="screen1" /> }}
+{{ <site.figure src="images/screen1.png" alt="Jaeger scatter plot and list of kube-proxy traces" caption="Traces over time: frequent endpoint updates and three longer syncProxyRules calls" light={true} /> }}
 
 The Y axis is the duration in ms of each method call, and the X axis is the time passing. The span is created at the beginning of the method and closed at the end, with attributes added in the middle. When there’s a span hierarchy, the parent span is propagated down the stack. Two continuous events are happening at different frequencies, and there’s something to be investigated here: an uncommon Endpoints update every 2 seconds, which can be seen in the endpoint watcher. Since it may require some debugging of the controller, let’s ignore it for now and continue with the kube-proxy analysis (yeah, I know). If you go down this path, send me an email and I will add your updates here.
 
@@ -249,7 +249,7 @@ The big upper circle is `syncProxyRules`, which is what matters for this post.
 
 ### Starting the proxy
 
-{{ <site.figure src="images/screen3.png" alt="screen3" /> }}
+{{ <site.figure src="images/screen3.png" alt="Jaeger list of the first kube-proxy traces" caption="The first traces after kube-proxy starts" light={true} /> }}
 
 `createProxier` returns the main Proxier object, and starts `initIptables` first. This method ensures that the main iptables chains exist and that the infrastructure we use is set up. According to the comments, this method is idempotent and can be called multiple times (as happens in the sync).
 
@@ -258,23 +258,23 @@ The big upper circle is `syncProxyRules`, which is what matters for this post.
 	// because we want to listen on all local addresses, but don't match internet traffic with the same dst port number.
 ```
 
-{{ <site.figure src="images/screen5.png" alt="screen5" /> }}
+{{ <site.figure src="images/screen5.png" alt="Jaeger trace of initIptables" caption="The initIptables span and the chains it creates" light={true} /> }}
 
 Next, we can see the `serviceAdd` and `EndpointsAdd` events. The informers react not only to new changes but also to things that already exist in the cluster, so the current state is reflected in the controllers when they bootstrap.
 
-{{ <site.figure src="images/screen6.png" alt="screen6" /> }}
+{{ <site.figure src="images/screen6.png" alt="Jaeger trace of onServiceAdd" caption="onServiceAdd calling onServiceUpdate for default/nginx-deployment" light={true} /> }}
 
 At this point we can confirm that OnServiceAdd uses OnServiceUpdate for the service `default/nginx-deployment`. Simple, but still useful for tracking these events in real time.
 
 ### syncProxyRules: the first run
 
-{{ <site.figure src="images/screen2.png" alt="screen2" /> }}
+{{ <site.figure src="images/screen2.png" alt="Jaeger trace of syncProxyRules with its child spans" caption="The first syncProxyRules run, with one group of spans per service" light={true} /> }}
 
 Let’s cheat here and go to the first `syncProxyRules` call. The first run has the details we are interested in, since all the others are just reconciling existing things. Three services are added to `proxy.serviceChanges` by the `OnServiceAdd` calls.
 
 It looks like a lot of different things, but they are just similar events in the loop. To simplify, let’s focus on nginx-deployment.
 
-{{ <site.figure src="images/screen7.png" alt="screen7" /> }}
+{{ <site.figure src="images/screen7.png" alt="Jaeger logs of the syncProxyRules span" caption="The service changes logged by syncProxyRules" light={true} /> }}
 
 ```go
 func (proxier *Proxier) syncProxyRules() {
@@ -293,7 +293,7 @@ func (proxier *Proxier) syncProxyRules() {
 
 As noted, for the `nginx-deployment` service, current has the service object and previous is nil:
 
-{{ <site.figure src="images/screen8.png" alt="screen8" /> }}
+{{ <site.figure src="images/screen8.png" alt="Jaeger trace of mergeService and openPortal" caption="mergeService and openPortal for the nginx-deployment service" light={true} /> }}
 
 Inside `mergeService`, a lot of things are happening; the main span is still `createProxier`.
 
@@ -326,7 +326,7 @@ The `addServiceOnPortInternal` method starts listening on an internal port (3305
 
 For the `openPortal` -&gt; `openOnePortal`:
 
-{{ <site.figure src="images/screen9.png" alt="screen9" /> }}
+{{ <site.figure src="images/screen9.png" alt="Jaeger trace of openOnePortal" caption="The iptables arguments logged by openOnePortal" light={true} /> }}
 
 You can see the iptables rules redirecting the service to the internal port on the node IP. These rules allow traffic coming from nodes and from containers. The last functions are not relevant here; they ensure the portals are open and clean up the stale connections from the cache.
 
@@ -369,7 +369,7 @@ Commercial support is available at
 
 Not cool enough? Hitting the service from the pod IP `10.244.0.25/24` gives us the byte copy trace…
 
-{{ <site.figure src="images/screen10.png" alt="screen10" /> }}
+{{ <site.figure src="images/screen10.png" alt="Jaeger trace of ProxyLoop and proxyTCP" caption="A new connection in ProxyLoop, and the byte copy in proxyTCP" light={true} /> }}
 
 ### Reference
 

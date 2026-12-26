@@ -43,7 +43,7 @@ Browsers, for example, are developed with a built-in list of trusted roots (call
 
 The browser verifies the certificate’s signature using public-key cryptography, its validity period, and the Certificate Revocation Lists (CRLs) periodically published by the CA. Other fields, like the Issuer and the Subject (DNS based), are also checked.
 
-{{ <site.figure src="images/pki.jpg" alt="pki" /> }}
+{{ <site.figure src="images/pki.jpg" alt="Diagram of an admin requesting a certificate from a CA" caption="How a certificate is requested from and issued by a CA" light={true} /> }}
 
 ### TLS Handshake
 
@@ -66,7 +66,7 @@ At this step the client can send its own certificate for authentication by the s
 
 The change cipher spec protocol is used to alter the secret between the server and the client, and to let the other party know that it has generated the session key and is going to switch to encrypted communication.
 
-{{ <site.figure src="images/handshake.png" alt="tlsh" /> }}
+{{ <site.figure src="images/handshake.png" alt="Wireshark capture of a TLS 1.3 handshake" caption="A TLS 1.3 handshake in Wireshark" light={true} /> }}
 
 ### X.509 certificate
 

@@ -185,7 +185,7 @@ There’s also the concept of delta updates, where only the resources that chang
 
 When the waypoint is up, it’s possible to access the admin dashboard on localhost port 15000 to see things like metrics, configuration settings, etc.
 
-{{ <site.figure src="images/admin.png" alt="admin" /> }}
+{{ <site.figure src="images/admin.png" alt="Envoy admin page" caption="The Envoy admin page on port 15000" light={true} /> }}
 
 For comparison, let’s see what the config looks like after the waypoint is inside the mesh, at `http://localhost:15000/config_dump` (with 4017 lines and 12KB). The interesting part is the new dynamic_resources loaded here:
 

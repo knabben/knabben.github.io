@@ -23,7 +23,7 @@ The Windows HNS (Host Networking Service) and vSwitch implement namespacing and 
 
 *Overlay networking support in kube-proxy is a beta feature. In addition, it requires KB4482887 to be installed on Windows Server 2019*
 
-{{ <site.figure src="images/proxy-kernel.png" alt="kernel" /> }}
+{{ <site.figure src="images/proxy-kernel.png" alt="Diagram from kube-proxy to the HCSShim API and the Windows kernel" caption="kube-proxy reaches the Windows kernel through the HCSShim bindings" light={true} /> }}
 
 A brief introduction to how HCN (HNS) is used by the CNI and the proxy, according to \[1\]:
 
@@ -135,7 +135,7 @@ It will be used later in syncProxyRules.
 
 ## syncProxyRules deep dive
 
-{{ <site.figure src="images/sync-proxy.png" alt="sync" /> }}
+{{ <site.figure src="images/sync-proxy.png" alt="Diagram of the three parts of syncProxyRules" caption="The three parts of syncProxyRules: bootstrap, service iteration and finalization" light={true} /> }}
 
 Again, this is the core function used by kube-proxy to sync the proxy rules. It can be divided roughly into 3 parts, and it runs in a scheduled goroutine as well as when a change occurs in OnServiceSynced and OnEndpointSliceSynced.
 
@@ -273,7 +273,7 @@ Finally, the last part:
 
 On Kubernetes 1.24, all endpoint and service metrics are available for the Windows kernel mode.
 
-{{ <site.figure src="images/grafana.png" alt="grafana" /> }}
+{{ <site.figure src="images/grafana.png" alt="Grafana dashboard with kube-proxy metrics" caption="kube-proxy metrics in Grafana" /> }}
 
 ## Conclusion
 

@@ -78,7 +78,7 @@ ok  	k8s.io/kubernetes/pkg/kubelet	9.967s	coverage: 52.8% of statements
 vagrant@buster:~/go/src/k8s.io/kubernetes$ sudo mv /tmp/k8s_coverage/20200512-002811/combined-coverage.html ~/go/src/
 ```
 
-{{ <site.figure src="images/coverage.png" alt="coverage.png" /> }}
+{{ <site.figure src="images/coverage.png" alt="HTML coverage report" caption="The HTML coverage report" /> }}
 
 ## Installing Kubernetes
 
@@ -182,11 +182,11 @@ Finally, you should be able to connect to the listening port.
 
 Configure GoLand to debug the host:
 
-{{ <site.figure src="images/config.png" alt="config.png" /> }}
+{{ <site.figure src="images/config.png" alt="GoLand remote debug configuration" caption="The remote debug configuration in GoLand" /> }}
 
 You can now debug the code normally; just use the project from the mounted folder with the actual source code.
 
-{{ <site.figure src="images/debug.png" alt="debug.png" /> }}
+{{ <site.figure src="images/debug.png" alt="GoLand stopped at a breakpoint in the kubelet" caption="Debugging the kubelet from GoLand" /> }}
 
 ## References
 

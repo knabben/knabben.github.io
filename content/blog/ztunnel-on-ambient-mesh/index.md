@@ -148,7 +148,7 @@ frame_size: 1048576
 
 When the pod is on a different node, an HBONE HTTP CONNECT overlay pool is created between both nodes, with the pistioin port of the destination node as the destination:
 
-{{ <site.figure src="images/outbound.png" alt="outbound" /> }}
+{{ <site.figure src="images/outbound.png" alt="Jaeger trace of a ztunnel outbound request" caption="The outbound request in a ztunnel trace" light={true} /> }}
 
 The following piece of code, from `src/outbound.rs`, illustrates this request via the tunnel:
 
@@ -191,7 +191,7 @@ The following piece of code, from `src/outbound.rs`, illustrates this request vi
 
 The other side receives the tunneled connection and forwards it to the actual pod:
 
-{{ <site.figure src="images/inbound.png" alt="inbound" /> }}
+{{ <site.figure src="images/inbound.png" alt="Jaeger trace of a ztunnel inbound request" caption="The inbound request in a ztunnel trace" light={true} /> }}
 
 For inbound (15008), each new connection on this port is handled via `serve_connect [src/proxy/inbound.rs:249]`. It filters for Method:CONNECT (HBONE), fetches the workload with xDS, and applies any L4 RBAC to the connection. If everything is OK, `handle_inbound [src/proxy/inbound.rs:160]` starts a stream with `freebind_connection` and the actual destination. The stream/response is finally forwarded back through the tunnel to the caller.
 

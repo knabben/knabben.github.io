@@ -15,7 +15,7 @@
 {% if config.build_search_index %}
 <script defer src="{{ get_url(path='js/search-select.js', cachebust=true) }}"></script>
 {% endif %}
-{% if page is defined and page.content is containing(pat="data-devlab-diagram") %}
+{% if page is defined and (page.content is containing(pat="data-devlab-diagram") or page.content is containing(pat="data-site-figure")) %}
 <script defer src="{{ get_url(path='js/zoom.js', cachebust=true) }}"></script>
 {% endif %}
 {% endblock extra_scripts %}

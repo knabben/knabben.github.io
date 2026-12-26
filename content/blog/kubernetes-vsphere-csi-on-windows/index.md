@@ -11,8 +11,6 @@ series = ["Windows on Kubernetes"]
 [extra]
 migrated_from = "https://knabben.github.io/old-site/2024/0201/"
 +++
-{{ <site.image src="images/sea-sea5.png" alt="tainha" width={230} /> }}
-
 ## Introduction
 
 The purpose of the upcoming posts is to discuss Day 2 operations. Assuming you have a running cluster, we will explore additional capabilities that can be added to ensure smooth operation and management. This post focuses on CSI and storage in vSphere (and Windows), although most of the process can be applied to other clouds.
@@ -113,7 +111,7 @@ rwo-pvc   Bound    pvc-35e6c773-2b21-4408-a046-33f27b7238cb   15Gi       RWO    
 
 The CNS on vSphere shows the volumes currently mounted in the datastore:
 
-{{ <site.figure src="images/storage.png" alt="wait" /> }}
+{{ <site.figure src="images/storage.png" alt="vSphere client listing container volumes" caption="The volume in the Container Volumes view of the vSphere client" light={true} /> }}
 
 #### PV (Persistent Volume)
 

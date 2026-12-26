@@ -276,7 +276,7 @@ istioctl dashboard controlz deployment/istiod.istio-system
 
 It’s possible to analyze the number of calls and the metrics for Citadel:
 
-{{ <site.figure src="images/admin.png" alt="admin" /> }}
+{{ <site.figure src="images/admin.png" alt="Istio ControlZ metrics page" caption="The Citadel metrics in ControlZ" /> }}
 
 If you want to go deeper into istiod (out of our scope here), the metrics are a good place to start:
 

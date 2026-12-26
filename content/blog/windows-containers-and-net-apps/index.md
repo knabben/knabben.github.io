@@ -99,7 +99,7 @@ spec:
     app: aspdotnet
 ```
 
-{{ <site.figure src="images/dotnetfw.png" alt="dotn" /> }}
+{{ <site.figure src="images/dotnetfw.png" alt="Default ASP.NET page in a browser" caption="The sample ASP.NET application" light={true} /> }}
 
 ### .NET app
 

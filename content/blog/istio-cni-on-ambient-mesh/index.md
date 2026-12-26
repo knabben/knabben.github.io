@@ -312,7 +312,7 @@ The installed CNI plugin is called on `CmdAdd` via containerd when a new pod is 
 
 Geneve works by creating Layer 2 logical networks that are encapsulated in UDP packets. A Segment ID in every frame identifies the Geneve logical networks without the need for VLAN tags. As a result, many isolated Layer 2 networks can coexist on a common Layer 3 infrastructure using the same VLAN ID.
 
-{{ <site.figure src="images/geneve.png" alt="geneve" /> }}
+{{ <site.figure src="images/geneve.png" alt="Wireshark details of a Geneve packet" caption="A Geneve packet, with the original IP packet inside" light={true} /> }}
 
 In this example, `appa` is 10.244.2.14 on ambient-worker, and `appb` is 10.244.1.7 on ambient-worker2. This tunnel is used for pods on different nodes, when the traffic passes through ztunnel. 10.96.28.140 is the service IP.
 

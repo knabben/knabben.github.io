@@ -50,7 +50,7 @@ Besides that, BGP has a finite state machine with the states Idle, Connect, Acti
 
 Enough theory. Boot up your `install71.iso`; for this lab you will need 2 machines that can at least ping each other.
 
-{{ <site.figure src="images/diagram1.jpg" alt="BGP" /> }}
+{{ <site.figure src="images/diagram1.jpg" alt="Two routers, r1 and r2, connected to each other, each with its own outside network" caption="The lab: r1 and r2 peer over BGP, each with an outside network behind it" light={true} /> }}
 
 | Machine | IP address | ASN |
 | --- | --- | --- |
@@ -135,11 +135,11 @@ flags ovs destination          gateway          lpref   med aspath origin
 
 That’s great, both hosts added the routes, and you can see the messages being exchanged in this Wireshark capture. Basically, r2 started a connection while the daemon on r1 wasn’t running (that’s why it received a RST/ACK). A few seconds later, r1 started the daemon, after I fixed the configuration file. The first PSH is an Open message from r1; the message was acked and a keepalive was received.
 
-{{ <site.figure src="images/wireshark1.png" alt="Wireshark" /> }}
+{{ <site.figure src="images/wireshark1.png" alt="Wireshark flow graph of the BGP session" caption="The session in Wireshark: the refused first attempt, then OPEN, KEEPALIVE and UPDATE messages" light={true} /> }}
 
 The UPDATEs are for route exchange. You can see the second UPDATE decoded here: r2 exchanges with AS_PATH attribute 65002 and NEXT_HOP being its IP. The RFC has more details on these properties:
 
-{{ <site.figure src="images/wireshark2.png" alt="Wireshark" /> }}
+{{ <site.figure src="images/wireshark2.png" alt="Wireshark details of a BGP UPDATE message" caption="The UPDATE sent by r2, with its AS_PATH and NEXT_HOP attributes" light={true} /> }}
 
 ## Calico CNI and BGP mode
 

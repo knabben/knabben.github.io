@@ -18,13 +18,24 @@ This post addresses Day 2 hurdles by introducing “Observatio”, an open-sourc
 
 The project focuses on monitoring Kubernetes clusters managed by [ClusterAPI](https://cluster-api.sigs.k8s.io/), providing tools to improve visibility and efficiency. By collecting and consolidating data from diverse sources, it offers comprehensive insights into cluster performance and health. Its dashboards and real-time visualization help users quickly identify and address issues, which improves operational reliability and reduces downtime. The result is that organizations can keep their clusters working well, streamline troubleshooting and manage their cloud-native environments with confidence.
 
-{{ <site.figure src="images/architecture.png" alt="Observatio Architecture" /> }}
+<figure class="site-figure site-layers">
+<ol>
+<li class="site-layer"><p>User interface</p><ul><li><strong>Web browser</strong><em>→ Frontend, Backend</em></li></ul></li>
+<li class="site-layer"><p>Frontend · TypeScript, port 3000</p><ul><li><strong>Dashboard</strong><span>Real-time visualization</span></li><li><strong>Troubleshooting</strong><span>Interactive tools</span></li><li><strong>Analytics</strong><span>Performance insights</span></li><li><strong>WebSocket client</strong><em>→ Backend, in real time</em></li></ul></li>
+<li class="site-layer"><p>Backend · Go 1.23.1, port 8080</p><ul><li><strong>WebSocket server</strong><span>Real-time communication</span><em>→ Cluster API core</em></li><li><strong>Data aggregator</strong><span>Multi-source collector</span><em>→ Management plane, Provider interface, Workload clusters</em></li><li><strong>API gateway</strong><span>Request handler</span><em>→ Workload clusters</em></li><li><strong>AI troubleshooting engine</strong><em>→ Data storage and processing</em></li></ul></li>
+<li class="site-layer"><p>Cluster API abstraction</p><ul><li><strong>Cluster API core</strong><span>Declarative APIs</span><em>→ Cloud providers</em></li><li><strong>Management plane</strong><span>Lifecycle controllers</span><em>→ On-premises</em></li><li><strong>Provider interface</strong><span>Extensible framework</span><em>→ Monitoring stack, Network layer</em></li><li><strong>Workload clusters</strong><span>Managed resources</span><em>→ Storage layer, External APIs</em></li></ul></li>
+<li class="site-layer"><p>Infrastructure and platform</p><ul><li><strong>Cloud providers</strong><span>AWS, Azure, GCP</span></li><li><strong>On-premises</strong><span>vSphere, bare metal</span></li><li><strong>Monitoring stack</strong><span>Metrics, logs, events</span></li><li><strong>Network layer</strong><span>CNI, load balancers</span></li><li><strong>Storage layer</strong><span>CSI, persistent volumes</span></li><li><strong>External APIs</strong><span>K8s API, cloud APIs</span></li></ul></li>
+<li class="site-layer"><p>Data storage and processing</p><ul><li><strong>Time series DB</strong></li><li><strong>Event store</strong></li><li><strong>Cache layer</strong></li><li><strong>Config store</strong></li><li><strong>Alert rules</strong></li></ul></li>
+<li class="site-layer"><p>Development and deployment</p><ul><li><strong>Makefile</strong></li><li><strong>Go modules</strong></li><li><strong>pnpm</strong></li><li><strong>Unit tests</strong></li><li><strong>Integration</strong></li></ul></li>
+</ol>
+<figcaption>Observatio architecture. Arrows name the parts each component talks to.</figcaption>
+</figure>
 
 ## The Cluster Dashboard
 
 ### Health Status
 
-{{ <site.figure src="images/health.png" alt="health" /> }}
+{{ <site.figure src="images/health.png" alt="Observatio cluster health dashboard" caption="The cluster health screen" /> }}
 
 The cluster health screen is a centralized dashboard for monitoring the operational status of your entire vSphere Cluster API environment, presenting both quantitative metrics and visual health indicators at a glance. This view is crucial for vSphere administrators because it aggregates health data across multiple layers, from cluster-level availability down to individual machine lifecycle states. The accompanying circular visualization gives an intuitive radial representation where each ring corresponds to a different infrastructure layer, with green segments for healthy components and red segments for problematic areas that need immediate attention.
 
@@ -32,7 +43,7 @@ For vSphere environments, this health summary is particularly valuable during tr
 
 ### ClusterAPI Topology
 
-{{ <site.figure src="images/topology.png" alt="topology" /> }}
+{{ <site.figure src="images/topology.png" alt="Observatio topology view of management and workload clusters" caption="The topology screen" /> }}
 
 The topology screen provides a comprehensive visual representation of your vSphere-based Cluster API infrastructure, displaying the hierarchical relationships between management and workload clusters as interconnected nodes. For vSphere monitoring, this view is particularly valuable because it shows the real-time status and dependencies between cluster components, from the top-level management cluster down to individual machine deployments and their underlying vSphere virtual machines. The color-coded boxes (blue for infrastructure components, orange for control plane elements, green for worker nodes, and teal for deployments) allow administrators to quickly identify the health and operational state of each component, making it easier to trace issues from the Kubernetes layer down to the vSphere infrastructure.
 
@@ -56,7 +67,7 @@ All conditions show the same timestamp, indicating they occurred simultaneously 
 
 **AI troubleshooting integration**: The dashboard’s AI troubleshooting feature analyzes these interconnected failure conditions and provides a diagnosis. It identifies that the primary issue stems from the control plane not being fully available (“0 of 2 completed” message), which prevents the worker node from completing its bootstrap sequence.
 
-{{ <site.figure src="images/debug-ai.gif" alt="debug" /> }}
+{{ <site.figure src="images/debug-ai.gif" alt="Animation of the AI troubleshooter explaining a failing machine" caption="The AI troubleshooter explaining why the machine fails to join" /> }}
 
 The AI assistant explains that the machine deployment is waiting for at least 2 control plane nodes to be ready before proceeding, suggesting that this is a control plane scaling issue rather than a problem specific to the worker node. This automated analysis helps the operator quickly move from investigating worker nodes to examining control plane availability and scaling configurations, significantly reducing mean time to resolution in complex vSphere Cluster API environments.
 

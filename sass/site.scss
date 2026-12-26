@@ -694,18 +694,126 @@ h2 {
 }
 
 // ---- Post media: figures, inline images and video ----
-.site-figure picture {
-  display: block;
+// One frame for every image: dark surface, hairline border, caption below.
+// Bright images (light={true}) sit inside a padded mat and are dimmed a little,
+// so a white screenshot does not glare on the dark page.
+.site-figure {
+  margin: var(--space-8) 0;
+  overflow: hidden;
+  border: 1px solid #2a2a31;
+  border-radius: var(--radius-lg);
+  background: #141417;
+
+  picture {
+    display: block;
+  }
+
+  figcaption {
+    display: flex; // centres the text beside the Enlarge button
+    align-items: center;
+    position: relative;
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+    border-block-start: 1px solid #2a2a31;
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    text-align: start;
+  }
+
+  &.is-light .site-figure-stage {
+    padding: clamp(var(--space-3), 2.5vw, var(--space-6));
+  }
+
+  &.is-light img {
+    border-radius: var(--radius-sm);
+    filter: brightness(0.88);
+  }
+
+  &.is-zoomable figcaption {
+    min-block-size: calc(2.25rem + 2 * var(--space-3));
+    padding-inline-end: 7.5rem;
+  }
+
+  &.is-zoomable img {
+    cursor: zoom-in;
+  }
 }
 
 .content .site-figure img {
   inline-size: auto;
   max-inline-size: 100%;
-  margin-inline: auto;
+  margin: 0 auto;
+  border: 0;
 }
 
-.site-figure figcaption {
-  text-align: center;
+// Architecture drawn as a stack of layers (plain HTML list, readable on phones)
+.content .site-layers {
+  ol,
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--space-3);
+    padding: clamp(var(--space-3), 2.5vw, var(--space-6));
+  }
+
+  .site-layer {
+    margin: 0;
+    padding: var(--space-4);
+    border: 1px solid #34343b;
+    border-radius: var(--radius-md);
+    background: #1a1a1f;
+  }
+
+  .site-layer > p {
+    margin: 0 0 var(--space-3);
+    color: var(--color-accent);
+    font: 500 0.8125rem/1.4 var(--font-mono);
+  }
+
+  .site-layer > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: var(--space-2);
+  }
+
+  .site-layer > ul:has(> :nth-child(6)) {
+    grid-template-columns: repeat(auto-fit, minmax(max(8rem, 30%), 1fr));
+  }
+
+  .site-layer li {
+    display: grid;
+    align-content: start;
+    gap: 0.125rem;
+    margin: 0;
+    padding: var(--space-3);
+    border: 1px solid #3c3c45;
+    border-radius: var(--radius-sm);
+    background: #232329;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  .site-layer strong {
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  .site-layer span,
+  .site-layer em {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    font-style: normal;
+  }
+
+  .site-layer em {
+    color: #c9c9d1;
+  }
 }
 
 .site-video {
@@ -836,6 +944,12 @@ h2 {
   .diagram-svg {
     inline-size: var(--site-zoom-width);
     max-inline-size: none;
+  }
+  img {
+    inline-size: var(--site-zoom-width);
+    max-inline-size: none;
+    block-size: auto;
+    border-radius: var(--radius-sm);
   }
 }
 

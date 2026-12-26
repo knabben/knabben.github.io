@@ -84,7 +84,7 @@ docker push knabben/netshoot:latest
 
 CI can use a SPIFFE ID for signing, and a regular developer can use OIDC authentication, with cosign:
 
-{{ <site.figure src="images/sign.png" alt="oidc" /> }}
+{{ <site.figure src="images/sign.png" alt="Sigstore login page with GitHub, Google and Microsoft" caption="Logging in to sigstore with an OIDC provider" light={true} /> }}
 
 ```bash
 ❯ cosign sign -a real=true knabben/netshoot:latest

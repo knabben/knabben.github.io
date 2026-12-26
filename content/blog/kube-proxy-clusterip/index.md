@@ -90,7 +90,23 @@ it installs iptables rules which select a backend Pod.
 
 OK, let’s check the rules created on the worker with `iptables-save`. There are some interesting rules for our service and other paths. A nice diagram from StackRox \[1\] shows the proper flow through the chains:
 
-![screen1](https://res.cloudinary.com/stackrox/v1578619751/kube-networking-5_zswvwp.svg)
+{% <devlab.diagram id="kube-proxy-clusterip-diagram-1" label="Path of a packet through the iptables chains" description="Redrawn from the StackRox diagram [1]. Dotted lines are jumps to another chain, and solid lines are the next rule. Each endpoint is picked with a 50% probability."> %}
+flowchart TD
+    lb[load-balancer to hello-world] --> fw[KUBE-FW-33X6KPGSXBPETFQV]
+    fw -.-> masq[KUBE-MARK-MASQ]
+    masq --> svc[KUBE-SVC-336KPGSXBPETFQV]
+    svc -.->|50%| sep1[KUBE-SEP-ALKRUKLHE5DT3R34X]
+    svc -.->|50%| sep2[KUBE-SEP-X7DMMHFVFOT4JLHD]
+    svc --> drop[KUBE-MARK-DROP]
+    drop --> hole([Blackhole])
+    sep1 -.-> masq1[KUBE-MARK-MASQ]
+    masq1 --> dnat1[DNAT to 10.16.0.11:8080]
+    dnat1 --> pod1[node to 10.16.0.11]
+    sep2 -.-> masq2[KUBE-MARK-MASQ]
+    masq2 --> dnat2[DNAT to 10.16.1.8:8080]
+    dnat2 --> pod2[node to 10.16.1.8]
+{% </devlab.diagram> %}
+
 
 ```bash
 *nat

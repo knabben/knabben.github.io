@@ -12,8 +12,6 @@ series = ["Windows on Kubernetes"]
 migrated_from = "https://knabben.github.io/old-site/2024/0104/"
 featured = true   # shown on the home page
 +++
-{{ <site.image src="images/sea-sea1.png" alt="tainha" width={230} /> }}
-
 ## Introduction
 
 On Day 1, after [the first steps](@/blog/running-windows-cluster-locally/index.md) and setting up a Kubernetes cluster, I was left wondering what to do next. Running mundane workloads was definitely not the reason for setting up the cluster in the first place. Instead, I want to develop Kubernetes itself from this environment, specifically the Windows node components. In this post, I would like to share an experimental CLI tool created in SWDT (SIG Windows Dev Tools) that helps with binary deployment and node configuration, with a simple syntax and standardized configurations.
@@ -72,7 +70,7 @@ The initial setup bootstraps the basic node settings and installs the packages a
 1. Enable the Remote Desktop Service
 2. Install the Chocolatey package manager for Windows and a list of packages (vim and grep in the sample):
 
-{{ <site.figure src="images/setup.gif" alt="setup" /> }}
+{{ <site.figure src="images/setup.gif" alt="Animation of swdt setting up a node" caption="swdt running the initial node setup" /> }}
 
 ### Kubernetes binaries locations and deployment
 
@@ -80,7 +78,7 @@ SWDT has developed the idea of **provisioners**, a list of objects used to repla
 
 In the example, `containerd` and `kubelet` were both compiled with `GOOS=windows` in the Linux GOPATH and uploaded to the running Windows node:
 
-{{ <site.figure src="images/kubernetes.gif" alt="kubernetes" /> }}
+{{ <site.figure src="images/kubernetes.gif" alt="Animation of swdt deploying Kubernetes binaries" caption="swdt replacing the containerd and kubelet binaries" /> }}
 
 #### BONUS: Enabling tracing
 
@@ -92,7 +90,7 @@ The containerd Windows service can be changed to enable logs and tracing. For mo
 
 According to the [official documentation](https://kubernetes.io/docs/concepts/architecture/cri/), the CRI (Container Runtime Interface) is a plugin interface that allows the kubelet to use a wide range of container runtimes without recompiling the cluster’s components. Each node has a container runtime, so that the kubelet can launch pods and their containers. CRI is the primary protocol for communication between the kubelet and the container runtime (containerd, cri-o, etc.). This 2016 [blog post](https://kubernetes.io/blog/2016/12/container-runtime-interface-cri-in-kubernetes/) states that the CRI comprises protocol buffer definitions, a gRPC API, and its own libraries. The kubelet itself is only a client, and communicates with the container runtime (the gRPC API server) through a Unix socket (locally bound).
 
-{{ <site.figure src="images/architecture.png" alt="arch" /> }}
+{{ <site.figure src="images/architecture.png" alt="Diagram of the kubelet, the CRI plugin, containerd and CNI" caption="From the kubelet to the containers, through the CRI plugin and containerd" light={true} /> }}
 
 The Kubernetes API has two services: RuntimeService and ImageService. To set the communication socket, the kubelet uses two flags: `--container-runtime-endpoint` and `--image-service-endpoint`. The RuntimeService has an interface for exec, attach and port-forward requests. It also provides interfaces for managing the lifecycle of a pod and providing statistics. The ImageService provides Remote Procedure Calls (RPCs) to pull an image from a repository, inspect it, and remove it.
 
@@ -334,7 +332,7 @@ The daily end-to-end (E2E) job, using the latest version of containerd, started 
 
 If you examine the code base (located at k/k/test/e2e/windows/cpu_limits.go), the test begins by starting 2 pods with resource limits and a PowerShell job that consumes all available CPU for the isolated process. While the job is running, the test checks the CPU value at the `/stats/summary` endpoint. If the value is `0`, which should never happen while the PowerShell script is running, it indicates a failure. This occasionally occurs, as shown in the image.
 
-{{ <site.figure src="images/wait.png" alt="wait" /> }}
+{{ <site.figure src="images/wait.png" alt="Failed test report: reported CPU usage is 0" caption="The failing test: CPU usage is reported as 0" /> }}
 
 {% <devlab.callout type="info" title="Note"> %}
 This only happens in the containerd 1.7 daily test. The other test, running on containerd 1.6, has never failed. This never happens on Linux.

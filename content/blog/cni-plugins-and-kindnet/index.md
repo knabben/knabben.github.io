@@ -78,7 +78,7 @@ It’s possible to test connectivity between the hosts with `ip netns exec ns1 p
 
 Now that there’s a better understanding of how it’s set up behind the scenes, this is an example diagram of a default Kind installation. The main responsibility of the CNI is to automate the life cycle of the container’s network by executing a list of pre-registered CNI plugins. The ADD/DELETE/CHECK commands are available for each plugin.
 
-{{ <site.figure src="images/scheme1.png" alt="scheme" /> }}
+{{ <site.figure src="images/scheme1.png" alt="Two Kind workers with their network namespaces, veth pairs and routes" caption="Namespaces, veth pairs and routes on two Kind workers" light={true} /> }}
 
 This is totally configurable via a sequence of plugins, but must follow the specification format to be parseable by the CRI runtime.
 
@@ -211,7 +211,7 @@ The network plugin is now set up in the container runtime via the CRI, so the AD
 
 In the official architecture diagram of containerd, you can see the CNI as part of this process. The configuration and binaries are mounted by the CNI and must exist on the same node.
 
-{{ <site.figure src="images/containerd.png" alt="containerd" /> }}
+{{ <site.figure src="images/containerd.png" alt="Diagram of the kubelet, the CRI plugin, containerd and CNI" caption="Where CNI fits between the kubelet, the CRI plugin and containerd" light={true} /> }}
 
 With dockershim, this responsibility used to sit in the kubelet. That’s no longer true, with the deprecation of dockershim and the remote CRI configuration.
 

@@ -26,15 +26,15 @@ From the original CAEP: Cluster API does not expose a native way to provision mu
 
 In the normal spec, you define Cluster and AWSCluster objects.
 
-{{ <site.figure src="images/reg-cluster.png" alt="reg cluster" /> }}
+{{ <site.figure src="images/reg-cluster.png" alt="Object diagram of a Cluster pointing to its control plane and AWSCluster" caption="A regular Cluster object and its references" light={true} /> }}
 
 The KCP points to the infrastructure, in this case an AWSMachineTemplate, and holds the join definitions.
 
-{{ <site.figure src="images/reg-kubeadmcp.png" alt="reg-kubeadm" /> }}
+{{ <site.figure src="images/reg-kubeadmcp.png" alt="Object diagram of a KubeadmControlPlane pointing to an AWSMachineTemplate" caption="The control plane object and its machine template" light={true} /> }}
 
 The last piece, somewhat detached from the cluster, is the MachineDeployments. They can be created as separate objects, and the node pool concept is lost when translated to the CLI.
 
-{{ <site.figure src="images/reg-md.png" alt="reg-md" /> }}
+{{ <site.figure src="images/reg-md.png" alt="Object diagram of the Linux and Windows MachineDeployments" caption="One MachineDeployment for Linux and one for Windows" light={true} /> }}
 
 Another issue is that these MD objects can’t be reused on different clusters.
 
@@ -44,11 +44,13 @@ Looking at the object model, it’s very clear how beneficial this setup can be.
 
 The ClusterClass object allows you to define workers with a few machineDeployments specs. A CC can have as many MD definitions as you want and, as you can see, not all of them have to be used in your cluster.
 
-{{ <site.figure src="images/cc-cc.png" alt="cc" /> }}
+{{ <site.figure src="images/cc-cc.png" alt="Object diagram of a ClusterClass with its templates" caption="A ClusterClass with templates for the control plane and both worker classes" light={true} /> }}
 
 Managed topologies let you instantiate the ClusterClass, so it’s possible to have as many clusters with a similar topology as you want, using a few reusable templates.
 
-{{ <site.image src="images/cc-cluster.png" alt="ccc" /> }} NOTE: The API is still in alpha.
+{{ <site.figure src="images/cc-cluster.png" alt="Object diagram of a Cluster that uses the hybrid class" caption="A Cluster that uses the hybrid class through its topology" light={true} /> }}
+
+NOTE: The API is still in alpha.
 
 ### Generating the spec
 

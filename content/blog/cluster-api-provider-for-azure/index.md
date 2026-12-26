@@ -21,33 +21,33 @@ This cluster was generated using `make create-workload-cluster` from the CAPZ re
 
 The diagram describes the [CRDs](https://cluster-api.sigs.k8s.io/developer/crd-relationships.html) and the objects created for this workload cluster inside Azure.
 
-{{ <site.figure src="images/capz.png" alt="CAPZ schema" /> }}
+{{ <site.figure src="images/capz.png" alt="Diagram of the Cluster API and Azure objects and the references between them" caption="How the Cluster API and Azure objects of the target cluster relate" light={true} /> }}
 
 It’s possible to list the objects inside the management cluster.
 
-{{ <site.figure src="images/screen1.png" alt="CAPZ schema" /> }}
+{{ <site.figure src="images/screen1.png" alt="kubectl listing machine deployments, machine sets and machines" caption="The machine objects in the management cluster" /> }}
 
 List the resources from both the Cluster API and Azure provider groups.
 
-{{ <site.figure src="images/screen2.png" alt="CAPZ schema" /> }}
+{{ <site.figure src="images/screen2.png" alt="kubectl listing the API resources of both groups" caption="Resources in the Cluster API and Azure infrastructure groups" /> }}
 
 ## Separation of concerns
 
 Through its controllers, CAPZ manages the assets created inside Azure. First, a Resource Group is created with your cluster name on it.
 
-{{ <site.figure src="images/resource1.png" alt="CAPZ schema" /> }}
+{{ <site.figure src="images/resource1.png" alt="Azure portal listing the resources in the resource group" caption="The resource group created for the cluster" light={true} /> }}
 
 ### Networking
 
 Looking at the vNET and the subnets created in it:
 
-{{ <site.figure src="images/resource2.png" alt="CAPZ schema" /> }}
+{{ <site.figure src="images/resource2.png" alt="Azure portal showing the virtual network topology" caption="Topology of the virtual network and its two subnets" light={true} /> }}
 
 As described in the [CAPZ docs](https://capz.sigs.k8s.io/topics/custom-vnet.html#pre-existing-vnet-and-subnets), when providing a vnet, you also need to provide the two subnets that should be used for control planes and nodes.
 
 By default, the control plane (apiserver) is accessible externally through a public IP load balancer. It takes a few tweaks to make it private!
 
-{{ <site.figure src="images/azurecluster.png" alt="CAPZ schema" /> }}
+{{ <site.figure src="images/azurecluster.png" alt="YAML with the subnets and security rules of the AzureCluster" caption="The network section of the AzureCluster object" /> }}
 
 On the target cluster, check the node IPs: they MUST match the ones in the vnet subnets. The nodes are NotReady because the cluster has no CNI installed by default!
 

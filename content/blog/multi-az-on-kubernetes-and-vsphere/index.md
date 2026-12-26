@@ -25,7 +25,7 @@ According to the ClusterAPI vSphere failure domain proposal, vSphere DOES NOT su
 
 For this example we are going to spread the nodes across multiple compute clusters in the same Datacenter. This diagram was taken from the [CPI website](https://cloud-provider-vsphere.sigs.k8s.io/tutorials/deploying_cpi_with_multi_dc_vc_aka_zones.html).
 
-{{ <site.figure src="images/clusterbased.png" alt="clusterbased" /> }}
+{{ <site.figure src="images/clusterbased.png" alt="Datacenter with two compute clusters, each with its own datastore" caption="One region with a zone per compute cluster (from the CPI website)" light={true} /> }}
 
 Create 2 categories called k8s-zone and k8s-region. Clusters must be tagged as zones and your DC as a region. In this example, the region `us-east-1` has 3 zones:
 
@@ -99,4 +99,4 @@ Make sure the machine deployments in your Cluster object have the correct `failu
 
 You will get a balanced node spread across the vSphere clusters, for both worker and control plane nodes:
 
-{{ <site.figure src="images/cluster.png" alt="cluster" /> }}
+{{ <site.figure src="images/cluster.png" alt="vSphere inventory with nodes spread across clusters" caption="The nodes spread across the vSphere clusters" light={true} /> }}

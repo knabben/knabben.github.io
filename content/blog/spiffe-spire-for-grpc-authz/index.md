@@ -137,6 +137,6 @@ kubectl exec -n spire spire-server-0 -- \
 
 ### Conclusion
 
-{{ <site.figure src="images/opa.png" alt="opa" /> }}
+{{ <site.figure src="images/opa.png" alt="Diagram of Envoy proxies using SPIRE and OPA" caption="Envoy with SPIRE for certificates and OPA for authorization" light={true} /> }}
 
 Things start to get more interesting with complex implementations and integrations of these technologies. This is an example of the [Envoy+OPA](https://spiffe.io/docs/latest/microservices/envoy-opa/readme/) application. The tutorial shows how to configure Envoy SDS (Secret Discovery Service) to automatically retrieve these secrets: TLS certificates, trusted CAs, etc. The SPIRE agent can be configured as an SDS provider for Envoy, allowing it to directly provide Envoy with the key material it needs for TLS authentication. Having this layer decoupled from the codebase is a good first step towards separation of concerns and well-defined boundaries when developing microservices in the cloud.

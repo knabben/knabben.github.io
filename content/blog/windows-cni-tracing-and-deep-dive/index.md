@@ -54,7 +54,7 @@ sc.exe config containerd binPath="c:\Program Files\containerd\containerd.exe \
 
 After restarting the service and creating the pod again, you can see the RunPodSandbox trace:
 
-{{ <site.figure src="images/trace.png" alt="trace" /> }}
+{{ <site.figure src="images/trace.png" alt="Jaeger trace of RunPodSandbox" caption="The RunPodSandbox trace: the CNI setup takes about 5 seconds" light={true} /> }}
 
 There are 2 interesting events: first, at `51.65ms`, `begin cni setup`, and 5 seconds later, `cni result`. OK, so the issue seems to be inside the CNI plugin. This particular plugin talks to the agent via gRPC, passing commands like `CmdAdd` and `CmdDel` every time a pod is created or deleted.
 
@@ -78,7 +78,7 @@ After deducing that the problem is in the CNI, I increased the log level of the 
 
 Then I measured how long the calls took. Notice that there are ~5 seconds between the event being received and the final success.
 
-{{ <site.image src="images/data.jpg" alt="data" width={500} /> }}
+{{ <site.figure src="images/data.jpg" alt="Diagram of the time between CNI calls" caption="Time between the calls inside the CNI agent" width={500} light={true} /> }}
 
 There are other ways to find these bottlenecks, like `go pprof`, which can build a call tree and measure it. When the pprof interface is not open, you can add `klog.Info` statements between the calls and keep measuring until you find the bottleneck.
 
