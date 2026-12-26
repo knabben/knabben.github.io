@@ -260,28 +260,28 @@ h2 {
   gap: var(--space-3);
 }
 
-.hero-actions .button {
-  min-width: 8.5rem;
-  border-radius: 999px;
-  font-weight: 600;
-  transition: background-color 160ms ease, border-color 160ms ease;
-}
+// GitHub and LinkedIn: just the icon, with a 44px tap area around it
+.site-icon-link {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  transition: color 160ms ease;
 
-.hero-actions .button-primary {
-  background: var(--color-fg);
-  color: var(--color-bg);
-
-  &:hover {
-    background: #ffffff;
+  svg {
+    inline-size: 1.625rem;
+    block-size: 1.625rem;
   }
-}
-
-.hero-actions .button-secondary {
-  border-color: rgb(255 255 255 / 14%);
-  background: transparent;
 
   &:hover {
-    border-color: rgb(255 255 255 / 30%);
+    color: var(--color-fg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 

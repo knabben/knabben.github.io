@@ -1,0 +1,12 @@
+{#- Site override: an action with `icon` renders as a plain icon link, with the
+    label as its accessible name; without one it stays the theme's button. -#}
+{% if actions %}<div class="hero-actions">
+{% for action in actions %}
+{% if not action.path | default(value="") or not action.label | default(value="") %}{{ throw(message="Landing actions require label and path.") }}{% endif %}
+{% if action.icon | default(value="") %}
+<a class="site-icon-link" href="{{<devlab.route_url path={action.path} content_lang={lang} />}}" aria-label="{{ action.label }}" title="{{ action.label }}">{{<devlab.svg_icon name={action.icon} />}}</a>
+{% else %}
+<a class="button {% if loop.first %}button-primary{% else %}button-secondary{% endif %}" href="{{<devlab.route_url path={action.path} content_lang={lang} />}}">{{ action.label }}</a>
+{% endif %}
+{% endfor %}
+</div>{% endif %}
