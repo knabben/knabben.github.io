@@ -1,5 +1,5 @@
 +++
-title = "Testing Kubernetes: three broken tests, an Odyssey, and signalhound"
+title = "Hunting broken tests in Kubernetes CI"
 description = "How Kubernetes is tested before a release, three failures told through the Odyssey, and the tool it led to."
 date = 2025-05-06   # the talk, GopherCon Latam 2025 (5-6 May)
 

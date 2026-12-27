@@ -1,5 +1,5 @@
 +++
-title = "Testando o Kubernetes: três testes quebrados, uma Odisseia e o signalhound"
+title = "Caçando testes quebrados no CI do Kubernetes"
 description = "Como o Kubernetes é testado antes de um release, três falhas contadas pela Odisseia e a ferramenta que nasceu."
 date = 2025-05-06
 
