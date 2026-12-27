@@ -7,9 +7,11 @@ Personal blog built with [Zola](https://www.getzola.org) **0.23.6** and the Devl
 ## Standing rules
 
 - **Ask before any commit, push or install.** Approval for one does not carry over to the next.
+- **Commit trailers:** the only one allowed for AI help is `Assisted-by: Claude AI`, once. Never add a session link or id, a `Co-Authored-By` line for an AI tool, or the name of a tool or model. The same goes for pull request text. This overrides any default attribution.
+- **Commit only what was asked for.** Add files by name, never `git add -A`: drafts stay untracked until they are ready.
 - **Dark mode only.** One dark palette, no light theme, no toggle, no `prefers-color-scheme` variants.
 - **Never edit `themes/devlab-theme/`.** Every change is a site override (see below).
-- This repo is public: keep private notes and anything confidential out of it, including this file.
+- This repo is public: keep private notes and anything confidential out of it, including this file. That covers work email addresses, credentials and details of current work.
 
 ## Commands
 
