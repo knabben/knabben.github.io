@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="520" viewBox="0 0 480 520" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#a5b4fc"/></marker></defs>
+<text x="117" y="26" font-size="14" fill="#a5b4fc">Traditional</text><text x="363" y="26" font-size="14" fill="#a5b4fc">Software</text>
+<rect x="12" y="44" width="210" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="117" y="72" font-size="17" font-weight="600" fill="#f4f4f5">Raw material</text><text x="117" y="94" font-size="14" fill="#a1a1aa">parts and ingredients</text>
+<rect x="258" y="44" width="210" height="64" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="363" y="72" font-size="17" font-weight="600" fill="#f4f4f5">Source code</text><text x="363" y="94" font-size="14" fill="#a1a1aa">and its dependencies</text>
+<path d="M226 76H254" stroke="#52525b" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M117 112V139" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M363 112V139" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="12" y="144" width="210" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="117" y="172" font-size="17" font-weight="600" fill="#f4f4f5">Factory</text><text x="117" y="194" font-size="14" fill="#a1a1aa">makes the product</text>
+<rect x="258" y="144" width="210" height="64" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="363" y="172" font-size="17" font-weight="600" fill="#f4f4f5">CI and build</text><text x="363" y="194" font-size="14" fill="#a1a1aa">makes the artifact</text>
+<path d="M226 176H254" stroke="#52525b" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M117 212V239" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M363 212V239" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="12" y="244" width="210" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="117" y="272" font-size="17" font-weight="600" fill="#f4f4f5">Transport</text><text x="117" y="294" font-size="14" fill="#a1a1aa">moves the product</text>
+<rect x="258" y="244" width="210" height="64" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="363" y="272" font-size="17" font-weight="600" fill="#f4f4f5">Network</text><text x="363" y="294" font-size="14" fill="#a1a1aa">moves the artifact</text>
+<path d="M226 276H254" stroke="#52525b" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M117 312V339" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M363 312V339" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="12" y="344" width="210" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="117" y="372" font-size="17" font-weight="600" fill="#f4f4f5">Shop shelf</text><text x="117" y="394" font-size="14" fill="#a1a1aa">holds it for sale</text>
+<rect x="258" y="344" width="210" height="64" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="363" y="372" font-size="17" font-weight="600" fill="#f4f4f5">Registry</text><text x="363" y="394" font-size="14" fill="#a1a1aa">holds it for download</text>
+<path d="M226 376H254" stroke="#52525b" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M117 412V439" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M363 412V439" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="12" y="444" width="210" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="117" y="472" font-size="17" font-weight="600" fill="#f4f4f5">Customer</text><text x="117" y="494" font-size="14" fill="#a1a1aa">uses the product</text>
+<rect x="258" y="444" width="210" height="64" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="363" y="472" font-size="17" font-weight="600" fill="#f4f4f5">Cluster</text><text x="363" y="494" font-size="14" fill="#a1a1aa">runs the artifact</text>
+<path d="M226 476H254" stroke="#52525b" stroke-width="1.5" stroke-dasharray="3 4"/>
+</svg>

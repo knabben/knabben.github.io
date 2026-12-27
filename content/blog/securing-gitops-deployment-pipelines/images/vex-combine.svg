@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="452" viewBox="0 0 480 452" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#a5b4fc"/></marker></defs>
+<rect x="142" y="108" width="326" height="240" rx="12" fill="none" stroke="#52525b" stroke-width="1.5" stroke-dasharray="4 5"/>
+<text x="456" y="337" font-size="14" text-anchor="end" fill="#a1a1aa">Scanner</text>
+<rect x="142" y="12" width="154" height="60" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="219" y="38" font-size="17" font-weight="600" fill="#f4f4f5">SBOM</text><text x="219" y="60" font-size="14" fill="#a1a1aa">what is inside</text>
+<rect x="314" y="12" width="154" height="60" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="391" y="38" font-size="17" font-weight="600" fill="#f4f4f5">CVE database</text><text x="391" y="60" font-size="14" fill="#a1a1aa">what is known</text>
+<path d="M219 77V127" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M391 77V127" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="160" y="134" width="290" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="305" y="162" font-size="17" font-weight="600" fill="#f4f4f5">Match</text><text x="305" y="184" font-size="14" fill="#a1a1aa">components with known CVEs</text>
+<path d="M305 203V243" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="160" y="250" width="290" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="305" y="278" font-size="17" font-weight="600" fill="#f4f4f5">Apply the VEX</text><text x="305" y="300" font-size="14" fill="#a1a1aa">drop what does not apply</text>
+<rect x="12" y="250" width="108" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="66" y="278" font-size="17" font-weight="600" fill="#f4f4f5">VEX</text><text x="66" y="300" font-size="14" fill="#a1a1aa">what applies</text>
+<path d="M125 282H153" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M305 319V373" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="160" y="380" width="290" height="60" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="305" y="406" font-size="17" font-weight="600" fill="#f4f4f5">Report</text><text x="305" y="428" font-size="14" fill="#a1a1aa">what affects the product</text>
+</svg>
