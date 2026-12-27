@@ -17,7 +17,7 @@ featured = true   # shown on the home page
 
 In this post I will discuss the new Istio service mesh architecture, which works without sidecars. It solves the problem with a very interesting approach, and a deep dive into its pieces helps to understand the underlying connections, the design of each component and how they work inside.
 
-All the code is stored [here](https://github.com/knabben/tutorial-istio-sec/tree/main/3-istio-gw) as magefile targets. PRs are welcome.
+All the code is stored [here](https://github.com/knabben/k8s-labs/tree/main/labs/istio-security/3-istio-gw) as magefile targets. PRs are welcome.
 
 The following architecture defines this example, with 2 services, `appA` and `appB`, where `appB` will be accessed from both the Gateway API and `appA`. A Waypoint is added with the `appB` service account, and `ztunnel` is responsible for handling all the Layer 4 traffic.
 
@@ -58,7 +58,7 @@ $ INSTALL_KIND=y mage sm:install
 The following steps are automated in the `sm:install` target, and are listed here for documentation purposes.
 
 ```bash
-$ kind create cluster --name ambient --config tutorial-istio-sec/3-istio-gw/specs/kind.yaml
+$ kind create cluster --name ambient --config k8s-labs/labs/istio-security/3-istio-gw/specs/kind.yaml
 
 $ docker exec ambient-worker2 sysctl -w fs.inotify.max_user_instances=1024
 $ docker exec ambient-worker2 sysctl -w fs.inotify.max_user_watches=1048576
@@ -72,7 +72,7 @@ The target installs MetalLB for Gateway API access.
 
 ```text
 $ kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.13.10/config/manifests/metallb-native.yaml
-$ kubectl apply -f tutorial-istio-sec/3-istio-gw/specs/metallb_cr.yaml
+$ kubectl apply -f k8s-labs/labs/istio-security/3-istio-gw/specs/metallb_cr.yaml
 ipaddresspool.metallb.io/docker created
 l2advertisement.metallb.io/empty created
 ```
@@ -90,7 +90,7 @@ customresourcedefinition.apiextensions.k8s.io/httproutes.gateway.networking.k8s.
 Finally, set up Istio in ambient mode with the debug flag enabled:
 
 ```text
-$ istioctl install -y --set values.global.proxy.logLevel=debug -f tutorial-istio-sec/3-istio-gw/specs/istio.yaml
+$ istioctl install -y --set values.global.proxy.logLevel=debug -f k8s-labs/labs/istio-security/3-istio-gw/specs/istio.yaml
 $ kubectl label namespace default istio.io/dataplane-mode=ambient
 namespace/default labeled
 ```
@@ -98,7 +98,7 @@ namespace/default labeled
 As a last step, install the OTel addons:
 
 ```bash
-$ kubectl apply -f tutorial-istio-sec/3-istio-gw/specs/otel
+$ kubectl apply -f k8s-labs/labs/istio-security/specs/otel
 ```
 
 ### The application
@@ -108,7 +108,7 @@ The `appA` and `appB` applications use a common `httpbin` Dockerfile.
 {{ <site.figure src="images/snap.png" alt="k9s listing the pods of the ambient cluster" caption="The pods running on the ambient cluster, in k9s" /> }}
 
 ```text
-$ kubectl apply -n default -f tutorial-istio-sec/3-istio-gw/specs/apps
+$ kubectl apply -n default -f k8s-labs/labs/istio-security/3-istio-gw/specs/apps
 serviceaccount/appa created
 service/appa created
 deployment.apps/appa created

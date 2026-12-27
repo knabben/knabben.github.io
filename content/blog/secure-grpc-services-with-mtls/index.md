@@ -141,7 +141,7 @@ $ openssl req \
     -subj "/CN=Root CA" \
 ```
 
-The final Root CA is in `tls/certs/root-cert.pem`. You can use the magefile in this project, with the target `mage tls:genRootCA`, from [knabben/tutorial-istio-sec/1-grpc](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc).
+The final Root CA is in `tls/certs/root-cert.pem`. You can use the magefile in this project, with the target `mage tls:genRootCA`, from [k8s-labs/labs/istio-security/1-grpc/mtls](https://github.com/knabben/k8s-labs/tree/main/labs/istio-security/1-grpc/mtls).
 
 Generate the client CSR and certificate under `tls/certs/client-cert.pem` and `tls/certs/client-keypair.pem`:
 
@@ -194,7 +194,7 @@ $ openssl x509 \
 The `ext.conf` contains a subjectAltName extension for communication, since the CN hostname check is deprecated. Leave the IP as `0.0.0.0`, with the content being: `subjectAltName=DNS:localhost,IP:0.0.0.0`
 {% </devlab.callout> %}
 
-You can use the magefile in this project, with the target `mage tls:genClientCert || tls:genServerCert`, from [knabben/tutorial-istio-sec/1-grpc](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc).
+You can use the magefile in this project, with the target `mage tls:genClientCert || tls:genServerCert`, from [k8s-labs/labs/istio-security/1-grpc/mtls](https://github.com/knabben/k8s-labs/tree/main/labs/istio-security/1-grpc/mtls).
 
 ## gRPC
 
@@ -284,7 +284,7 @@ func main() {
 }
 ```
 
-Full code examples can be found in [this repo](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc/grpcbin).
+Full code examples can be found in [this repo](https://github.com/knabben/k8s-labs/tree/main/labs/istio-security/1-grpc/mtls/grpc).
 
 ## Conclusion
 
