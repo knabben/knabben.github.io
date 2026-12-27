@@ -39,6 +39,15 @@
 <figure class="site-figure{% if light %} is-light{% endif %}" data-site-figure><div class="site-figure-stage">{{ <site.image src={src} alt={alt} width={width} /> }}</div>{% if caption %}<figcaption>{{ caption | escape }}</figcaption>{% endif %}</figure>
 {%- endcomponent site.figure %}
 
+{#- A scene beside what it stands for: a picture on top, two short texts under it
+    and the credit as the caption. Made for the Odyssey comparisons in the CI
+    signal post. The labels follow the language of the page:
+    {{ <site.scene src="images/x.jpg" alt="..." book="Book V" story="..." ci="..." credit="..." /> }} -#}
+{% component site.scene(src: string, alt: string, book: string, story: string, ci: string, credit: string, @page) -%}
+{%- set pt = page.lang == "pt-br" -%}
+<figure class="site-figure site-scene" data-site-figure><div class="site-figure-stage">{{ <site.image src={src} alt={alt} /> }}</div><div class="site-scene-pair"><div><p class="site-scene-label">{% if pt %}Na Odisseia{% else %}In the Odyssey{% endif %} · {{ book | escape }}</p><p>{{ story | escape }}</p></div><div><p class="site-scene-label">{% if pt %}No Kubernetes{% else %}In Kubernetes{% endif %}</p><p>{{ ci | escape }}</p></div></div><figcaption>{{ credit | escape }}</figcaption></figure>
+{%- endcomponent site.scene %}
+
 {#- A YouTube video in the figure frame, 16:9 at any width. Uses the no-cookie
     player and loads only when the reader gets near it:
     {{ <site.youtube id="Cw_gez2_YO4" title="Talk title" caption="Optional" /> }} -#}

@@ -28,6 +28,9 @@
 {%- elif motif_series == "Kubernetes Under the Hood" -%}
 {#- the layers below the surface -#}
 <path d="M60 4 94 18 60 32 26 18Z"/><path class="m-a" d="M26 30 60 44 94 30"/><path d="M26 42 60 56 94 42"/>
+{%- elif motif_series == "Scaling Agents on Kubernetes" -%}
+{#- agents, one awake and the others suspended -#}
+<rect class="m-a" x="6" y="14" width="32" height="32" rx="5"/><path class="m-a" d="m16 24 6 6-6 6M25 36h5"/><rect x="44" y="14" width="32" height="32" rx="5" stroke-dasharray="3 4"/><path d="M57 25v10M63 25v10"/><rect x="82" y="14" width="32" height="32" rx="5" stroke-dasharray="3 4"/><path d="M95 25v10M101 25v10"/>
 {%- else -%}
 {#- a terminal -#}
 <rect x="26" y="6" width="68" height="48" rx="5"/><path d="M26 17h68"/><path class="m-a" d="m38 27 7 6-7 6M52 41h14"/>

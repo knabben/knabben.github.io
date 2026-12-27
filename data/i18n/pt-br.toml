@@ -69,6 +69,8 @@ site_card_part = "Parte"
 [site_series_summaries]
 "Kubernetes Under the Hood" = "Como o Kubernetes funciona de verdade: runtimes, segurança de Pods, API server, Cluster API, identidade e observabilidade."
 
+"Scaling Agents on Kubernetes" = "De ler o CI do Kubernetes à mão a rodar agentes de IA em um cluster."
+
 [taxonomies]
 tags = "Tags"
 series = "Séries"

@@ -850,11 +850,59 @@ h2 {
   border: 0;
 }
 
+// A painting with two texts under it, side by side (stacked on phones)
+.site-scene {
+  picture {
+    aspect-ratio: 16 / 9;
+  }
+
+  .site-scene-pair {
+    display: grid;
+    border-block-start: 1px solid #2a2a31;
+
+    > div {
+      padding: var(--space-4) var(--space-5);
+    }
+
+    > div + div {
+      border-block-start: 1px solid #2a2a31;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .site-scene-label {
+      margin-block-end: var(--space-2);
+      color: var(--color-muted);
+      font-size: var(--type-label);
+      font-weight: 500;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .site-scene-pair {
+      grid-template-columns: 1fr 1fr;
+
+      > div + div {
+        border-block-start: 0;
+        border-inline-start: 1px solid #2a2a31;
+      }
+    }
+  }
+}
+
 .content .site-figure img {
   inline-size: auto;
   max-inline-size: 100%;
   margin: 0 auto;
   border: 0;
+}
+
+.content .site-scene picture img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
 }
 
 // Architecture drawn as a stack of layers (plain HTML list, readable on phones)
