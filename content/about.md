@@ -25,7 +25,7 @@ summary = "Tech Lead for the TKG Node and Windows team. CIS/STIG compliance and 
 org = "Kubernetes & CNCF"
 role = "Emeritus SIG Windows Tech Lead"
 period = "2020 – now"
-summary = "Co-author of the Windows Operational Readiness spec, used by AWS, Azure and Google Cloud, and of Network Policy conformance testing. SIG Release Signal shadow for v1.32 and v1.35. Co-founder of KCD Brazil 2024. Kubernetes Contributor Award, 2021."
+summary = "Co-author of the Windows Operational Readiness spec and of Network Policy conformance testing. SIG Release Signal shadow for v1.32 and v1.35. Co-founder of KCD Brazil 2024. Kubernetes Contributor Award, 2021."
 
 [[extra.work]]
 org = "Loadsmart"
