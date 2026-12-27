@@ -650,6 +650,37 @@ h2 {
   padding-block: clamp(3rem, 6vw, 5rem) 0;
 }
 
+// Logos under the About intro
+.site-about .site-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-10);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    margin: 0;
+  }
+
+  img {
+    display: block;
+    inline-size: auto;
+    block-size: 7rem;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.site-work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: var(--space-3) 0 0;
+}
+
 // Hero subtitle reads like a profile bio: one calm line on desktop
 .hero-description {
   max-width: min(104ch, 100%);

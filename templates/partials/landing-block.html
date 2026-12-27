@@ -3,14 +3,20 @@
     Receives block, block_id, home, home_layout, context_item and lang. -#}
 {% set block_type = block.type | default(value="") %}
 {% if block_type == "featured" %}
-{#- Newest posts flagged `featured = true`, at most block.limit (default 3). -#}
-{% set blog = get_section(path="blog/_index.md", lang=lang) %}
+{#- The posts listed in block.posts, in that order, each with an optional `why`
+    line. Without a list: the newest posts flagged `featured = true`, at most
+    block.limit (default 3). -#}
 {% set featured = [] %}
-{% for post in blog.pages %}{% if post.extra.featured | default(value=false) %}{% set_global featured = [...featured, post] %}{% endif %}{% endfor %}
+{% set reasons = [] %}
+{% if block.posts | default(value=[]) %}
+{% for item in block.posts %}{% set post = get_page(path=item.path, lang=lang) %}{% set_global featured = [...featured, post] %}{% set_global reasons = [...reasons, item.why | default(value="")] %}{% endfor %}
+{% else %}
+{% set blog = get_section(path="blog/_index.md", lang=lang) %}
+{% set flagged = [] %}
+{% for post in blog.pages %}{% if post.extra.featured | default(value=false) %}{% set_global flagged = [...flagged, post] %}{% endif %}{% endfor %}
 {% set limit = block.limit | default(value=3) %}
-{% set newest = [] %}
-{% for post in featured | sort(attribute="date") | reverse %}{% if loop.index <= limit %}{% set_global newest = [...newest, post] %}{% endif %}{% endfor %}
-{% set featured = newest %}
+{% for post in flagged | sort(attribute="date") | reverse %}{% if loop.index <= limit %}{% set_global featured = [...featured, post] %}{% set_global reasons = [...reasons, ""] %}{% endif %}{% endfor %}
+{% endif %}
 {% if featured %}
 <section id="{{ block_id }}" class="landing-content landing-block site-featured"{% if block.title | default(value="") %} aria-labelledby="{{ block_id }}-title"{% endif %}>
   <header class="site-section-head">
@@ -23,7 +29,8 @@
       {% set motif_series = post.taxonomies.series | default(value=[""]) | first %}{% include "partials/motif.html" %}
       <p class="site-featured-date"><time datetime="{{ post.date }}">{{ post.date | date(format="%b %Y") }}</time></p>
       <h3 class="site-featured-title"><a href="{{ post.permalink | safe }}">{{ post.title }}</a></h3>
-      {% if post.description %}<p class="site-featured-summary">{{ post.description }}</p>{% endif %}
+      {% set why = reasons[loop.index0] %}
+      {% if why or post.description %}<p class="site-featured-summary">{% if why %}{{ why }}{% else %}{{ post.description }}{% endif %}</p>{% endif %}
     </article>
     {% endfor %}
   </div>

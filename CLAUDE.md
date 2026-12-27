@@ -31,7 +31,7 @@ zola build
 | Path | What it holds |
 | --- | --- |
 | `zola.toml` | Site settings, navigation, footer links, search, taxonomies |
-| `content/_index.md` | Home page: hero and featured posts |
+| `content/_index.md` | Home page: hero and the Featured cards (`posts` sets which ones, their order and the line on each) |
 | `content/about.md` | About page: intro, and the work timeline in `[[extra.work]]` |
 | `content/blog/_index.md` | Blog list: posts per page, topic chips in `[extra] topics` |
 | `templates/` | Overrides. A file here replaces the theme file at the same path |
@@ -70,8 +70,6 @@ draft = true                       # remove to publish
 [taxonomies]
 tags = ["kubernetes", "networking"]
 series = ["Istio Ambient Mesh"]    # optional
-[extra]
-featured = true                    # optional; home shows the 3 newest featured posts
 +++
 ```
 

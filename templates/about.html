@@ -1,4 +1,5 @@
-{#- About page: intro (page body) and the work timeline from [[extra.work]]. -#}
+{#- About page: intro (page body), logos from [[extra.badges]], the work timeline
+    from [[extra.work]] and more sections in the same style from [[extra.lists]]. -#}
 {% extends "base.html" %}
 
 {% block content %}
@@ -7,6 +8,16 @@
       description, which repeats the first sentence of the intro below. -#}
   <header class="page-header"><h1>{{ page.title }}</h1></header>
   <div class="site-about-intro">{{ page.content | safe }}</div>
+
+  {% set badges = page.extra.badges | default(value=[]) %}
+  {% if badges %}
+  <ul class="site-badges" role="list">
+    {% for badge in badges %}
+    {% set meta = get_image_metadata(path=badge.image) %}
+    <li><img src="{{ get_url(path=badge.image) }}" alt="{{ badge.name }}" width="{{ meta.width }}" height="{{ meta.height }}"></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
 
   {% set jobs = page.extra.work | default(value=[]) %}
   {% if jobs %}
@@ -29,5 +40,29 @@
     </ol>
   </section>
   {% endif %}
+
+  {% for list in page.extra.lists | default(value=[]) %}
+  {% set list_id = list.title | slugify %}
+  <section class="site-work" aria-labelledby="{{ list_id }}">
+    <header class="site-section-head">
+      <p class="site-eyebrow">{{ list.eyebrow }}</p>
+      <h2 id="{{ list_id }}" class="site-section-title">{{ list.title }}</h2>
+    </header>
+    <ol class="site-work-list" role="list">
+      {% for item in list.items %}
+      <li class="site-work-item">
+        <p class="site-work-period">{{ item.label }}</p>
+        <div class="site-work-body">
+          <h3 class="site-work-org">{{ item.title }}</h3>
+          {% if item.role | default(value="") %}<p class="site-work-role">{{ item.role }}</p>{% endif %}
+          {% if item.text | default(value="") %}<p class="site-work-summary">{{ item.text }}</p>{% endif %}
+          {% set links = item.links | default(value=[]) %}
+          {% if links %}<p class="site-work-links">{% for link in links %}<a href="{{<devlab.route_url path={link.url} content_lang={lang} />}}" aria-label="{{ link.name }}: {{ item.title }}">{{ link.name }}</a>{% endfor %}</p>{% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
 </article>
 {% endblock content %}

@@ -11,8 +11,12 @@ blocks = [
     { label = "GitHub", path = "https://github.com/knabben", icon = "github" },
     { label = "LinkedIn", path = "https://www.linkedin.com/in/amim", icon = "linkedin" },
   ] },
-  # Custom block (templates/partials/landing-block.html): the newest posts with
-  # `featured = true` in [extra], at most `limit`.
-  { type = "featured", id = "featured", eyebrow = "Writing", title = "Featured", limit = 3 },
+  # Custom block (templates/partials/landing-block.html): the way in for new
+  # readers. `posts` sets the cards and their order, `why` replaces the summary.
+  { type = "featured", id = "featured", eyebrow = "Start here", title = "Featured", posts = [
+    { path = "blog/supervised-kubernetes-controller-development/index.md", why = "How I work with AI: agents diagnose a real incident, and the root causes become the spec for a controller." },
+    { path = "blog/kubernetes-ci-signal-and-signalhound/index.md", why = "How I work upstream: three broken tests in a Kubernetes release, and the tool I built and donated to kubernetes-sigs." },
+    { path = "blog/when-clusters-break-velero/index.md", why = "How I handle failure: what a management cluster can't afford to lose, and how to bring it back." },
+  ] },
 ]
 +++
