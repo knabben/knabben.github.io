@@ -182,12 +182,12 @@ sandbox:~$ CLUSTER=calico ./kind-local-up.sh
 
 ### No CNI
 
-Time: [1093.335](https://knabben.github.io/old-site/2020/1227/output_nocni/junit_01.xml)
+Time: [1093.335s](https://knabben.github.io/old-site/2020/1227/output_nocni/junit_01.xml)
 
 Command (without Netpol support):
 
 ```text
-sandbox:~$ kind cluster create
+sandbox:~$ kind create cluster
 ```
 
 | time | failed | name |

@@ -36,7 +36,7 @@ The second good source of information is \[2\]. The video covers well how these 
 Let’s start with a simple Go program to print the features supported by the server, using `github.com/Microsoft/hcsshim/hcn`.
 
 ```go
-fmt.Println("+%v", hcn.GetSupportedFeatures())
+fmt.Printf("%+v\n", hcn.GetSupportedFeatures())
 ```
 
 And use the good ol’ [dev tools](https://github.com/kubernetes-sigs/sig-windows-dev-tools/) for these dangerous maneuvers.
@@ -61,10 +61,10 @@ msg="HCN feature check" supportedFeatures="{
 }"
 ```
 
-In the environment above, `SessionAfinity` will NOT work. One last interesting thing to note: overlay (VXLAN) networks on Windows don’t support dual-stack networking today. The following features should be AVAILABLE for the full functionality of the kernel mode:
+In the environment above, `SessionAffinity` will NOT work. One last interesting thing to note: overlay (VXLAN) networks on Windows don’t support dual-stack networking today. The following features should be AVAILABLE for the full functionality of the kernel mode:
 
 - IPv6DualStack - hcn.IPV6DualStackSupported()
-- SessionAffinity - proxier.supportedFeatures.SessionAffinity {
+- SessionAffinity - proxier.supportedFeatures.SessionAffinity
 - DSR (Direct Server Return)\[3\] - hcn.DSRSupported()
 - RemoteSubnet - hcn.RemoteSubnetSupported()
 
@@ -116,7 +116,7 @@ ports:
 
 ### Calico VXLAN and Source VIP
 
-Since Calico is being used and the VXLAN overlay is required for Windows on this version, **kube-proxy needs to know the source IP to use for SNAT operations.** This is set via kube-proxy’s *–source-vip*, with the Calico_ep IP address. On *3.19.1* this configuration is in `windows-packaging/CalicoWindows/kubernetes/kube-proxy-service.ps1`:
+Since Calico is being used and the VXLAN overlay is required for Windows on this version, **kube-proxy needs to know the source IP to use for SNAT operations.** This is set via kube-proxy’s `--source-vip`, with the Calico_ep IP address. On *3.19.1* this configuration is in `windows-packaging/CalicoWindows/kubernetes/kube-proxy-service.ps1`:
 
 ```powershell
 if ($network.Type -EQ "Overlay") {

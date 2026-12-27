@@ -24,7 +24,7 @@ root = "C:\\ProgramData\\containerd\\root"
 state = "C:\\ProgramData\\containerd\\state"
 version = 2
 
-imports = ["C:\\Program Files\\\\containerd\\conf.d\\*.toml"]
+imports = ["C:\\Program Files\\containerd\\conf.d\\*.toml"]
 
 [grpc]
   address = "\\\\.\\pipe\\containerd-containerd"

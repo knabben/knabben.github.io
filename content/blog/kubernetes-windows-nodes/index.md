@@ -46,7 +46,7 @@ spec:
       - grep
   kubernetes:
     provisioners:
-      - name: containerd:
+      - name: containerd
         version: 1.7.11
         sourceURL: http://xyz/containerd.exe
         destination: c:\Program Files\containerd\bin\containerd.exe
@@ -199,7 +199,7 @@ service RuntimeService {
 You can extract these metrics from the kubelet of a specific node using kubectl:
 
 ```bash
-$ kubectl get --raw "/api/v1/nodes/kind-control-plane/proxy/stats/summary”
+$ kubectl get --raw "/api/v1/nodes/kind-control-plane/proxy/stats/summary"
 ```
 
 There are more metrics than in this sample. Let’s focus on the CPU for now:
@@ -254,7 +254,7 @@ func (p *criStatsProvider) listPodStats(ctx context.Context, updateCPUNanoCoreUs
 }
 ```
 
-The handler calls the `listPodStats` function in `pkg/kubelet/stats/cri_stats_provider.go`. That function calls `getPodAndContainerMaps` and uses the runtimeService to call `Listcontainers` and `ListPodSandbox`.
+The handler calls the `listPodStats` function in `pkg/kubelet/stats/cri_stats_provider.go`. That function calls `getPodAndContainerMaps` and uses the runtimeService to call `ListContainers` and `ListPodSandbox`.
 
 The code in `listPodStatsPartiallyFromCRI` then processes the result and iterates over it, merging the other values from cAdvisor:
 

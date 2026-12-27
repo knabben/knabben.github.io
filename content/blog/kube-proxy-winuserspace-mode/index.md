@@ -56,7 +56,7 @@ This workflow shows the initial path of registering event handlers and the Servi
 
 Initially, the `NewProxyServer` call returns a `proxyServer` object based on the operating system and the parameters passed via args. This gives the user the correct mode settings: for Linux, userspace, ipvs and iptables are available; for Windows, as already said, there are userspace and kernelspace.
 
-This is set at compilation time, using the `_windows` prefix to select the files compiled for this OS. The core object here is `proxyServer.proxier`. In our case, it is created as an instance of `winuserspace.Proxier` in `server_windows.go:winuserspace.NewProxier(...)`.
+This is set at compilation time, using the `_windows` suffix to select the files compiled for this OS. The core object here is `proxyServer.proxier`. In our case, it is created as an instance of `winuserspace.Proxier` in `server_windows.go:winuserspace.NewProxier(...)`.
 
 The main loop, in `runLoop`, only runs `ProxyServer.Run()` in a goroutine and listens on an errorChannel to end the infinite loop of the main goroutine.
 
@@ -99,7 +99,7 @@ To understand what is being implemented here, this was extracted from the offici
 
 In this (legacy) mode, kube-proxy watches the Kubernetes control plane for the addition and removal of Service and Endpoint objects. For each Service it opens a port (randomly chosen) on the local node. Any connections to this “proxy port” are proxied to one of the Service’s backend Pods (as reported via Endpoints). kube-proxy takes the SessionAffinity setting of the Service into account when deciding which backend Pod to use.
 
-Lastly, the user-space proxy installs iptables rules which capture traffic to the Service’s clusterIP (which is virtual) and port. The rules redirect that traffic to the proxy port which proxies the backend Pod. For Windows the netns tool is used instead of iptables.
+Lastly, the user-space proxy installs iptables rules which capture traffic to the Service’s clusterIP (which is virtual) and port. The rules redirect that traffic to the proxy port which proxies the backend Pod. For Windows the netsh tool is used instead of iptables.
 
 By default, kube-proxy in userspace mode chooses a backend via a round-robin algorithm.
 
@@ -149,7 +149,7 @@ A new `ProxySocket` listens on the proto/port and waits in a `ProxyLoop`. `tcp.A
 go proxyTCP(inConn.(*net.TCPConn), outConn.(*net.TCPConn))
 ```
 
-`UnmergeServices` does the opposite: it calls `closeServicePortPortal`, stopping the connections and cleaning up the interfaces with `netsh` commands.
+`unmergeService` does the opposite: it calls `closeServicePortPortal`, stopping the connections and cleaning up the interfaces with `netsh` commands.
 
 #### Endpoints
 

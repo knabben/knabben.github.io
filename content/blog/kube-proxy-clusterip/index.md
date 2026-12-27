@@ -115,7 +115,7 @@ flowchart TD
 ...
 ```
 
-The important thing to notice here is that the first chain, on NAT PREROUTING, moves packets to the KUBE-SERVICE chain.
+The important thing to notice here is that the first chain, on NAT PREROUTING, moves packets to the KUBE-SERVICES chain.
 
 ```text
 -A KUBE-MARK-DROP -j MARK --set-xmark 0x8000/0x8000
@@ -189,7 +189,7 @@ func (proxier *Proxier) syncProxyRules() {
 
 This part is important: the packet can be marked as `KUBE-MARK-MASQ` or `KUBE-MARK-DROP`. A source NAT masquerade can happen in `KUBE-POSTROUTING` if the packet comes from outside the cluster (not from a Pod), meaning the source IP is going to be the Node IP instead.
 
-Next, the KUBE-SERVICE chain. It jumps to the `KUBE-SVC-2CMXP7HKUVJN7L6M` chain when the destination is the IP address of the service (from any source) on TCP 80.
+Next, the KUBE-SERVICES chain. It jumps to the `KUBE-SVC-2CMXP7HKUVJN7L6M` chain when the destination is the IP address of the service (from any source) on TCP 80.
 
 ```text
 $ iptables -v --numeric --table nat --list KUBE-SERVICES

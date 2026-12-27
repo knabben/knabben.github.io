@@ -177,7 +177,7 @@ for _, r := range []netlink.Route{
 }
 ```
 
-1. setupHostVeth, to set the address on the host side of the veth pair:
+2. setupHostVeth, to set the address on the host side of the veth pair:
 
 ```go
 veth, err := netlink.LinkByName(vethName)
@@ -197,7 +197,7 @@ ipn = &net.IPNet{
 if err = ip.AddHostRoute(ipn, nil, veth); err != nil && !os.IsExist(err)...
 ```
 
-1. dnsConfSet, to overwrite the DNS settings
+3. dnsConfSet, to overwrite the DNS settings
 
 #### Portmap
 

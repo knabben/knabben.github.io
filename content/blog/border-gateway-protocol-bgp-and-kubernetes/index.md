@@ -54,7 +54,7 @@ Enough theory. Boot up your `install71.iso`; for this lab you will need 2 machin
 
 | Machine | IP address | ASN |
 | --- | --- | --- |
-| r1 | 10.191.254.108/16 | 65001 |
+| r1 | 10.191.245.108/16 | 65001 |
 | r2 | 10.191.254.203/16 | 65002 |
 
 These are the `/etc/bgpd.conf` files from both OpenBSD routers:
@@ -83,7 +83,6 @@ group "upstreams" {
 ASN="65002"
 AS $ASN
 router-id 10.191.254.203
-prefix-set networks {
 prefix-set network {
     172.16.0.0/16
 }
@@ -162,9 +161,11 @@ spec:
 
 A lot of other projects allow you to do these connections, including FRRouting and BIRD, the latter being used by Calico in the agent. Make sure you configure the BGP and BIRD connection; in the example we are using IP in IP as the encapsulation.
 
-```yaml
-`curl https://projectcalico.docs.tigera.io/manifests/calico.yaml -O`
+```bash
+curl https://projectcalico.docs.tigera.io/manifests/calico.yaml -O
+```
 
+```yaml
 # Use Kubernetes API as the backing datastore.
 - name: DATASTORE_TYPE
   value: "kubernetes"

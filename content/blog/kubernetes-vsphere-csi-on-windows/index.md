@@ -195,7 +195,7 @@ $ ls bin/
 csi-proxy.exe
 ```
 
-To [install the binary](https://github.com/kubernetes-csi/csi-proxy?tab=readme-ov-file#installation) as a service, use this command (the `csi-proxy.exe` is hosted on `c:\etc\kubernetes\node\bin\csi.proxy.exe`):
+To [install the binary](https://github.com/kubernetes-csi/csi-proxy?tab=readme-ov-file#installation) as a service, use this command (the `csi-proxy.exe` is hosted on `c:\etc\kubernetes\node\bin\csi-proxy.exe`):
 
 ```powershell
 $flags = "-windows-service -log_file=C:\etc\kubernetes\logs\csi-proxy.log -logtostderr=false"
@@ -364,15 +364,15 @@ If, after installing the CSI driver, the gRPC socket gets reset when the node-dr
 
 ```text
 2024-02-04T05:40:54.2393408-08:00 stderr F {"level":"error","time":"2024-02-04T05:40:54.238813-08:00","caller":"osutils/windows_os_utils.go:509","msg":"csi plugin started on windows node without enabling feature switch","TraceId":"a719f958-
-b149-4d92-b432-8dc8cfb4b4a4","stacktrace":"[sigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service/osutils.(*OsUtils](http://sigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service/osutils.(*OsUtils)).ShouldContinue\n\t/build/pkg/csi/service/osutils/windows_os_utils.go:509\[nsigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service.(*vs](http://nsigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service.(*vs)
-phereCSIDriver).NodeGetInfo\n\t/build/pkg/csi/service/node.go:340\[ngithub.com/container-storage-interface/spec/lib/go/csi._Node_NodeGetInfo_Handler\n\t/go/pkg/mod/github.com/container-storage-interface/spec@v1.7.0/lib/go/csi/csi.pb.go:6231\](http://ngithub.com/container-storage-interface/spec/lib/go/csi._Node_NodeGetInfo_Handler%5Cn%5Ct/go/pkg/mod/github.com/container-storage-interface/spec@v1.7.0/lib/go/csi/csi.pb.go:6231%5C)[ngoogle.golang.org/grpc.(*Server](http://ngoogle.golang.org/grpc.(*Server)).processUnaryRPC\n\t/go/pkg/mod/google.golang.org/grpc@v1.47.0/server.go:1283\[ngoogle.golang.org/grpc.(*Server](http://ngoogle.golang.org/grpc.(*Server)).handleStream\n\t/go/pkg/mod/google.golang.org/grpc@v1.47.0/server.go:1620\[ngoogle.golang.org/gr](http://ngoogle.golang.org/gr)
+b149-4d92-b432-8dc8cfb4b4a4","stacktrace":"sigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service/osutils.(*OsUtils).ShouldContinue\n\t/build/pkg/csi/service/osutils/windows_os_utils.go:509\nsigs.k8s.io/vsphere-csi-driver/v3/pkg/csi/service.(*vs
+phereCSIDriver).NodeGetInfo\n\t/build/pkg/csi/service/node.go:340\ngithub.com/container-storage-interface/spec/lib/go/csi._Node_NodeGetInfo_Handler\n\t/go/pkg/mod/github.com/container-storage-interface/spec@v1.7.0/lib/go/csi/csi.pb.go:6231\ngoogle.golang.org/grpc.(*Server).processUnaryRPC\n\t/go/pkg/mod/google.golang.org/grpc@v1.47.0/server.go:1283\ngoogle.golang.org/grpc.(*Server).handleStream\n\t/go/pkg/mod/google.golang.org/grpc@v1.47.0/server.go:1620\ngoogle.golang.org/gr
 pc.(*Server).serveStreams.func1.2\n\t/go/pkg/mod/google.golang.org/grpc@v1.47.0/server.go:922"}
 ```
 
 The Windows feature gate must be enabled in the CSI configuration ConfigMap, `internal-feature-states.csi.vsphere.vmware.com`:
 
 ```text
-$ kubectl edit configmap -n vmware-system-csi [internal-feature-states.csi.vsphere.vmware.com](http://internal-feature-states.csi.vsphere.vmware.com/)
+$ kubectl edit configmap -n vmware-system-csi internal-feature-states.csi.vsphere.vmware.com
 
 data:
   csi-windows-support: "true"
@@ -380,7 +380,7 @@ data:
 
 ### Using an SMB Driver
 
-For SMB installation and usage, check Jaime Gonzales’ [documentation and notes repository](https://github.com/jaimegag/tkg-zone/tree/main/smb-csi), a great source of Windows content!
+For SMB installation and usage, check Jaime Gonzalez’ [documentation and notes repository](https://github.com/jaimegag/tkg-zone/tree/main/smb-csi), a great source of Windows content!
 
 ## Migrating PVC across storages
 

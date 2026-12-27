@@ -57,7 +57,7 @@ A few words from the Project Calico VXLAN \[4\]:
 >
 > In this way the underlay sees the outer packets without needing to understand how to handle the inner packets.
 
-Felix must be configured for this routing mode. You can find more information about this in the official CNI documentation linked here.
+Felix must be configured for this routing mode. You can find more information about this in the official CNI documentation [linked here](https://docs.tigera.io/calico/latest/networking/configuring/vxlan-ipip).
 
 ## Testing connectivity
 

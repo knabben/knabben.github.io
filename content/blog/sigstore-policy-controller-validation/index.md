@@ -42,7 +42,7 @@ sequenceDiagram
 
     participant polctrl
     
-    admin->>cosign: signs an artifact using using OIDC
+    admin->>cosign: signs an artifact using OIDC
     cosign-->>fulcio: requests a certificate
     fulcio->>fulcio: issue a short-lived certificate
     fulcio->>rekor: persist the artifact digest, sig, and cert

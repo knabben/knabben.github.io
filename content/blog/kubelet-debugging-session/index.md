@@ -108,7 +108,7 @@ vagrant@buster:~/go/src/k8s.io/kubernetes$ kubectl get pods
 No resources found in default namespace.
 ```
 
-https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/
+<https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/>
 
 ### Kind
 
@@ -125,8 +125,8 @@ $ docker exec -it kind-control-plane sh
 root@kind-control-plane:/# kubeadm token create
 97ihyk.ytx08cps3hbn1c6e
 
-$ openssl x509 -pubkey -in /etc/kubernetes/pki/ca.crt | openssl rsa -pubin -outform 2>/dev/null |openssl dgst -sha256 -hex | cut -d" " -f2
-e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+$ openssl x509 -pubkey -in /etc/kubernetes/pki/ca.crt | openssl rsa -pubin -outform der 2>/dev/null | openssl dgst -sha256 -hex | cut -d" " -f2
+<ca-cert-hash>
 
 $ kubectl -n kube-system get cm kubeadm-config -o json | jq ".data.ClusterStatus"
 "apiEndpoints:\n  kind-control-plane:\n    advertiseAddress: 172.18.0.2\n    bindPort: 6443\napiVersion: kubeadm.k8s.io/v1beta2\nkind: ClusterStatus\n"
@@ -137,7 +137,7 @@ $ echo "172.18.0.2     kind-control-plane" >> /etc/hosts
 Instead of running kubeadm init, use join like this:
 
 ```text
-root@buster:/home/vagrant# kubeadm join --token 97ihyk.ytx08cps3hbn1c6e kind-control-plane:6443 --discovery-token-ca-cert-hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+root@buster:/home/vagrant# kubeadm join --token 97ihyk.ytx08cps3hbn1c6e kind-control-plane:6443 --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
 W0512 18:00:22.629925   11660 join.go:346] [preflight] WARNING: JoinControlPane.controlPlane settings will be ignored when control-plane flag is not set.
 ...
 [kubelet-start] Downloading configuration for the kubelet from the "kubelet-config-1.18" ConfigMap in the kube-syst
@@ -146,7 +146,7 @@ W0512 18:00:22.629925   11660 join.go:346] [preflight] WARNING: JoinControlPane.
 Check that the external node has connectivity with your cluster:
 
 ```text
-root@buster:/home/vagrant# kubeadm join --token 97ihyk.ytx08cps3hbn1c6e kind-control-plane:6443 --discovery-token-ca-cert-hash sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+root@buster:/home/vagrant# kubeadm join --token 97ihyk.ytx08cps3hbn1c6e kind-control-plane:6443 --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
 root@buster:/home/vagrant# kubectl get nodes
 NAME                 STATUS   ROLES    AGE   VERSION
 buster               Ready    <none>   80s   v1.18.2
@@ -190,4 +190,4 @@ You can now debug the code normally; just use the project from the mounted folde
 
 ## References
 
-[@maulion](https://twitter.com/mauilion/) on TGIK 109
+[@mauilion](https://twitter.com/mauilion/) on TGIK 109

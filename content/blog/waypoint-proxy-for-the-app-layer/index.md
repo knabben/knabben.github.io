@@ -214,6 +214,7 @@ For comparison, let’s see what the config looks like after the waypoint is ins
       "set_node_on_first_message_only": true,
       "transport_api_version": "V3"
     }
+  }
 }
 ```
 

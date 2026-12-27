@@ -32,7 +32,7 @@ Use .NET Framework for your server application when:
 
 ### .NET framework
 
-Microsoft announced .NET in 2000 as the platform for Windows API development. The .NET Framework was the first development platform in this architecture. Its last released version is 4.8, and the project was discontinued in 2022. The most common use case is running an existing application that was not migrated, aka legacy workloads. A few technologies, like ASP.NET Web Forms applications, are supported only in the .NET Framework.
+Microsoft announced .NET in 2000 as the platform for Windows API development. The .NET Framework was the first development platform in this architecture. Its last released version is 4.8.1, from 2022, and it is still supported. The most common use case is running an existing application that was not migrated, aka legacy workloads. A few technologies, like ASP.NET Web Forms applications, are supported only in the .NET Framework.
 
 Apps are written in C#, F# or Visual Basic and compiled to Common Intermediate Language (CIL). The main resources are the Common Language Runtime (CLR) and the .NET Framework class library. The program only runs on Windows machines. Let’s start with the [examples](https://hub.docker.com/_/microsoft-dotnet-framework-samples/). Notice that only the WindowsServerCore SDK and Runtime are available, meaning the final OCI image will be around 4GB, so be patient with the download.
 
