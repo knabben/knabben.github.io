@@ -10,16 +10,21 @@
 {% set term = get_taxonomy_term(kind="series", term=series_name, lang=source_lang) %}
 {% set parts = term.pages | sort(attribute="date") %}
 {% set count = parts | length %}
+{#- A translated post lists the translated parts, and the English version of the rest. -#}
+{% set term_link = term.permalink %}
+{% set local_parts = [] %}
+{% if lang != source_lang %}{% set local_term = get_taxonomy_term(kind="series", term=series_name, lang=lang) %}{% set term_link = local_term.permalink %}{% set local_parts = local_term.pages %}{% endif %}
 {% set all_parts = ui.site_all_parts | default(value="All {count} parts of {series}") | replace(from="{count}", to=count | str) | replace(from="{series}", to=series_name) %}
 {% set here = 0 %}
 {% for part in parts %}{% if part.permalink == source_page.permalink %}{% set_global here = loop.index %}{% endif %}{% endfor %}
 <nav class="docs-prev-next blog-prev-next" aria-label="{{ series_name }}: {{ ui.site_other_parts | default(value="other parts") }}">
-  {% if here == 1 %}<a class="docs-prev-next-link docs-prev-next-link-previous" href="{{ term.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_series | default(value="Series") }}</span><span class="docs-prev-next-title">{{ all_parts }}</span></a>{% endif %}
+  {% if here == 1 %}<a class="docs-prev-next-link docs-prev-next-link-previous" href="{{ term_link | safe }}"><span class="docs-prev-next-label">{{ ui.site_series | default(value="Series") }}</span><span class="docs-prev-next-title">{{ all_parts }}</span></a>{% endif %}
   {% for part in parts %}
-  {% if loop.index == here - 1 %}<a class="docs-prev-next-link docs-prev-next-link-previous" rel="prev" href="{{ part.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_previous_part | default(value="Previous: part") }} {{ loop.index }}</span><span class="docs-prev-next-title">{{ part.title }}</span></a>{% endif %}
-  {% if loop.index == here + 1 %}<a class="docs-prev-next-link docs-prev-next-link-next" rel="next" href="{{ part.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_next_part | default(value="Next: part") }} {{ loop.index }}</span><span class="docs-prev-next-title">{{ part.title }}</span></a>{% endif %}
+  {% set_global shown = part %}{% for local in local_parts %}{% if local.relative_path | replace(from="." ~ lang ~ ".md", to=".md") == part.relative_path %}{% set_global shown = local %}{% endif %}{% endfor %}
+  {% if loop.index == here - 1 %}<a class="docs-prev-next-link docs-prev-next-link-previous" rel="prev" href="{{ shown.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_previous_part | default(value="Previous: part") }} {{ loop.index }}</span><span class="docs-prev-next-title">{{ shown.title }}</span></a>{% endif %}
+  {% if loop.index == here + 1 %}<a class="docs-prev-next-link docs-prev-next-link-next" rel="next" href="{{ shown.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_next_part | default(value="Next: part") }} {{ loop.index }}</span><span class="docs-prev-next-title">{{ shown.title }}</span></a>{% endif %}
   {% endfor %}
-  {% if here == count and count > 1 %}<a class="docs-prev-next-link docs-prev-next-link-next" href="{{ term.permalink | safe }}"><span class="docs-prev-next-label">{{ ui.site_series_end | default(value="End of the series") }}</span><span class="docs-prev-next-title">{{ all_parts }}</span></a>{% endif %}
+  {% if here == count and count > 1 %}<a class="docs-prev-next-link docs-prev-next-link-next" href="{{ term_link | safe }}"><span class="docs-prev-next-label">{{ ui.site_series_end | default(value="End of the series") }}</span><span class="docs-prev-next-title">{{ all_parts }}</span></a>{% endif %}
 </nav>
 {% else %}
 {% include "devlab-theme/templates/partials/devlab/blog-prev-next.html" %}

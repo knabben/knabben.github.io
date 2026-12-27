@@ -2,7 +2,7 @@
     On blog posts: shows the tags under the title (the theme's collapsed
     "Article topics" footer is hidden in sass/site.scss) and, for posts in a
     `series` taxonomy term, a box listing every part, newest first. -#}
-{#- A translated post has no taxonomies of its own; use the English version's. -#}
+{#- A translated post takes its tags and part numbers from the English version. -#}
 {% if devlab_layout == "article" and context_item.taxonomies is defined %}
 {% set source_lang = config.default_language %}
 {% set source_item = context_item %}
@@ -19,15 +19,20 @@
 {% set term = get_taxonomy_term(kind="series", term=series_name, lang=source_lang) %}
 {% set parts = term.pages | sort(attribute="date") | reverse %}
 {% set part_count = parts | length %}
+{#- A translated post lists the translated parts, and the English version of the rest. -#}
+{% set term_link = term.permalink %}
+{% set local_parts = [] %}
+{% if lang != source_lang %}{% set local_term = get_taxonomy_term(kind="series", term=series_name, lang=lang) %}{% set term_link = local_term.permalink %}{% set local_parts = local_term.pages %}{% endif %}
 <nav class="site-series" aria-label="{{ ui.site_series | default(value='Series') }}: {{ series_name }}">
   {% for part in parts %}{% if part.permalink == source_item.permalink %}{% set_global part_index = part_count - loop.index0 %}{% endif %}{% endfor %}
   <p class="site-series-title">
-    <a href="{{ term.permalink | safe }}">{{ series_name }}</a>
+    <a href="{{ term_link | safe }}">{{ series_name }}</a>
     <span class="site-series-count">· {{ ui.site_part | default(value="part") }} {{ part_index }} {{ ui.site_part_of | default(value="of") }} {{ part_count }}</span>
   </p>
   <ol class="site-series-list" reversed>
     {% for part in parts %}
-    <li>{% if part.permalink == source_item.permalink %}<span aria-current="page">{{ context_item.title }}</span>{% else %}<a href="{{ part.permalink | safe }}">{{ part.title }}</a>{% endif %}</li>
+    {% set_global shown = part %}{% for local in local_parts %}{% if local.relative_path | replace(from="." ~ lang ~ ".md", to=".md") == part.relative_path %}{% set_global shown = local %}{% endif %}{% endfor %}
+    <li>{% if part.permalink == source_item.permalink %}<span aria-current="page">{{ context_item.title }}</span>{% else %}<a href="{{ shown.permalink | safe }}">{{ shown.title }}</a>{% endif %}</li>
     {% endfor %}
   </ol>
 </nav>

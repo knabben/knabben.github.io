@@ -7,8 +7,8 @@
 {% set is_series = taxonomy.name == "series" %}
 <div class="blog-index">
   <header class="page-header blog-index-header">
-    <h1 id="taxonomy-title">{% if is_series %}Series{% else %}Tags{% endif %}</h1>
-    <p class="page-description">{% if is_series %}Multi-part deep dives, newest first.{% else %}Every topic on the blog.{% endif %}</p>
+    <h1 id="taxonomy-title">{% if is_series %}{{ taxonomies_ui.series | default(value="Series") }}{% else %}Tags{% endif %}</h1>
+    <p class="page-description">{% if is_series %}{{ ui.site_series_intro | default(value="Multi-part deep dives, newest first.") }}{% else %}Every topic on the blog.{% endif %}</p>
   </header>
   {% if is_series %}
   <section class="blog-grid" aria-labelledby="taxonomy-title">
@@ -25,13 +25,13 @@
     <article class="blog-card">
       <div class="blog-card-body">
         <div class="site-card-head">
-          <p class="site-eyebrow">{{ parts | length }} parts · {{ from }}{% if to != from %} – {{ to }}{% endif %}</p>
+          <p class="site-eyebrow">{{ parts | length }} {{ ui.site_parts | default(value="parts") }} · {{ from }}{% if to != from %} – {{ to }}{% endif %}</p>
           {% set motif_series = term.name %}{% include "partials/motif.html" %}
         </div>
         <h2 class="blog-card-title"><a class="blog-card-link" href="{{ term.permalink | safe }}">{{ term.name }}</a></h2>
-        {% set summary = config.extra.series_summaries[term.name] | default(value="") %}
+        {% set summary = config.extra.series_summaries[term.name] | default(value="") %}{% if ui.site_series_summaries is defined %}{% set summary = ui.site_series_summaries[term.name] | default(value=summary) %}{% endif %}
         {% if summary %}<p class="post-list-description">{{ summary }}</p>{% endif %}
-        <p class="site-eyebrow">Starts with “{{ first.title }}”</p>
+        <p class="site-eyebrow">{{ ui.site_starts_with | default(value="Starts with") }} “{{ first.title }}”</p>
       </div>
     </article>
     {% endfor %}

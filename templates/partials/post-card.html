@@ -9,7 +9,7 @@
     <div class="site-card-head">
       <div class="site-card-head-text">
         {% if featured_post %}<p class="site-eyebrow">Latest</p>{% endif %}
-        {% if card_part %}<p class="site-eyebrow">Part {{ card_part }}</p>{% endif %}
+        {% if card_part %}<p class="site-eyebrow">{{ ui.site_card_part | default(value="Part") }} {{ card_part }}</p>{% endif %}
         {% set compact_post_meta = true %}
         {% include "partials/post-meta.html" %}
       </div>
@@ -19,11 +19,13 @@
       <a class="blog-card-link" href="{{ page.permalink }}">{{ page.title }}</a>
     </h2>
     {% include "partials/devlab/post-description.html" %}
-    {% set card_tags = page.taxonomies.tags | default(value=[]) %}
+    {% set tag_page = page %}
+    {% if lang != config.default_language %}{% set tag_page = get_page(path=page.relative_path | replace(from="." ~ lang ~ ".md", to=".md"), lang=config.default_language) %}{% endif %}
+    {% set card_tags = tag_page.taxonomies.tags | default(value=[]) %}
     {% if card_tags %}
     <ul class="post-tags site-card-tags" aria-label="{{ ui.post_tags }}" role="list">
       {% for tag in card_tags %}{% if loop.index <= 3 %}
-      <li><a href="{{ get_taxonomy_url(kind='tags', term=tag, lang=lang) | escape_html | safe }}" rel="tag">{{ tag }}</a></li>
+      <li><a href="{{ get_taxonomy_url(kind='tags', term=tag, lang=config.default_language) | escape_html | safe }}" rel="tag">{{ tag }}</a></li>
       {% endif %}{% endfor %}
     </ul>
     {% endif %}

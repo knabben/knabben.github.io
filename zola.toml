@@ -19,12 +19,13 @@ taxonomies = [
 
 # Portuguese versions of posts: index.pt-br.md beside index.md, served under
 # /pt-br/. Interface text is in data/i18n/pt-br.toml. The Portuguese post takes
-# its tags and series from the English one, so it declares none.
+# its tags from the English one and declares only its series.
 [languages.pt-br]
 title = "Hydrated"
 description = "Artigos sobre redes no Kubernetes, containers OCI, service mesh, sistemas distribuídos e IA."
 generate_feeds = false
 build_search_index = false
+taxonomies = [{ name = "series", feed = false }]
 
 [search]
 include_title = true

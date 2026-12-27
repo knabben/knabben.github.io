@@ -58,6 +58,16 @@ site_previous_part = "Anterior: parte"
 site_next_part = "Próxima: parte"
 site_series_end = "Fim da série"
 site_all_parts = "Todas as {count} partes de {series}"
+site_series_count = "{count} partes, da mais nova para a mais antiga"
+site_series_start = "Comece pela parte 1"
+site_series_intro = "Séries em várias partes, traduzidas para o português."
+site_parts = "partes"
+site_starts_with = "Começa com"
+site_card_part = "Parte"
+
+# Shown on the /pt-br/series/ cards; the English ones are in zola.toml.
+[site_series_summaries]
+"Kubernetes Under the Hood" = "Como o Kubernetes funciona de verdade: runtimes, segurança de Pods, API server, Cluster API, identidade e observabilidade."
 
 [taxonomies]
 tags = "Tags"

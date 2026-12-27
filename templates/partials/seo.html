@@ -125,11 +125,17 @@
 
 <meta name="theme-color" content="#09090b">
 
-{#- Site: posts only; the pt-br home and blog sections just redirect. -#}
+{#- Site: posts and series only; the pt-br home and blog sections just redirect. -#}
 {% if page is defined and page.translations | length > 1 %}
 {% for translation in page.translations %}
 {% set translation_lang = translation.lang %}
 {% if not translation_lang %}{% set translation_lang = config.default_language %}{% endif %}
 <link rel="alternate" hreflang="{{ translation_lang }}" href="{{ translation.permalink }}">
 {% endfor %}
+{% elif term is defined and taxonomy.name == "series" %}
+{% if get_taxonomy_term(kind="series", term=term.name, lang="pt-br", required=false) %}
+{% for code in [config.default_language, "pt-br"] %}{% set version = get_taxonomy_term(kind="series", term=term.name, lang=code) %}
+<link rel="alternate" hreflang="{{ code }}" href="{{ version.permalink }}">
+{% endfor %}
+{% endif %}
 {% endif %}

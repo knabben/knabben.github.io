@@ -3,7 +3,8 @@ title = "Quando clusters quebram: recuperando um cluster de gerenciamento do Clu
 description = "Por que os certificados do cluster de gerenciamento são o estado crítico, e como restaurá-los com o Velero."
 date = 2026-07-02
 
-# Tags and series come from the English version, index.md.
+[taxonomies]
+series = ["Kubernetes Under the Hood"]   # tags come from the English version, index.md
 +++
 
 O Cluster API gerencia o ciclo de vida dos seus clusters a partir de um cluster de gerenciamento, e esse cluster pode falhar como qualquer outro. Este post acompanha a minha palestra "When Clusters Break". Ele explica por que sistemas distribuídos falham, quais partes do cluster de gerenciamento você não pode perder, como recuperá-las com o Velero, e apresenta um servidor MCP que confere os backups em relação às metas de RPO. Tudo roda localmente com o provider Docker, e cada passo é um script no repositório [knabben/velero-mcp](https://github.com/knabben/velero-mcp).
