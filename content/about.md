@@ -87,7 +87,7 @@ items = [
     { name = "Video", url = "https://www.youtube.com/watch?v=8hx0vJwoICo" },
     { name = "Post", url = "/blog/kubernetes-ci-signal-and-signalhound/" },
   ] },
-  { label = "2024", title = "Mitigating CVEs in Go applications in production", role = "GopherCon Brasil, with Juliana Gaioso, in Portuguese", links = [
+  { label = "2024", title = "Mitigating CVEs in Go applications in production", role = "GopherCon Brasil, in Portuguese", links = [
     { name = "Video", url = "https://www.youtube.com/watch?v=dFfnVehb5TQ" },
   ] },
   { label = "2024", title = "ChatLoopBackOff: Score", role = "CNCF livestream, as host", links = [
@@ -109,7 +109,7 @@ items = [
   { label = "2023", title = "How does Istio Ambient Mesh work?", role = "Solo.io livestream, as guest", links = [
     { name = "Video", url = "https://www.youtube.com/watch?v=tMPn0z3SMAo" },
   ] },
-  { label = "2022", title = "The Windows Operational Readiness Specification", role = "KubeCon North America, Detroit, with Xinqi Li", links = [
+  { label = "2022", title = "The Windows Operational Readiness Specification", role = "KubeCon North America, Detroit", links = [
     { name = "Video", url = "https://www.youtube.com/watch?v=V3Us2IYjq8k" },
   ] },
 ]
