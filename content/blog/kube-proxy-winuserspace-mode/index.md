@@ -180,7 +180,7 @@ These two flows allow kube-proxy to work on Windows and live up to its proxy nam
 
 ## References
 
-\[1\] [https://kubernetes.io/docs/concepts/overview/components/#kube-proxy](https://kubernetes.io/docs/concepts/overview/components/#kube-proxy)
+\[1\] [https://kubernetes.io/docs/concepts/architecture/#kube-proxy](https://kubernetes.io/docs/concepts/architecture/#kube-proxy)
 
 \[2\] [https://docs.microsoft.com/en-us/virtualization/windowscontainers/manage-containers/hyperv-container](https://docs.microsoft.com/en-us/virtualization/windowscontainers/manage-containers/hyperv-container)
 

@@ -284,7 +284,7 @@ func main() {
 }
 ```
 
-Full code examples can be found in [this repo](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc/grpc).
+Full code examples can be found in [this repo](https://github.com/knabben/tutorial-istio-sec/tree/main/1-grpc/grpcbin).
 
 ## Conclusion
 

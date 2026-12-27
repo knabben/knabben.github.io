@@ -237,7 +237,7 @@ There are more metrics than in this sample. Let’s focus on the CPU for now:
 
 The primary problem is that the Container Runtime Interface (CRI) doesn’t offer enough data to cover the specifications of both endpoints. This leads to confusion when cAdvisor and CRI content is merged during the request, resulting in inconsistent metrics due to the different origins. The problem can escalate across operating systems with different code paths.
 
-A new KEP (Kubernetes Enhancement Proposal) was created to [replace the cAdvisor](https://github.com/kubernetes/enhancements/blob/master/keps/sig-node/2371-cri-pod-container-stats/README.md#summary-pod-stats-object) metrics path and exclusively use the CRI (Container Runtime Interface) path. As part of this, the `PodSandboxStats` stub was created. This feature, which relies only on CRI, is currently in beta. You can test it by enabling the `PodAndContainerStatsFromCRI` feature gate.
+A new KEP (Kubernetes Enhancement Proposal) was created to [replace the cAdvisor](https://github.com/kubernetes/enhancements/blob/master/keps/sig-node/2371-cri-pod-container-stats/README.md#stats-summary-api) metrics path and exclusively use the CRI (Container Runtime Interface) path. As part of this, the `PodSandboxStats` stub was created. This feature, which relies only on CRI, is currently in beta. You can test it by enabling the `PodAndContainerStatsFromCRI` feature gate.
 
 When accessing the `/stats/summary` endpoint with the feature gate disabled, a request is made directly to the `listPodStatsPartiallyFromCRI` kubelet function.
 
@@ -381,7 +381,7 @@ containerd$ swdt kubernetes
 
 Another way to retrieve this information is directly from containerd, using `crictl stats -o json`, which confirms that the bug is not in the kubelet. If you are curious enough (or still reading), take a look at `stats[].cpu.usageNanoCores` on version 1.6 and note that the value is `null`. Yes, the runtime does not return this value on this containerd branch, while version 1.7 returns an integer (although not always accurate, as mentioned).
 
-If we dive into `container_stats_list.go` on containerd 1.6, we find the stub response code for `(c *criService) ListContainerStats`. Microsoft provides the stats from runhcs, and returns only `UsageCoreNanoSeconds: &runtime.UInt64Value{Value: wstats.Processor.TotalRuntimeNS}`; you can see the code [here](https://github.com/Microsoft/hcsshim/cmd/containerd-shim-runhcs-v1/stats). This returns `nil` in the `ListContainerStatsResponse` for the `usageCoreNano` field.
+If we dive into `container_stats_list.go` on containerd 1.6, we find the stub response code for `(c *criService) ListContainerStats`. Microsoft provides the stats from runhcs, and returns only `UsageCoreNanoSeconds: &runtime.UInt64Value{Value: wstats.Processor.TotalRuntimeNS}`; you can see the code [here](https://github.com/microsoft/hcsshim/tree/main/cmd/containerd-shim-runhcs-v1/stats). This returns `nil` in the `ListContainerStatsResponse` for the `usageCoreNano` field.
 
 Some progress has been made in isolating the issue.
 
@@ -447,4 +447,4 @@ The issue is [open](https://github.com/containerd/containerd/issues/9531), and s
 
 ## Contribute
 
-Now that you have all the tools to start hacking on Kubernetes, are you interested in helping out with engaging challenges like this? Join the **#sig-windows** channel on the **[Kubernetes Slack](https://communityinviter.com/apps/kubernetes/community)** workspace and say hello!
+Now that you have all the tools to start hacking on Kubernetes, are you interested in helping out with engaging challenges like this? Join the **#sig-windows** channel on the **[Kubernetes Slack](https://slack.k8s.io)** workspace and say hello!

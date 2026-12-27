@@ -19,7 +19,7 @@ According to the official [documentation](https://capz.sigs.k8s.io/), Cluster AP
 
 This cluster was generated using `make create-workload-cluster` from the CAPZ repository.
 
-The diagram describes the [CRDs](https://cluster-api.sigs.k8s.io/developer/crd-relationships.html) and the objects created for this workload cluster inside Azure.
+The diagram describes the [CRDs](https://cluster-api.sigs.k8s.io/reference/api/crd-relationships) and the objects created for this workload cluster inside Azure.
 
 {{ <site.figure src="images/capz.png" alt="Diagram of the Cluster API and Azure objects and the references between them" caption="How the Cluster API and Azure objects of the target cluster relate" light={true} /> }}
 
@@ -43,7 +43,7 @@ Looking at the vNET and the subnets created in it:
 
 {{ <site.figure src="images/resource2.png" alt="Azure portal showing the virtual network topology" caption="Topology of the virtual network and its two subnets" light={true} /> }}
 
-As described in the [CAPZ docs](https://capz.sigs.k8s.io/topics/custom-vnet.html#pre-existing-vnet-and-subnets), when providing a vnet, you also need to provide the two subnets that should be used for control planes and nodes.
+As described in the [CAPZ docs](https://capz.sigs.k8s.io/self-managed/custom-vnet#pre-existing-vnet-and-subnets), when providing a vnet, you also need to provide the two subnets that should be used for control planes and nodes.
 
 By default, the control plane (apiserver) is accessible externally through a public IP load balancer. It takes a few tweaks to make it private!
 

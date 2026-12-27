@@ -80,6 +80,10 @@ items = [
 eyebrow = "Speaking"
 title = "Talks"
 items = [
+  { label = "2026", title = "Cluster API in production: surviving critical environments", role = "KCD São Paulo, in Portuguese", links = [
+    { name = "Video", url = "https://www.youtube.com/watch?v=m3tL4RDJE_I" },
+    { name = "Post", url = "/blog/when-clusters-break-velero/" },
+  ] },
   { label = "2026", title = "Supervised development of Kubernetes controllers", role = "GopherCon LATAM, in Portuguese", links = [
     { name = "Post", url = "/blog/supervised-kubernetes-controller-development/" },
   ] },

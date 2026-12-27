@@ -81,7 +81,7 @@ sequenceDiagram
 
 ## go-spiffe
 
-All the code is in [Tutorial SPIFFE](https://github.com/knabben/tutorial-istio-sec/tree/main/2-spiffe). If you are interested in installing Kind and giving the specs a try, you need to install [the server](https://github.com/spiffe/spire-tutorials/tree/main/k8s/quickstart) and agent pods first.
+All the code is in [Tutorial SPIFFE](https://github.com/knabben/tutorial-istio-sec/tree/main/2-spire). If you are interested in installing Kind and giving the specs a try, you need to install [the server](https://github.com/spiffe/spire-tutorials/tree/main/k8s/quickstart) and agent pods first.
 
 For this example, 2 ServiceAccounts were created, one for the `client` and the other for the `server`. This allows us to create a different SPIFFE ID for each, in the format `spiffe://opssec.in/ns/spire/sa/default/client||server`.
 

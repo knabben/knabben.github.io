@@ -58,7 +58,7 @@ WORKDIR /inetpub/wwwroot
 COPY --from=build /app/aspnetapp/. ./
 ```
 
-The first thing to notice is that you need a Windows machine with Docker to build the image for the windows/amd64 architecture. I could not build these images using [buildx](https://fossies.org/linux/kubernetes/test/images/README.md#windows-test-images-considerations), but there’s probably a way. Expose the service, and port 8000:80 will be available for requests.
+The first thing to notice is that you need a Windows machine with Docker to build the image for the windows/amd64 architecture. I could not build these images using [buildx](https://github.com/kubernetes/kubernetes/blob/master/test/images/README.md#windows-test-images-considerations), but there’s probably a way. Expose the service, and port 8000:80 will be available for requests.
 
 ```yaml
 apiVersion: apps/v1

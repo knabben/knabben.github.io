@@ -153,7 +153,7 @@ To ensure proper routing between both hosts, the last remaining question is:
 
 ### Connectivity tests and debugging
 
-Looking at [New-HnsNetwork](https://github.com/microsoft/SDN/blob/master/Kubernetes/windows/hns.psm1#L148), a parameter called `AdapterName` exists. Further analysis showed that Calico uses this function to [bring up the overlay interface](https://github.com/projectcalico/node/blob/master/windows-packaging/CalicoWindows/node/node-service.ps1#L91). It was a matter of passing `-AdapterName` as a parameter, like:
+Looking at [New-HnsNetwork](https://github.com/microsoft/SDN/blob/master/Kubernetes/windows/hns.psm1#L148), a parameter called `AdapterName` exists. Further analysis showed that Calico uses this function to [bring up the overlay interface](https://github.com/projectcalico/calico/blob/v3.22.0/node/windows-packaging/CalicoWindows/node/node-service.ps1#L91). It was a matter of passing `-AdapterName` as a parameter, like:
 
 ```powershell
 if ($env:CALICO_NETWORKING_BACKEND -EQ "vxlan") {
@@ -332,7 +332,7 @@ Are you interested in helping to improve the development environment? Here is a 
 
 ## References
 
-\[1\] [https://github.com/microsoft/Windows-Containers/projects/1](https://github.com/microsoft/Windows-Containers/projects/1)
+\[1\] [https://web.archive.org/web/20230326051510/https://github.com/microsoft/Windows-Containers/projects/1](https://web.archive.org/web/20230326051510/https://github.com/microsoft/Windows-Containers/projects/1)
 
 \[2\] [https://github.com/kubernetes/community/tree/master/sig-windows](https://github.com/kubernetes/community/tree/master/sig-windows)
 

@@ -127,7 +127,7 @@ The important thing to notice here is that the first chain, on NAT PREROUTING, m
 
 These rules are ensured by `syncProxyRules:871`, before each synchronization:
 
-[https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L953](https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L953)
+[https://github.com/kubernetes/kubernetes/blob/v1.21.1/pkg/proxy/iptables/proxier.go#L390](https://github.com/kubernetes/kubernetes/blob/v1.21.1/pkg/proxy/iptables/proxier.go#L390)
 
 ```go
 var iptablesJumpChains = []iptablesJumpChain{
@@ -200,7 +200,7 @@ Chain KUBE-SERVICES (2 references)
 
 These service rules for ClusterIP are created in this main loop:
 
-[https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1015](https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1015)
+[https://github.com/kubernetes/kubernetes/blob/v1.21.1/pkg/proxy/iptables/proxier.go#L1007](https://github.com/kubernetes/kubernetes/blob/v1.21.1/pkg/proxy/iptables/proxier.go#L1007)
 
 ```go
 	for svcName, svc := range proxier.serviceMap {
@@ -228,7 +228,7 @@ Chain KUBE-SVC-2CMXP7HKUVJN7L6M (1 references)
 
 This iteration inside the service loop creates the new chains for the final DNAT and the jump between them, as seen in the last rule:
 
-[https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1407](https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1407)
+[https://github.com/kubernetes/kubernetes/blob/v1.21.1/pkg/proxy/iptables/proxier.go#L1391](https://github.com/kubernetes/kubernetes/blob/v1.21.1/pkg/proxy/iptables/proxier.go#L1391)
 
 ```go
 // filling the endpoint chains from ready endpoints for this service.
@@ -267,7 +267,7 @@ pkts bytes target       prot opt in     out     source               destination
 
 For each service, the DNAT is made with the proper probability and service port endpoint translation:
 
-[https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1444](https://github.com/kubernetes/kubernetes/blob/master/pkg/proxy/iptables/proxier.go#L1444)
+[https://github.com/kubernetes/kubernetes/blob/v1.21.1/pkg/proxy/iptables/proxier.go#L1422](https://github.com/kubernetes/kubernetes/blob/v1.21.1/pkg/proxy/iptables/proxier.go#L1422)
 
 ```go
 // Handle traffic that loops back to the originator with SNAT.
@@ -294,4 +294,4 @@ utilproxy.WriteLine(proxier.natRules, args...)
 
 \[1\] [https://www.stackrox.com/post/2020/01/kubernetes-networking-demystified/](https://www.stackrox.com/post/2020/01/kubernetes-networking-demystified/)
 
-\[2\] [https://courses.academy.tigera.io/courses/course-v1](https://courses.academy.tigera.io/courses/course-v1)
+\[2\] [https://www.tigera.io/lp/courses-and-certifications/](https://www.tigera.io/lp/courses-and-certifications/)

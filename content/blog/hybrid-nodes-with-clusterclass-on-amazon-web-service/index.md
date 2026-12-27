@@ -141,7 +141,7 @@ Changes for Cluster "default/capa":
 
 #### Variables and patches
 
-When these specs are generated you can find a few variables in the cluster [here](https://cluster-api.sigs.k8s.io/tasks/experimental-features/cluster-class/write-clusterclass.html#clusterclass-with-patches). The variable can then be used in a patch to set a field on a template referenced in the ClusterClass. The selector specifies on which template the patch should be applied. jsonPatches specifies which JSON patches should be applied to that template.
+When these specs are generated you can find a few variables in the cluster [here](https://cluster-api.sigs.k8s.io/user/guide/configuration/cluster-class/write-clusterclass#clusterclass-with-patches). The variable can then be used in a patch to set a field on a template referenced in the ClusterClass. The selector specifies on which template the patch should be applied. jsonPatches specifies which JSON patches should be applied to that template.
 
 In this case we set the `spec.template.spec.region` field of the AWSClusterTemplate to the value of the variable `region`.
 
