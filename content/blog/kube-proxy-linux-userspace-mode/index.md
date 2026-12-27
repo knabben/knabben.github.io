@@ -11,6 +11,10 @@ series = ["Kube-proxy modes"]
 [extra]
 migrated_from = "https://knabben.github.io/old-site/2021/1127/"
 +++
+{% <devlab.callout type="info" title="Historical"> %}
+Kubernetes 1.26 removed this mode, in [a change I wrote](https://github.com/kubernetes/kubernetes/pull/112133).
+{% </devlab.callout> %}
+
 ## Introduction
 
 This post continues the deep dive into kube-proxy modes, with another approach to tackling the complexity of this kind of system. Loop diagrams are an interesting one, and we used them to analyze the information flow in the Windows userspace mode. Getting a holistic view of an entire mode and understanding how its parts are interconnected can be a hard task in distributed systems. This is true not only for systems running on different machines, but also for ones with parallel and concurrent mechanisms.

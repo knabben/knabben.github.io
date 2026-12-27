@@ -11,6 +11,10 @@ series = ["Kube-proxy modes"]
 [extra]
 migrated_from = "https://knabben.github.io/old-site/2021/1017/"
 +++
+{% <devlab.callout type="info" title="Historical"> %}
+Kubernetes 1.26 removed this mode, in [a change I wrote](https://github.com/kubernetes/kubernetes/pull/112133).
+{% </devlab.callout> %}
+
 ## Introduction
 
 This post introduces and details the Windows userspace mode of kube-proxy. The code walkthrough aims to clarify the event-based architecture of kube-proxy, and to show how this component watches and reacts to events on the Services and Endpoints API objects. The goal of this component is to proxy and load-balance the traffic sent to a bound IP/PORT pair across different backend services. Read more about kube-proxy in the official docs \[1\].
