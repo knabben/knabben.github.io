@@ -29,13 +29,13 @@ spec:
  …
 ```
 
-Another interesting field is the seLinuxOption, which sets the SELinux context to be applied to all containers. SELinux is an old (December 2000) mechanism that provides a flexible Mandatory Access Control architecture into significant kernel subsystems. In Kubernetes, the *SELinux* configuration in Pods limits privileges to the minimum needed for workloads to run, reducing the program's ability to harm the system. *Containerd* needs to have the enable\_selinux flag set to true.
+Another interesting field is the seLinuxOptions, which sets the SELinux context to be applied to all containers. SELinux is an old (December 2000) mechanism that provides a flexible Mandatory Access Control architecture into significant kernel subsystems. In Kubernetes, the *SELinux* configuration in Pods limits privileges to the minimum needed for workloads to run, reducing the program's ability to harm the system. *Containerd* needs to have the enable\_selinux flag set to true.
 
 In rough terms, the operating system abstracts the hardware interaction into an API layer, which is exposed to the programs and users and is known as system calls (syscalls). From a user-space program perspective, system calls are entry points used everywhere. Linux has around three hundred of them; besides system calls being hidden behind the higher-level programs (Go, Python) libraries and language runtimes, they are still the final point of interaction.
 
-To protect against undesired syscall requests from the container, Kubernetes supports the *seccomp* feature; it is another sandbox layer that can restrict calls from userspace to the kernel through the *spec.securityContext.seccompProfile* field. This way, it is possible to define the profile used by a particular pod. You can set a profile from the options as *localhost*, using a local file, *RuntimeDefault*, which uses the default container runtime *seccomp* profile and provides a robust set of security defaults while preserving all the functionalities of the workload; this option is enabled on kubelet using the *–seccomp-default* flag, or the last option for the field *Unconfined,* without the default *seccomp* profile.
+To protect against undesired syscall requests from the container, Kubernetes supports the *seccomp* feature; it is another sandbox layer that can restrict calls from userspace to the kernel through the *spec.securityContext.seccompProfile* field. This way, it is possible to define the profile used by a particular pod. You can set a profile from the options as *Localhost*, using a local file, *RuntimeDefault*, which uses the default container runtime *seccomp* profile and provides a robust set of security defaults while preserving all the functionalities of the workload; this option is enabled on kubelet using the `--seccomp-default` flag, or the last option for the field *Unconfined,* without the default *seccomp* profile.
 
-When performing permission checks, Linux implementations distinguish two categories of processes: privileged processes (effective user ID is 0) and unprivileged processes; the last ones are subject to permission checks. In Kernel v2.2., new system *capabilities* provide more precise and granular control over the privileges of individual processes; these capabilities are assigned to a process thread to add a particular capability for your container through the *securityContext.capabilities.add* list object. The Linux kernel has around 30 different capabilities. To allow the container to use Raw packages (ping, for example), set the capabilities as follows:
+When performing permission checks, Linux implementations distinguish two categories of processes: privileged processes (effective user ID is 0) and unprivileged processes; the last ones are subject to permission checks. In Kernel v2.2., new system *capabilities* provide more precise and granular control over the privileges of individual processes; these capabilities are assigned to a process thread to add a particular capability for your container through the *securityContext.capabilities.add* list object. The Linux kernel has around 30 different capabilities. To allow the container to use raw packets (ping, for example), set the capabilities as follows:
 
 ```yaml
 spec:
@@ -48,13 +48,13 @@ spec:
         add: ["NET_RAW"]
 ```
 
-The Kubernetes Security Profiles Operator (SPO) is a good starting point for managing these security systems. The project makes it easy for users to use SELinux, Seccomp, and AppAmor in Kubernetes clusters. In addition to the protection fields, a few others can increase the surface attack if misused. The following sections will analyze several methods to block these Pod specification changes by default mechanisms and decrease the attack surface.
+The Kubernetes Security Profiles Operator (SPO) is a good starting point for managing these security systems. The project makes it easy for users to use SELinux, Seccomp, and AppArmor in Kubernetes clusters. In addition to the protection fields, a few others can increase the attack surface if misused. The following sections will analyze several methods to block these Pod specification changes by default mechanisms and decrease the attack surface.
 
 ## Cluster Policies
 
 Organizations have information systems and data that need to be protected; one method of achieving this is by creating security policies and standards that clearly state the protection mechanisms on top of a specific target (assets). The creation of policies prevents adverse outcomes. When running a cluster, you can view Kubernetes policies as custom resources, allowing you to control the container runtime and user behavior through specific object configurations. It's possible to establish various levels of policies in areas such as network, runtime, and storage, but it's important to remember that Kubernetes does not have any default policies. Therefore, creating a plan and familiarizing yourself with the available tools and mechanisms that will allow you to build and secure your cluster effectively is crucial.
 
-Multi-level Security policy uses levels of clearance and access; users and processes are called *subjects,* and the sensitivity level is clarity. MLS has a hierarchical classification of data conforming to the *Bell-La Padula (BLP)* model from lowest as Unclassified (s0) to highest classified (s15); SELinux is a way to implement it, the level if formatted by the sensitivity (one of the levels already defined) separated by a “:” and followed by the category, this is an optional field defining an unordered and unrelated list of “compartments”:
+Multi-level Security policy uses levels of clearance and access; users and processes are called *subjects,* and the sensitivity level is clearance. MLS has a hierarchical classification of data conforming to the *Bell-La Padula (BLP)* model from lowest as Unclassified (s0) to highest classified (s15); SELinux is a way to implement it, the level is formatted by the sensitivity (one of the levels already defined) separated by a “:” and followed by the category, this is an optional field defining an unordered and unrelated list of “compartments”:
 
 ```yaml
 spec:
@@ -63,7 +63,7 @@ spec:
       level: "s0:c123,c456"
 ```
 
-Kubernetes, by default, allows different types of policy implementations using internal and external mechanisms. It’s possible to apply policies on a cluster using admission controllers. They run in the API Server, validating and mutating requests, and can act to apply policies. Another object is a powerful mechanism called ValidatingAdmissionPolicy, which allows configurable validation checks inside the API server using the Common Expression Language. The last form of policy application is through dynamic admissions controllers, which would enable flexible integration with external policy engines.
+Kubernetes, by default, allows different types of policy implementations using internal and external mechanisms. It’s possible to apply policies on a cluster using admission controllers. They run in the API Server, validating and mutating requests, and can act to apply policies. Another object is a powerful mechanism called ValidatingAdmissionPolicy, which allows configurable validation checks inside the API server using the Common Expression Language. The last form of policy application is through dynamic admission controllers, which would enable flexible integration with external policy engines.
 
 Before discussing a more complex example using OPA Gatekeeper later in this post, let’s first examine a built-in admission controller mechanism used for setting default policies on Kubernetes.
 
@@ -127,7 +127,7 @@ https://github.com/open-policy-agent/opa/releases/download/v0.64.1/opa_linux_amd
 $ sudo install opa_linux_amd64 /usr/local/bin/opa
 ```
 
-Use the *opa capabilities –current* command to fetch all language functionalities on a specific version and understand what’s available; for this demo, v0.64.1 is used. Another interesting command is the OPA read-eval-print Loop (REPL), which gives you an interactive console to debug the schema and data at runtime. The command is used in the *opa eval*; this example shows a group of users listed by their role in the company.
+Use the `opa capabilities --current` command to fetch all language functionalities on a specific version and understand what’s available; for this demo, v0.64.1 is used. Another interesting command is the OPA read-eval-print Loop (REPL), which gives you an interactive console to debug the schema and data at runtime. The command is used in the *opa eval*; this example shows a group of users listed by their role in the company.
 
 ```rego
 # test.rego

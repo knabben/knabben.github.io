@@ -12,9 +12,9 @@ Kubernetes has no User object. It trusts whoever can prove an identity through o
 
 ## Authentication
 
-Authentication is verifying a subject's identity (user, service, etc.) based on something you know, are, or have and can prove. Kubernetes clusters have two categories of subjects: human users who access the cluster typically via *kubectl*, Service Accounts used by machines, and Pods. One of the most challenging aspects of understanding Kubernetes authentication is that the project needs to provide a direct API to add a User object. Instead, users can present (when accessing any API-server resource) a certificate authenticated by the cluster *Certificate Authority*. Kubernetes reads the subject from the cert (*CN* field) and uses the RBAC system to analyze its permission aspects. The use of X.509 certificates, as stated in this scenario, is the most common authentication strategy.
+Authentication is verifying a subject's identity (user, service, etc.) based on something you know, are, or have and can prove. Kubernetes clusters have two categories of subjects: human users who access the cluster typically via *kubectl*, Service Accounts used by machines, and Pods. One of the most challenging aspects of understanding Kubernetes authentication is that the project does not provide a direct API to add a User object. Instead, users can present (when accessing any API-server resource) a certificate authenticated by the cluster *Certificate Authority*. Kubernetes reads the subject from the cert (*CN* field) and uses the RBAC system to analyze its permission aspects. The use of X.509 certificates, as stated in this scenario, is the most common authentication strategy.
 
-All Kubernetes requests to the API server are processed by a chain of filters registered in the *DefaultBuildHandlerChain()* from [k8s.io/apiserver/pkg/server/config.go](http://k8s.io/apiserver/pkg/server/config.go) Kubernetes source code, focusing the Authentication steps these are the following filters:
+All Kubernetes requests to the API server are processed by a chain of filters registered in the *DefaultBuildHandlerChain()* from [k8s.io/apiserver/pkg/server/config.go](https://github.com/kubernetes/apiserver/blob/master/pkg/server/config.go) Kubernetes source code, focusing the Authentication steps these are the following filters:
 
 ```go
 failedHandler = genericapifilters.WithFailedAuthenticationAudit(failedHandler, c.AuditBackend, c.AuditPolicyChecker)
@@ -35,7 +35,7 @@ In the following subsections, we will examine these authentication alternatives,
 
 ### X.509 Client Certificates
 
-To enable this option, you need to pass the file path of the client CA certificate as an argument to the API server configuration. The correct syntax for passing this file is *"--client-ca-file=/etc/kubernetes/pki/ca.crt"*. Usually, this can be found and changed in the control plane machine; the setting comes with a generated CA file in installations using *kubeadm*. The X.509 client certificate uses a well-known certificate format, allowing the API server to detect and validate the user's identity through a chain of trust; if a client certificate is presented and verified, the subject's common name (CN field) is used as the user name for the request. It is necessary to create a Certificate Signature Request (CSR) and have it accepted with manual validation by the cluster operator. From Kubernetes v1.22 the field *spec.signerName,* is required; in the example, *kubernetes.io/kube-apiserver-client*, signs a certificate honored as a client by the API Server. The example shows how the user *alice* is requesting a certificate signing from the cluster admin:
+To enable this option, you need to pass the file path of the client CA certificate as an argument to the API server configuration. The correct syntax for passing this file is *"--client-ca-file=/etc/kubernetes/pki/ca.crt"*. Usually, this can be found and changed in the control plane machine; the setting comes with a generated CA file in installations using *kubeadm*. The X.509 client certificate uses a well-known certificate format, allowing the API server to detect and validate the user's identity through a chain of trust; if a client certificate is presented and verified, the subject's common name (CN field) is used as the user name for the request. It is necessary to create a Certificate Signing Request (CSR) and have it accepted with manual validation by the cluster operator. From Kubernetes v1.22 the field *spec.signerName,* is required; in the example, *kubernetes.io/kube-apiserver-client*, signs a certificate honored as a client by the API Server. The example shows how the user *alice* is requesting a certificate signing from the cluster admin:
 
 ```bash
 # Generate a 2048 bit private key
@@ -68,7 +68,7 @@ $ kubectl config set-context alice --cluster=<cluster> --user=alice
 $ kubectl config use-context alice
 ```
 
-As observed in the steps below, adding and managing multiple users and groups is arduous. Let's examine another more accessible option for a centralized idP with OIDC tokens.
+As observed in the steps below, adding and managing multiple users and groups is arduous. Let's examine another more accessible option for a centralized IdP with OIDC tokens.
 
 ### OpenID Connect Tokens
 
@@ -149,7 +149,7 @@ A claim is an attribute assertion made by someone who asserts a particular perso
 }
 ```
 
-Kubernetes lacks built-in OpenID Identity Providers. Therefore, it’s possible to integrate external and public OIDC Identity Providers or use your idP in air-gapped environments. This setup works fine most of the time, but what happens if you need to connect to multiple idPs or want to reuse the configured idP schema in another Kubernetes cluster?
+Kubernetes lacks built-in OpenID Identity Providers. Therefore, it’s possible to integrate external and public OIDC Identity Providers or use your IdP in air-gapped environments. This setup works fine most of the time, but what happens if you need to connect to multiple IdPs or want to reuse the configured IdP schema in another Kubernetes cluster?
 
 ## Federated authenticated clusters
 
@@ -162,7 +162,7 @@ The system implementing these concepts needs the following:
 - Management of privileged services with proper policies and workflows
 - A subsystem for auditing
 
-Another important concept for modern IdM systems is the single sign-on capability. This centralized access control method allows a subject to be authenticated only once in the system and reuse the same access multiple times across the project. This brings us to Federated authentication; at this point, the user is not only signed with SSO but has access to other organizations' resources under the same federated domain. Being the federation defined in X.1250 as “an association compromising any number of service providers and identity providers.”
+Another important concept for modern IdM systems is the single sign-on capability. This centralized access control method allows a subject to be authenticated only once in the system and reuse the same access multiple times across the project. This brings us to Federated authentication; at this point, the user is not only signed with SSO but has access to other organizations' resources under the same federated domain. Being the federation defined in X.1250 as “an association comprising any number of service providers and identity providers.”
 
 The Pinniped project is a powerful solution for federated authentication and identity recognition across Kubernetes clusters and even allows multiple identity providers to be sources. It is a crucial functionality because Kubernetes only supports a single identity provider in its configuration options; by acting as an OIDC aggregator, Pinniped offers unparalleled flexibility and control over authentication in Kubernetes. With Pinniped, it is possible to configure a Federated domain on an on-premise setup using Active Directory, effectively emulating sites in different locations. The following sections will deep dive into the setup of such a scenario.
 
@@ -245,13 +245,13 @@ User expiration is only allowed via Active Directory, and external client logout
 
 ### User authentication with Pinniped
 
-At this point, the Active Directory is running, and to glue it on Kubernetes requires a 3rd party project. As can be seen, Kubernetes does not offer a built-in iDP. Pinniped is a VMware project that allows users to access multiple clusters from a centralized controller; it is composed mainly of three components:
+At this point, the Active Directory is running, and to glue it on Kubernetes requires a 3rd party project. As can be seen, Kubernetes does not offer a built-in IdP. Pinniped is a VMware project that allows users to access multiple clusters from a centralized controller; it is composed mainly of three components:
 
-1.  Pinniped Supervisor is an OIDC server that allows users to authenticate with external IDPs (in this example, Active Directory). Based on the user information from the iDP, it issues its federation ID token to be passed to other clusters.
+1.  Pinniped Supervisor is an OIDC server that allows users to authenticate with external IdPs (in this example, Active Directory). Based on the user information from the IdP, it issues its federation ID token to be passed to other clusters.
 
 2.  Pinniped Concierge is a credential exchange API that takes a credential from an identity source (Pinniped Supervisor) as input and authenticates the user via that credential.
 
-3.  Pinniped is a command line tool for managing credentials and *kubeconfig*; this is a replacement for the oidc-login plugin)
+3.  Pinniped is a command line tool for managing credentials and *kubeconfig*; this is a replacement for the oidc-login plugin.
 
 In the following diagram, it is possible to perceive users will authenticate with the Supervisor's help in the Active Directory and confirm their identity; this process will issue internal tokens shared with the Concierge component via the OIDC, as we are going to see in the configurations the Concierge has the Supervisor as the OIDC issuer.
 
@@ -287,7 +287,7 @@ $ kapp deploy --app pinniped-supervisor --file \
 
 Having both components running in the CAPV cluster, configure the Supervisor as an OIDC issuer; this requires a Load Balancer (with TLS) or an Ingress. When using a self-signed certificate in the Supervisor, it is necessary to save the root CA.
 
-The external load balancer is used as a DNS register *issuer.corp.beer*, which will be the CN of the certificate and the subjectAltName via the addtext parameter of the OpenSSL command. Next, create the secret used by the Supervisor.
+The external load balancer is used as a DNS register *issuer.corp.beer*, which will be the CN of the certificate and the subjectAltName via the addext parameter of the OpenSSL command. Next, create the secret used by the Supervisor.
 
 ```bash
 $ openssl req -x509 -newkey rsa:4096 -sha256 -days 365 \
@@ -299,7 +299,7 @@ $ kubectl create secret -n pinniped-supervisor \
  tls credentials --key server.key --cert server.crt
 ```
 
-The certificate is used under the FederationDomain object to access a set of clusters for users under specific identity providers. Users can authenticate into clusters by trusting the FederationDomain, which provides authentication isolation and segmentation. A unique issuer string can maintain multiple Federation Domains in a single Supervisor, and transformation pipelines and policies can be applied to these cases. When configuring the first FederationDomain, there will only be idP, the Active Directory one.
+The certificate is used under the FederationDomain object to access a set of clusters for users under specific identity providers. Users can authenticate into clusters by trusting the FederationDomain, which provides authentication isolation and segmentation. A unique issuer string can maintain multiple Federation Domains in a single Supervisor, and transformation pipelines and policies can be applied to these cases. When configuring the first FederationDomain, there will only be one IdP, the Active Directory one.
 
 ```yaml
 apiVersion: config.supervisor.pinniped.dev/v1alpha1
@@ -350,7 +350,7 @@ spec:
     base: OU=Users,OU=Developers,DC=corp,DC=beer
 ```
 
-The bind configuration is made using the secret credentials from the fields. The Active Directory node holds the *windows.corp.beer* hostname; only TLS and SLDAP are available. *tls.certificateAuthorityData* holds the Root CA extracted from the Windows AD before, paste the file and encode with ***cat server.crt | base64 -w0*****.** The last field is userSearch, where we define the username as the givenName CN attribute and the base DN as only the Users under the Developers Organization Unit. It’s possible to create much more complex queries using the *filters* field. After applying the objects, we have a running OIDC server backed by an Active Directory idP. The missing piece of this puzzle is to use Concierge on a new cluster (or even the one with the Supervisor if necessary) to run the authentication.
+The bind configuration is made using the secret credentials from the fields. The Active Directory node holds the *windows.corp.beer* hostname; only TLS and LDAPS are available. *tls.certificateAuthorityData* holds the Root CA extracted from the Windows AD before, paste the file and encode with `cat server.crt | base64 -w0`. The last field is userSearch, where we define the username as the givenName attribute and the base DN as only the Users under the Developers Organization Unit. It’s possible to create much more complex queries using the *filters* field. After applying the objects, we have a running OIDC server backed by an Active Directory IdP. The missing piece of this puzzle is to use Concierge on a new cluster (or even the one with the Supervisor if necessary) to run the authentication.
 
 Let’s say the Supervisor is installed in the CAPI management cluster, and users will authenticate under the Workload Cluster; it’s required to install only the Concierge piece in the workload cluster, apply the following *JWTAuthenticator,*  and make sure the audience is unique for each cluster.
 
@@ -380,13 +380,13 @@ To force a client-side log-out, clean up the `${HOME}/.config/pinniped` folder.
 
 ## Authorization
 
-The other important aspect of securing identity is authorizing the user to access specific resources. This is something internally for Kubernetes. The idP, in this case, will provide only the authentication aspects. In this section, we are covering only the Kubernetes authorization in terms of existing APIs and resources. External policy engines are covered in the [Pod security post](@/blog/pod-security-and-policy-engines/index.md).
+The other important aspect of securing identity is authorizing the user to access specific resources. This is something internal to Kubernetes. The IdP, in this case, will provide only the authentication aspects. In this section, we are covering only the Kubernetes authorization in terms of existing APIs and resources. External policy engines are covered in the [Pod security post](@/blog/pod-security-and-policy-engines/index.md).
 
 On Kubernetes, the API evaluates all the request attributes on a set of pre-defined authorization objects, allowing or denying the request; as observed in the previous examples, Bob does not have access to List Pods in the current namespace. How can we give him this permission?
 
 ### RBAC Permissions
 
-Role base access Permissions exist as a built-in mechanism of Kubernetes,  and are defined as a group of objects as follows:
+Role-Based Access Control (RBAC) permissions exist as a built-in mechanism of Kubernetes,  and are defined as a group of objects as follows:
 
 - A Role sets permissions within a specific namespace, and its namespace must be specified.
 - ClusterRole is a non-namespaced resource with broader actions. These differences should be considered when using either.
@@ -410,7 +410,7 @@ $ kubectl auth can-i get pods --as Bob
 yes
 ```
 
-These subjects can be users, groups, or service accounts. Additionally, each role can hold one or more subjects; the Roles are set by HTTP Verbs (POST, GET, PATCH, etc). This is based on the action the user is trying to achieve. In our example, we allow GET (get for individual resources, list for collections of objects) and the resource pods in the default namespace.
+These subjects can be users, groups, or service accounts. Additionally, each binding can hold one or more subjects; the Roles are set by HTTP Verbs (POST, GET, PATCH, etc). This is based on the action the user is trying to achieve. In our example, we allow GET (get for individual resources, list for collections of objects) and the resource pods in the default namespace.
 
 ## Auditing
 
@@ -484,7 +484,7 @@ And GET the audit event of the user trying to fetch a not allowed resource, in t
 
 Unfortunately, failures to authenticate users are more complicated using this mechanism since there’s no concept of a user, and logs related to requests exist under the resource with an already identified user. This means the layer must exist on Pinniped. The proposal has already accepted *1141 Audit Logging* but has not yet been implemented in this version.
 
-One way to log in is to enable the DEBUG level and offload the logs from the server, and offloading logs is covered in the observability post in this series. It will present a failure log like:
+One way to log these failures is to enable the DEBUG level and offload the logs from the server, and offloading logs is covered in the observability post in this series. It will present a failure log like:
 
 ```json
 {
@@ -501,7 +501,7 @@ One way to log in is to enable the DEBUG level and offload the logs from the ser
 
 ### Windows Events
 
-All events (including user login failures and successes) can be followed on the Windows side and in the Active Directory in *Event Views -\> Windows Logs -\> Security*. Audit Failures have Event ID 4625. The Further Reading section contains necessary resources worth reading if you manage Active Directory in production.
+All events (including user login failures and successes) can be followed on the Windows side and in the Active Directory in *Event Viewer -\> Windows Logs -\> Security*. Audit Failures have Event ID 4625.
 
 {{ <site.figure src="images/windows-events.png" alt="Windows Event Viewer showing a failed logon, event 4625, for the user bob in the CORP domain" /> }}
 

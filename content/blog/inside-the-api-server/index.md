@@ -110,7 +110,7 @@ Another concept in the following sections is the Group Version Kind (GVK). The t
 Let's look at a few examples of GVRs:
 
 - Kubernetes defined the ConfigMap resource in the API group on *v1* version in the following HTTP path: */api/v1/namespaces/default/configmaps*.
-- New resources are under /apis/\<group\>/\<version\>/\<resource-name-plural\> like the Deployment resource, in the Apps group and v1 version: /*apis/apps/v1/namespaces/default/deployments.*
+- New resources are under /apis/\<group\>/\<version\>/\<resource-name-plural\> like the Deployment resource, in the Apps group and v1 version: */apis/apps/v1/namespaces/default/deployments.*
 
 ### Documentation
 
@@ -125,7 +125,7 @@ replicasets           rs           apps/v1      true         ReplicaSet
 statefulsets          sts          apps/v1      true         StatefulSet
 ```
 
-Second is the *explain* subcommand*.* It allows us to get details about a specific resource:
+Second is the *explain* subcommand. It allows us to get details about a specific resource:
 
 ```bash
 $ kubectl explain deployment.spec
@@ -145,7 +145,7 @@ There are two Kubernetes mechanisms for publishing these API specifications. Bot
 
 `kubernetes/kubernetes/api/openapi-spec/swagger.json`
 
-The Swagger.json file in this version has 3.1 MB and 82k lines of JSON. The specification can be found under any API Server on /openapi/\[v2-v3\] endpoint. A final version of the rendered API for easy access is available on the official website (https://kubernetes.io/docs/reference/kubernetes-api/). The categories defined here are not mirrored on Kubernetes and are only a matter of visual organization. Fetching all the operations and HTTP status related to an object with the actual specification is possible.
+The swagger.json file in this version has 3.1 MB and 82k lines of JSON. The specification can be found under any API Server on /openapi/\[v2-v3\] endpoint. A final version of the rendered API for easy access is available on the official website (https://kubernetes.io/docs/reference/kubernetes-api/). The categories defined here are not mirrored on Kubernetes and are only a matter of visual organization. Fetching all the operations and HTTP status related to an object with the actual specification is possible.
 
 The Discovery API has a list of all GVR supported, easing the way to learn and discover the APIs for later usage. This new summarization uses the *APIGroupDiscoveryList* struct and is used in the *api-resources* subcommand. A regular request is called unaggregated discovery, and the APIs are published at all levels, like the aggregate method. Aggregated APIs can be accessed by passing the HTTP *Accept* header in the request:
 
@@ -169,9 +169,9 @@ The APIServerHandler struct holds the different *http.Handlers* used by the API 
 
 HTTP request multiplexer (MUX) is a router that matches the URL for each request against a list of registered regex patterns and calls the handler for that path matching the URL requested. The mux library used since the beginning of the API Server is from the *emicklei/go-restful*. The default API group handlers are started on each release throughout the API Server's bootstrap.
 
-Admission controllers are special controllers built into the request's path to limit the operations in an object they used for validation or mutation. Cluster operators can enable or turn off these admissions controllers via the flag *–\[enable|disable\]-admission-plugins*. You should check the release documentation to understand the default plugins in the API Server. Here are a few examples: *NamespaceExist* checks the existence of the namespace for a resource operation, rejecting the request if the namespace does not exist. TaintNodesByCondition taint newly created nodes as NotReady and NoSchedule to avoid pods arriving on nodes starting.
+Admission controllers are special controllers built into the request's path to limit the operations in an object they used for validation or mutation. Cluster operators can enable or turn off these admission controllers via the flag `--[enable|disable]-admission-plugins`. You should check the release documentation to understand the default plugins in the API Server. Here are a few examples: *NamespaceExists* checks the existence of the namespace for a resource operation, rejecting the request if the namespace does not exist. TaintNodesByCondition taint newly created nodes as NotReady and NoSchedule to avoid pods arriving on nodes starting.
 
-The request uses the handle bound to the endpoint and defines the logic for the resource. This is done via a mechanism called Strategy after the GVR is registered. The object extracted from the request implements the REST CRUD interfaces, applying the object's default, conversion, and required processing besides interacting with the storage (*etcd)* to manipulate the object.
+The request uses the handler bound to the endpoint and defines the logic for the resource. This is done via a mechanism called Strategy after the GVR is registered. The object extracted from the request implements the REST CRUD interfaces, applying the object's default, conversion, and required processing besides interacting with the storage (*etcd*) to manipulate the object.
 
 The screenshot below shows a request to the API Server (from Kubectl). The first span marks the Authentication phase; this “middleware” is quickly verified. After that, the method Create (a POST) is called, and in the last span, the SerializeObject returns the marshaled JSON as part of the output. Another important observation is the Create etcd3 span with the child span executing the persistent request to the storage via gRPC.
 
@@ -187,7 +187,7 @@ Enabling tracing in the Kubernetes components is a topic of its own, covered lat
 
 Kubernetes allows for the extension of functionality in multiple entry points. It provides interfaces that enable vendors to develop out-of-tree controllers and operators that can integrate with the cluster and external systems. From the API server standpoint, the most commonly used extension is the Custom Resource (CR), which is the base for building new APIs and custom controllers. Other mechanisms include Dynamic Admission Controller Webhooks and the capability to create a custom API server from scratch.
 
-The official Golang client lives on *k8s.io/client-go; the* library is heavily used across the Kubernetes ecosystem and is one of the many programming languages available. The client-go is a regular HTTP client library and contains the API verbs already defined in the section above. The package *kubernetes* contains the clientset to access Kubernetes groups, *discovery* is used to tackle API discovery, this library is released at the same pace as Kubernetes. Behind the scenes, this library accesses *k8s.io/api*. Another essential library is the *k8s.io/apimachinary* defining schemes, typing, encode/decoding generic packages; the library provides generic structures like ObjectMeta, TypeMeta, and Options operations for managing Kubernetes-like API objects.
+The official Golang client lives on *k8s.io/client-go*; the library is heavily used across the Kubernetes ecosystem and is one of the many programming languages available. The client-go is a regular HTTP client library and contains the API verbs already defined in the section above. The package *kubernetes* contains the clientset to access Kubernetes groups, *discovery* is used to tackle API discovery, this library is released at the same pace as Kubernetes. Behind the scenes, this library accesses *k8s.io/api*. Another essential library is the *k8s.io/apimachinery* defining schemes, typing, encoding/decoding generic packages; the library provides generic structures like ObjectMeta, TypeMeta, and Options operations for managing Kubernetes-like API objects.
 
 The API library generates the actual Kubernetes API structs and group definitions. The mapping of a GVK to a GVR is known as REST Mapping. A complete example of this layer of abstraction for getting Deployments in the kube-system namespace is below; use the *kubeconfig* flag to pass the Kubernetes configuration file:
 
@@ -221,7 +221,7 @@ for _, deploy := range deploys.Items {
 $ cd client; go run main.go --kubeconfig ~/.kube/config
 ```
 
-The Custom Resource is under the apiextension.k8s.io/v1 group. The v1 version is used to extend Kubernetes and is not necessarily initialized at the start of the cluster. A custom controller can work with these structured and typed custom data, providing a declarative API surface; when the CRD is created, a component called *apiextension-apiserver* is used to deal with the request. Installing a CustomResourceDefinition with a specific schema used by the custom resource is required before making the actual resource object.
+The Custom Resource is under the apiextensions.k8s.io/v1 group. The v1 version is used to extend Kubernetes and is not necessarily initialized at the start of the cluster. A custom controller can work with these structured and typed custom data, providing a declarative API surface; when the CRD is created, a component called *apiextensions-apiserver* is used to deal with the request. Installing a CustomResourceDefinition with a specific schema used by the custom resource is required before making the actual resource object.
 
 Custom controllers are made with a well-known SDK called Kubebuilder. This framework for building custom Kubernetes APIs (the operator-sdk uses it behind the scenes) provides essential functionalities for controller development, such as Kubernetes API version conversion, finalizer helpers, etc. The entire toolkit also has custom API resource creation tools and Webhook development. Kubebuilder is developed on top of the *controller-runtime* and *controller-tools*. In the following example, we start a controller project for Corp Beer.
 
@@ -331,7 +331,7 @@ These are the specific control loops moved out of the Kubernetes controller mana
 - *Service controller* - integrates with the infrastructure to manage components like load balancers, IP addresses, and network packet filters. Since vSphere does not have a load balancer mechanism, it can be integrated with VMware NSX-T for load balancer support.
 - *Route controller* - this controller is responsible for creating and deleting static routes, and an integration with VMware NSX-T is available.
 
-You must enable the external Cloud Controller Manager to set up the Cloud Provider. The API Server, Controller manager, and Kubelet must have the flag –*cloud-provider=external*. Set a configMap with the configuration file and mount it as a volume for the vsphere-cloud-controller deployment. Configure flag in the deployment *–cloud-config=/etc/cloud/vsphere.conf* to  use the file mounted; follows an example of configuration, the path depends on the operator and can vary from setups:
+You must enable the external Cloud Controller Manager to set up the Cloud Provider. The API Server, Controller manager, and Kubelet must have the flag `--cloud-provider=external`. Set a configMap with the configuration file and mount it as a volume for the vsphere-cloud-controller deployment. Configure flag in the deployment `--cloud-config=/etc/cloud/vsphere.conf` to  use the file mounted; follows an example of configuration, the path depends on the operator and can vary from setups:
 
 ```yaml
 apiVersion: v1
@@ -371,7 +371,7 @@ $ govc tags.attach -c k8s-zone us-east-1b /dc0/host/cluster1
 $ govc tags.attach -c k8s-zone us-east-1c /dc0/host/cluster2
 ```
 
-As soon as you have zones enabled and tagged on vSphere, you can define the preferred topology on your cluster, setting both labels  *failure-domain.beta.kubernetes.io/zone* and *failure-domain.beta.kubernetes.io/region* on your Node object. This needs to be set when creating the Node object; the Cluster API vSphere Provider allows this setup automatically via the *failtureDomain* field of the machine deployment (MD) object list; besides the labels and tagging CAPV requires the abstraction of two more objects, the *VSphereFailureDomain* and the *VSphereDeploymentZone* from *infrastructure.cluster.x-k8s.io* group. The diagram below shows the final spread of control plane and worker machines across the three zones.
+As soon as you have zones enabled and tagged on vSphere, you can define the preferred topology on your cluster, setting both labels  *failure-domain.beta.kubernetes.io/zone* and *failure-domain.beta.kubernetes.io/region* on your Node object. This needs to be set when creating the Node object; the Cluster API vSphere Provider allows this setup automatically via the *failureDomain* field of the machine deployment (MD) object list; besides the labels and tagging CAPV requires the abstraction of two more objects, the *VSphereFailureDomain* and the *VSphereDeploymentZone* from *infrastructure.cluster.x-k8s.io* group. The diagram below shows the final spread of control plane and worker machines across the three zones.
 
 {% <devlab.diagram id="multi-az" label="Zones on vSphere" description="One region tag on the datacenter and one zone tag per vSphere cluster, with machines spread across the zones"> %}
 flowchart TB
