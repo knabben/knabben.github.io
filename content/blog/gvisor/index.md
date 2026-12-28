@@ -2,7 +2,6 @@
 title = "An application kernel for your containers"
 description = "A hands-on lab: run the same container on runc and on gVisor's runsc, and see which kernel answers."
 date = 2026-12-28
-draft = true
 
 [taxonomies]
 series = ["Scaling Agents on Kubernetes"]
@@ -22,7 +21,7 @@ The steps below run an example workload on gVisor, in WSL2 on a Windows machine.
 
 ### Verify Kernel cgroups
 
-Ensure the kernel is up to date and has cgroups v2. For this example `docker` must be installed as must `kind`. 
+Ensure the kernel is up to date and has cgroups v2. For this example `docker` must be installed.
 
 {{ <site.figure src="images/01-check-host.gif" alt="Terminal showing the kernel version, the cgroup filesystem type and the runsc version of the host" /> }}
 
@@ -78,7 +77,7 @@ Inside the runsc container, sleep is PID 1. The `Sentry` runs the app’s kernel
 
 ### Syscall interception
 
-You get lines like `sh E write(0x1 /tmp/x, ... "hi\n", 0x3)`. The host kernel did not saw it, but Sentry handled. 
+You get lines like `sh E write(0x1 /tmp/x, ... "hi\n", 0x3)`. The host kernel did not see it; the Sentry handled it.
 
 {{ <site.figure src="images/04-syscalls.gif" alt="Sentry syscalls handling" /> }}
 
