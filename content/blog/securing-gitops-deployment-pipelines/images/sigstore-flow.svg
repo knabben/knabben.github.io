@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="424" viewBox="0 0 480 424" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#a5b4fc"/></marker></defs>
+<rect x="12" y="12" width="170" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="97" y="40" font-size="17" font-weight="600" fill="#f4f4f5">Developer</text><text x="97" y="62" font-size="14" fill="#a1a1aa">or a CI workflow</text>
+<rect x="298" y="12" width="170" height="64" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="383" y="40" font-size="17" font-weight="600" fill="#f4f4f5">Fulcio</text><text x="383" y="62" font-size="14" fill="#a1a1aa">issues certificates</text>
+<rect x="12" y="180" width="170" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="97" y="208" font-size="17" font-weight="600" fill="#f4f4f5">Registry</text><text x="97" y="230" font-size="14" fill="#a1a1aa">the signed artifact</text>
+<rect x="298" y="180" width="170" height="64" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="383" y="208" font-size="17" font-weight="600" fill="#f4f4f5">Rekor</text><text x="383" y="230" font-size="14" fill="#a1a1aa">public log</text>
+<rect x="12" y="348" width="170" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="97" y="376" font-size="17" font-weight="600" fill="#f4f4f5">End user</text><text x="97" y="398" font-size="14" fill="#a1a1aa">or the cluster</text>
+<rect x="298" y="348" width="170" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="383" y="376" font-size="17" font-weight="600" fill="#f4f4f5">Monitor</text><text x="383" y="398" font-size="14" fill="#a1a1aa">looks for misuse</text>
+<path d="M187 34H291" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="239" y="26" font-size="14" text-anchor="middle" fill="#a5b4fc">OIDC token</text>
+<path d="M293 56H189" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="239" y="74" font-size="14" text-anchor="middle" fill="#a5b4fc">certificate</text>
+<path d="M60 81V173" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="74" y="132" font-size="14" text-anchor="start" fill="#a5b4fc">publishes</text>
+<path d="M178 81L292 191" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="250" y="136" font-size="14" text-anchor="start" fill="#a5b4fc">logs the signature</text>
+<path d="M60 249V341" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="74" y="300" font-size="14" text-anchor="start" fill="#a5b4fc">downloads</text>
+<path d="M178 343L292 233" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="250" y="300" font-size="14" text-anchor="start" fill="#a5b4fc">checks the log</text>
+<path d="M430 343V251" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="418" y="325" font-size="14" text-anchor="end" fill="#a5b4fc">watches</text>
+</svg>

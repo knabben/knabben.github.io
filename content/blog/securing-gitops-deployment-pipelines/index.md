@@ -75,7 +75,7 @@ Software has a supply chain like any other product. Source code is the raw mater
 
 **GitOps** is where this pays off. The cluster follows a declared state automatically, so a security rule placed there applies to every deployment, and nobody has to remember it.
 
-{{ <site.figure src="images/gitops-pull.png" alt="A build pipeline updates an environment repository and an image registry, and an operator in the cluster observes both and deploys" caption="Pull-based deployment: the operator in the cluster fetches the state, nobody pushes to it. Diagram from gitops.tech." width={380} light={true} /> }}
+{{ <site.figure src="images/gitops-pull.svg" alt="A build pipeline updates an environment repository and an image registry, and an operator in the cluster observes both and deploys" caption="Pull-based deployment: the operator in the cluster fetches the state, nobody pushes to it. Adapted from gitops.tech." /> }}
 
 {% <devlab.diagram id="securing-gitops-deployment-pipelines-diagram-1" label="From E Corp to the customer" description="E Corp's CI builds the image and the manifests, scans the image and attests the SBOM. In the customer's cluster, Flux applies the manifests and the policy controller checks the attestation before the pod runs."> %}
 graph TD
@@ -179,7 +179,7 @@ The job doesn't fail when it finds a CVE. The scan records facts, and the custom
 
 sigstore ties the pieces together. Fulcio checks the identity and issues the certificate, and Rekor keeps a public log of every signature:
 
-{{ <site.figure src="images/sigstore-flow.png" alt="Developers request a certificate from Fulcio through OpenID Connect and publish the signed artifact, and end users check the signature in the Rekor log" caption="How sigstore connects the developer and the end user, from the sigstore project." light={true} /> }}
+{{ <site.figure src="images/sigstore-flow.svg" alt="Developers request a certificate from Fulcio through OpenID Connect and publish the signed artifact, and end users check the signature in the Rekor log" caption="How sigstore connects the developer and the end user." /> }}
 
 Anyone can check an attestation, not only the cluster. Name the workflow you expect and the issuer that vouches for it:
 

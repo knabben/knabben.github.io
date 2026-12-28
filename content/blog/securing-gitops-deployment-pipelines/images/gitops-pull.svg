@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="566" viewBox="0 0 480 566" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" text-anchor="middle">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1 1L9 5L1 9Z" fill="#a5b4fc"/></marker></defs>
+<rect x="100" y="352" width="280" height="202" rx="12" fill="none" stroke="#52525b" stroke-width="1.5" stroke-dasharray="4 5"/>
+<text x="368" y="543" font-size="14" text-anchor="end" fill="#a1a1aa">Cluster</text>
+<rect x="135" y="12" width="210" height="56" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="240" y="46" font-size="17" font-weight="600" fill="#f4f4f5">Application repo</text>
+<path d="M240 73V109" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="254" y="96" font-size="14" text-anchor="start" fill="#a5b4fc">triggers</text>
+<rect x="135" y="116" width="210" height="56" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="240" y="150" font-size="17" font-weight="600" fill="#f4f4f5">Build pipeline</text>
+<path d="M178 177V223" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="166" y="205" font-size="14" text-anchor="end" fill="#a5b4fc">updates</text>
+<path d="M302 177V223" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="314" y="205" font-size="14" text-anchor="start" fill="#a5b4fc">pushes images</text>
+<rect x="12" y="230" width="210" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="117" y="258" font-size="17" font-weight="600" fill="#f4f4f5">Environment repo</text><text x="117" y="280" font-size="14" fill="#a1a1aa">the declared state</text>
+<rect x="258" y="230" width="210" height="64" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="363" y="258" font-size="17" font-weight="600" fill="#f4f4f5">Image registry</text><text x="363" y="280" font-size="14" fill="#a1a1aa">the built images</text>
+<path d="M178 363V301" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="166" y="328" font-size="14" text-anchor="end" fill="#a5b4fc">watches</text>
+<path d="M302 363V301" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="314" y="328" font-size="14" text-anchor="start" fill="#a5b4fc">watches</text>
+<rect x="135" y="368" width="210" height="64" rx="10" fill="#1e1f33" stroke="#a5b4fc" stroke-width="1.5"/>
+<text x="240" y="396" font-size="17" font-weight="600" fill="#f4f4f5">Operator</text><text x="240" y="418" font-size="14" fill="#a1a1aa">such as Flux</text>
+<path d="M240 437V463" stroke="#a5b4fc" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="254" y="455" font-size="14" text-anchor="start" fill="#a5b4fc">deploys</text>
+<rect x="135" y="470" width="210" height="56" rx="10" fill="#1b1b1f" stroke="#3f3f46" stroke-width="1.5"/>
+<text x="240" y="504" font-size="17" font-weight="600" fill="#f4f4f5">Deployment</text>
+</svg>
